@@ -2,9 +2,9 @@
   "name": "The Glass Labyrinth \u2014 Playable 3D Book",
   "short_name": "Glass Labyrinth",
   "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#241710",
-  "theme_color": "#241710",
+  "display": "fullscreen",
+  "background_color": "#050914",
+  "theme_color": "#050914",
   "icons": [
     {
       "src": "./icon-192.png",

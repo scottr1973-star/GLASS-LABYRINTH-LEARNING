@@ -174,7 +174,7 @@
       </div>
       <div class="flex items-center gap-1.5">
         <button id="listenTopBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white transition">🔊 Read Aloud</button>
-        <button id="sfxBtn" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 border border-stone-600 text-amber-100">🔔</button>
+        <button id="bookFsBtn" title="Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-500/40 text-xs font-bold text-amber-100">⛶</button><button id="sfxBtn" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 border border-stone-600 text-amber-100">🔔</button>
         <button id="certBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-200 transition">🏅 <span id="badgeCount">0</span>/16</button>
       </div>
     </div>
@@ -345,18 +345,31 @@
       </div>
 
       <!-- Right: Compact Action Pills -->
-      <div class="flex items-center gap-1.5 pointer-events-auto">
+      <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap justify-end">
+        <button id="octaviusBtn" title="Ask Captain Octavius how this works (O)" class="px-2.5 py-2 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 hover:brightness-110 border border-cyan-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">🐙 Octavius</button>
         <button id="hudVoiceBtn" title="Read Chapter Story" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-bold shadow-lg">🔊</button>
-        <button id="gradeToggleBtn" title="Moonskai Cinematic Grade" class="hud-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shadow-lg">🎬 Cinema</button>
+        <button id="gradeToggleBtn" title="Moonskai Cinematic Grade" class="hud-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shadow-lg hidden sm:inline-flex">🎬 Cinema</button>
         <button id="camToggleBtn" class="hud-btn px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold shadow-lg border-cyan-400/50 text-cyan-100">👁️ 3rd (V)</button>
         <button id="charSwapBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 border border-amber-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">🐾 Kylie (C)</button>
+        <button id="fsToggleBtn" title="Toggle Fullscreen (F)" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-extrabold shadow-lg border-amber-300/60">⛶</button>
       </div>
     </div>
 
-    <!-- Proximity Interaction Prompt (auto-surfaces when standing beside an apparatus) -->
+    <!-- Proximity Interaction Prompt (auto-surfaces near apparatus or NPCs) -->
     <div id="interactBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[56] hud-glass border-amber-400/80 rounded-2xl px-4 py-2 text-center shadow-2xl pointer-events-auto max-w-[90vw]">
       <div id="interactTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Nearby Object</div>
       <div id="interactControls" class="mt-1.5 flex flex-wrap items-center justify-center gap-2"></div>
+    </div>
+
+    <!-- Captain Octavius & Companion Live Speech Caption Card -->
+    <div id="npcSpeechCard" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-[57] hud-glass border-cyan-400/75 rounded-2xl px-4 py-2.5 shadow-2xl pointer-events-auto max-w-lg w-[90vw]">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="npcSpeechSpeaker" class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">🐙 Captain Octavius</div>
+          <div id="npcSpeechText" class="text-xs sm:text-sm text-amber-50 leading-snug mt-0.5"></div>
+        </div>
+        <button id="closeNpcSpeechBtn" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-100 shrink-0">✕</button>
+      </div>
     </div>
 
     <!-- Bottom Layer: Dual Analog Joysticks + Sleek Collapsible Experiment Bar -->
@@ -718,9 +731,13 @@
       limestone: loadPBR('./textures/limestone_albedo.jpg', 2, 3, true),
       limestoneN: loadPBR('./textures/limestone_normal.jpg', 2, 3, false),
       glass: loadPBR('./textures/stained_glass_albedo.jpg', 1, 1, true),
-      astrolabe: texLoader.load('./props/prop_astrolabe.png')
+      astrolabe: texLoader.load('./props/prop_astrolabe.png'),
+      nightSky: texLoader.load('./textures/night_sky_dome.jpg')
     };
-    if (THREE.SRGBColorSpace) TEX.astrolabe.colorSpace = THREE.SRGBColorSpace;
+    if (THREE.SRGBColorSpace) {
+      TEX.astrolabe.colorSpace = THREE.SRGBColorSpace;
+      TEX.nightSky.colorSpace = THREE.SRGBColorSpace;
+    }
 
     const MAT = {
       brass: new THREE.MeshPhysicalMaterial({ map: TEX.brass, normalMap: TEX.brassN, normalScale: new THREE.Vector2(0.55, 0.55), color: 0xf4d284, metalness: 0.90, roughness: 0.24, clearcoat: 0.35, clearcoatRoughness: 0.18 }),
@@ -739,19 +756,119 @@
     };
 
     // Player & 3D Room State (with Dual Analog Joystick Vectors & Moonskai Grade Profile)
+    // Live Moonskai v1.16-r04 Pure-Native ESM Module Bridge (loaded dynamically from ./moonskai/)
+    window.__moonskaiRuntime = { loaded: false, modules: {}, count: 0 };
+    (async () => {
+      try {
+        const [sig, col, opt, npcMod, drm, trg, qst] = await Promise.all([
+          import('./moonskai/signals/index.mjs'),
+          import('./moonskai/collision/index.mjs'),
+          import('./moonskai/optical_logic/index.mjs'),
+          import('./moonskai/npc/index.mjs'),
+          import('./moonskai/dreamscape/index.mjs'),
+          import('./moonskai/triggers/index.mjs'),
+          import('./moonskai/quests/index.mjs')
+        ]);
+        window.__moonskaiRuntime = {
+          loaded: true,
+          modules: { sig, col, opt, npcMod, drm, trg, qst },
+          count: 7
+        };
+      } catch (_) {
+        // Fallback inline math active if opened via file:// without HTTP ESM
+      }
+    })();
+
+    const OCTAVIUS_SCRIPTS = {
+      astrolabe: {
+        audio: './audio/octavius_astrolabe.mp3',
+        text: "Look straight up! Polaris sits right above Earth's North Pole. Sight the brass alidade at Polaris—its angle above the horizon equals your exact latitude! At 44°N in Michigan, Polaris sits 44 degrees up."
+      },
+      optics: {
+        audio: './audio/octavius_optics.mp3',
+        text: "The Law of Reflection! Angle In always equals Angle Out. Turn Mirror 1 and Mirror 2 to bounce the lantern beam into the crystal receiver—or switch to the 3D Prism to split white light into a full ROYGBIV rainbow!"
+      },
+      motor: {
+        audio: './audio/octavius_motor.mp3',
+        text: "Electricity makes magnetism, and magnetism makes motion! Current enters the spinning copper coils through carbon brushes and the split-ring commutator, pushing against the Red North and Blue South magnets!"
+      },
+      gears: {
+        audio: './audio/octavius_gears.mp3',
+        text: "Meshing gears always turn in opposite directions! Watch the 12-tooth brass gear drive the 24-tooth copper gear: a 2-to-1 ratio trades half the speed for double the turning torque!"
+      }
+    };
+
+    const NPC_GREETINGS = {
+      glim: {
+        speaker: '✨ Glim the Lantern Guide',
+        audio: './audio/voice_glim.mp3',
+        lines: {
+          optics: "Walk around the mirrors with me! Look straight up too—Polaris is shining through our open skylight!",
+          astrolabe: "Tilt the latitude slider and watch Polaris climb higher in the real night sky overhead!",
+          motor: "Watch the cyan sparks at the brass commutator—try flipping Reverse Polarity!",
+          gears: "Count the teeth! Every two full turns of the small brass gear spin the big copper gear once!"
+        }
+      },
+      kylie: {
+        speaker: '🐾 Kylie the Kangaroo Explorer',
+        audio: './audio/voice_kylie.mp3',
+        lines: {
+          optics: "Hey! Let's bounce this golden beam off both mirrors—or stand right inside the prism rainbow!",
+          astrolabe: "Look straight up at the Big Dipper! Its two pointer stars point right at Polaris!",
+          motor: "Whoa, crank the voltage up and watch those copper coils blur!",
+          gears: "I'm checking the meshing teeth—they always spin opposite ways!"
+        }
+      },
+      jaxsun: {
+        speaker: '🧭 Jaxsun the Rabbit Explorer',
+        audio: './audio/voice_jaxsun.mp3',
+        lines: {
+          optics: "Awesome! Walk right up to Mirror 1 or Mirror 2 and tap Q or E to aim the beam!",
+          astrolabe: "Check out the Milky Way overhead! Captain Octavius knows every star up there!",
+          motor: "I love watching the carbon brushes spark on the split-ring commutator!",
+          gears: "Try speeding up the crank—the big copper gear turns at half the speed with twice the strength!"
+        }
+      }
+    };
+
+    let npcAudioEl = null;
+    let npcSpeechTimer = null;
+    function showNpcSpeech(speaker, text, audioSrc) {
+      stopVoice();
+      if (npcAudioEl) { try { npcAudioEl.pause(); } catch {} npcAudioEl = null; }
+      const card = document.getElementById('npcSpeechCard');
+      document.getElementById('npcSpeechSpeaker').textContent = speaker;
+      document.getElementById('npcSpeechText').textContent = text;
+      card.classList.remove('hidden');
+      clearTimeout(npcSpeechTimer);
+      npcSpeechTimer = setTimeout(() => card.classList.add('hidden'), 14000);
+      if (audioSrc) {
+        npcAudioEl = new Audio(audioSrc);
+        npcAudioEl.play().catch(() => {});
+      }
+    }
+    function askCaptainOctavius() {
+      const info = OCTAVIUS_SCRIPTS[game.roomType] || OCTAVIUS_SCRIPTS.optics;
+      showNpcSpeech('🐙 Captain Octavius · Master Navigator', info.text, info.audio);
+      if (game.octaviusObj) playClip3D(game.octaviusObj, 'Jump', true);
+      chime(580, 0.1);
+    }
+
     const game = {
       active: false, roomType: 'optics', camMode: 'third', // 'third' | 'first'
-      charId: 'kylie', playerObj: null, companionObj: null,
-      pos: new THREE.Vector3(0, 0, 5.2), velY: 0, yaw: 0, pitch: 0.18,
+      charId: 'kylie', playerObj: null, companionObj: null, buddyObj: null, octaviusObj: null,
+      npcs: [], // live patrolling & interactive NPC agents (Glim, Buddy Explorer, Captain Octavius)
+      pos: new THREE.Vector3(0, 0, 5.2), velY: 0, yaw: 0, pitch: 0.12,
       keys: {}, mv: { fwd:false, back:false, left:false, right:false }, joyMove: { x:0, y:0 }, joyLook: { x:0, y:0 }, gradeMode: 'cinema', dockHidden: false,
       dragging: false, lastX: 0, lastY: 0,
       // Room interactive states
       m1Yaw: -0.42, m2Yaw: 0.42, opticsSub: 'mirrors', beamLocked: false,
       astroLat: 44,
       motorOn: true, motorVolts: 9, motorRev: false, motorAngle: 0,
-      gearRpm: 45, gearAngle: 0,
+      gearRpm: 45, gearAngle: 0, gearTickAccum: 0,
       // Dynamic refs for current 3D room
-      refs: {}
+      refs: {},
+      lastNearbyNpc: null
     };
 
     function playClip3D(obj, name, once = false) {
@@ -792,19 +909,84 @@
     async function spawnPlayerAndGuide() {
       while (playerGroup.children.length) playerGroup.remove(playerGroup.children[0]);
       while (npcGroup.children.length) npcGroup.remove(npcGroup.children[0]);
+      game.npcs = [];
+
       const pH = game.charId === 'kylie' ? 1.58 : 1.55;
-      game.playerObj = await loadGLB(game.charId, pH);
+      const buddyId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
+      const buddyH = buddyId === 'kylie' ? 1.58 : 1.55;
+
+      const [playerObj, glimObj, buddyObj, octObj] = await Promise.all([
+        loadGLB(game.charId, pH),
+        loadGLB('glim', 1.95),
+        loadGLB(buddyId, buddyH),
+        loadGLB('octavius', 1.45)
+      ]);
+
+      game.playerObj = playerObj;
       if (game.playerObj) {
         game.playerObj.root.position.copy(game.pos);
         playerGroup.add(game.playerObj.root);
       }
-      game.companionObj = await loadGLB('glim', 1.95);
-      if (game.companionObj) {
-        game.companionObj.root.position.set(-4.2, 0, -2.5);
-        game.companionObj.root.lookAt(0, 0, 2);
-        npcGroup.add(game.companionObj.root);
+
+      // 1. Glim (Patrolling Guide - left/rear arc waypoints around apparatus)
+      game.companionObj = glimObj;
+      if (glimObj) {
+        const startPos = new THREE.Vector3(-4.2, 0, 2.2);
+        glimObj.root.position.copy(startPos);
+        npcGroup.add(glimObj.root);
+        game.npcs.push({
+          id: 'glim', name: 'Glim', obj: glimObj, radius: 0.62, speed: 1.55,
+          pos: startPos.clone(), yaw: 0.6, state: 'patrol', wait: 1.2, wpIdx: 0,
+          waypoints: [
+            new THREE.Vector3(-4.3, 0, 2.4),
+            new THREE.Vector3(-4.8, 0, -2.4),
+            new THREE.Vector3(-1.8, 0, -4.6),
+            new THREE.Vector3(-3.2, 0, 3.8)
+          ]
+        });
       }
-      document.getElementById('charSwapBtn').textContent = `🐾 Playing: ${game.charId === 'kylie' ? 'Kylie' : 'Jaxsun'} (C)`;
+
+      // 2. Non-Player Explorer Buddy (Kylie or Jaxsun - patrols opposite side & inspects apparatus!)
+      game.buddyObj = buddyObj;
+      if (buddyObj) {
+        const bStart = new THREE.Vector3(4.1, 0, 2.5);
+        buddyObj.root.position.copy(bStart);
+        npcGroup.add(buddyObj.root);
+        game.npcs.push({
+          id: buddyId, name: buddyId === 'kylie' ? 'Kylie' : 'Jaxsun', obj: buddyObj, radius: 0.56, speed: 1.75,
+          pos: bStart.clone(), yaw: -0.7, state: 'patrol', wait: 0.6, wpIdx: 0,
+          waypoints: [
+            new THREE.Vector3(4.2, 0, 2.4),
+            new THREE.Vector3(4.6, 0, -2.5),
+            new THREE.Vector3(1.9, 0, -4.5),
+            new THREE.Vector3(3.1, 0, 3.6)
+          ]
+        });
+      }
+
+      // 3. Captain Octavius (Master Navigator & Explainer — stationed beside apparatus on brass compass mat!)
+      game.octaviusObj = octObj;
+      if (octObj) {
+        const oStart = new THREE.Vector3(2.85, 0, 0.95);
+        octObj.root.position.copy(oStart);
+        octObj.root.lookAt(0, 0, 4.5);
+        npcGroup.add(octObj.root);
+        // Glowing brass navigator compass ring under Captain Octavius
+        const octRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.62, 0.78, 32),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        octRing.rotation.x = -Math.PI / 2;
+        octRing.position.set(oStart.x, 0.03, oStart.z);
+        npcGroup.add(octRing);
+        game.npcs.push({
+          id: 'octavius', name: 'Captain Octavius', obj: octObj, radius: 0.68, speed: 0.0,
+          pos: oStart.clone(), yaw: -0.65, state: 'mentor', wait: 0, wpIdx: 0,
+          waypoints: [oStart.clone()], ring: octRing
+        });
+      }
+
+      document.getElementById('charSwapBtn').textContent = game.charId === 'kylie' ? '🐾 Kylie (C)' : '🧭 Jaxsun (C)';
     }
 
     // Helper: 3D Volumetric Glowing Cylinder Beam between two Vector3 points
@@ -832,28 +1014,138 @@
       return g;
     }
 
+    // Helper: Real Astrophotography Night Sky Dome + Blazing Polaris + Big Dipper + Shooting Stars (ALL 21 PAGES!)
+    function buildUniversalNightSky(roomGrp) {
+      const skyGrp = new THREE.Group();
+      // 1. Real Astrophotography Milky Way & Starfield Sky Dome (fog disabled so stars stay crisp!)
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(92, 48, 32),
+        new THREE.MeshBasicMaterial({ map: TEX.nightSky, side: THREE.BackSide, fog: false, depthWrite: false })
+      );
+      dome.rotation.y = Math.PI * 0.25;
+      skyGrp.add(dome);
+
+      // 2. Crisp foreground 3D star sparkles layered subtly inside the real sky photo
+      const starGeo = new THREE.BufferGeometry(), pts = [];
+      for (let i = 0; i < 650; i++) {
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(0.08 + Math.random() * 0.92);
+        pts.push(Math.sin(ph) * Math.cos(th) * 68, Math.cos(ph) * 68, Math.sin(ph) * Math.sin(th) * 68);
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      skyGrp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.34, transparent: true, opacity: 0.85, fog: false })));
+
+      // 3. Blazing Polaris (The North Star) with layered halo & 4-point diffraction flare!
+      const polarisGrp = new THREE.Group();
+      polarisGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })));
+      polarisGrp.add(new THREE.Mesh(new THREE.SphereGeometry(1.75, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
+      polarisGrp.add(new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
+      const flareH = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.28), new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+      const flareV = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 7.2), new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+      polarisGrp.add(flareH); polarisGrp.add(flareV);
+      skyGrp.add(polarisGrp);
+
+      // 4. Big Dipper Pointer Constellation (Merak & Dubhe pointing straight toward Polaris!)
+      const dipperPts = [
+        new THREE.Vector3(-14, 30, -34), // Alkaid
+        new THREE.Vector3(-11, 32, -33), // Mizar
+        new THREE.Vector3(-8, 33, -32),  // Alioth
+        new THREE.Vector3(-5, 32, -31),  // Megrez
+        new THREE.Vector3(-4.5, 29, -32),// Phecda
+        new THREE.Vector3(-1.5, 29.5, -31), // Merak
+        new THREE.Vector3(-1.8, 33, -30) // Dubhe (Pointer!)
+      ];
+      dipperPts.forEach(p => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: 0xbae6fd, fog: false }));
+        s.position.copy(p);
+        skyGrp.add(s);
+      });
+      const dipGeo = new THREE.BufferGeometry().setFromPoints([...dipperPts, dipperPts[3]]);
+      skyGrp.add(new THREE.Line(dipGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, fog: false })));
+
+      // 5. Animated Shooting Star Meteor
+      const meteor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.14, 5.5, 8),
+        new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+      );
+      meteor.rotation.z = Math.PI * 0.35;
+      meteor.position.set(-25, 42, -38);
+      skyGrp.add(meteor);
+
+      roomGrp.add(skyGrp);
+      return { skyGrp, polaris: polarisGrp, meteor, meteorTimer: 2.5 };
+    }
+
+    // Helper: Floating Starlight Dust Motes + Moonskai Dreamscape Glowing Butterflies (Living World!)
+    function buildLivingAtmosphere(roomGrp) {
+      // Floating glowing dust motes
+      const count = 140;
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 1.0 + Math.random() * 6.4;
+        pos[i * 3] = Math.cos(a) * r;
+        pos[i * 3 + 1] = 0.5 + Math.random() * 5.2;
+        pos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const motes = new THREE.Points(geo, new THREE.PointsMaterial({
+        color: 0xfde68a, size: 0.075, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      roomGrp.add(motes);
+
+      // 6 Moonskai Dreamscape Glowing Crystal Butterflies / Fireflies orbiting overhead
+      const critters = [];
+      const colors = [0x38bdf8, 0xfbbf24, 0xf472b6, 0x34d399, 0xa78bfa, 0xfde047];
+      for (let i = 0; i < 6; i++) {
+        const cGrp = new THREE.Group();
+        const wingMat = new THREE.MeshBasicMaterial({ color: colors[i], transparent: true, opacity: 0.82, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+        const wL = new THREE.Mesh(new THREE.CircleGeometry(0.11, 5), wingMat); wL.position.x = -0.07;
+        const wR = new THREE.Mesh(new THREE.CircleGeometry(0.11, 5), wingMat); wR.position.x = 0.07;
+        cGrp.add(wL); cGrp.add(wR);
+        roomGrp.add(cGrp);
+        critters.push({ grp: cGrp, wL, wR, radius: 2.8 + (i % 3) * 1.4, speed: 0.38 + i * 0.07, phase: i * 1.1, baseY: 2.2 + (i % 3) * 0.9 });
+      }
+      return { motes, critters };
+    }
+
     // Build Realistic 3D Room Architecture & Objects for Current Chapter!
     function build3DRoom(type) {
       while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
       game.refs = {}; game.roomType = type; game.beamLocked = false;
-      game.pos.set(0, 0, 5.4); game.yaw = 0; game.pitch = 0.14;
+      game.pos.set(0, 0, 5.4); game.yaw = 0; game.pitch = 0.10;
+      document.getElementById('npcSpeechCard').classList.add('hidden');
 
-      // Ambient & Sun Lighting
-      scene.background = new THREE.Color(type === 'astrolabe' ? 0x070d20 : 0x161210);
-      scene.fog = new THREE.FogExp2(type === 'astrolabe' ? 0x070d20 : 0x1a1410, 0.022);
-      roomGroup.add(new THREE.HemisphereLight(type==='astrolabe'?0x93c5fd:0xfff1d6, 0x2a1d14, 0.95));
-      const sun = new THREE.DirectionalLight(0xfff4dd, 1.35);
+      // Ambient & Sun Lighting + Open Starry Night Sky on ALL 21 Pages!
+      scene.background = new THREE.Color(0x050914);
+      scene.fog = new THREE.FogExp2(type === 'astrolabe' ? 0x060c1d : 0x0e1019, 0.016);
+      roomGroup.add(new THREE.HemisphereLight(type==='astrolabe'?0x93c5fd:0xfff1d6, 0x241a12, 0.98));
+      const sun = new THREE.DirectionalLight(0xfff4dd, 1.38);
       sun.position.set(6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
-      const rimLight = new THREE.DirectionalLight(type==='astrolabe'?0x60a5fa:0xf59e0b, 0.55); rimLight.position.set(-7, 6, -6); roomGroup.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(type==='astrolabe'?0x60a5fa:0xf59e0b, 0.62); rimLight.position.set(-7, 6, -6); roomGroup.add(rimLight);
       roomGroup.add(sun);
 
-      // Circular Marble Floor + Brass Rim (Walkable radius ~7.2m)
+      // Universal Real Astrophotography Night Sky + Polaris + Big Dipper + Living Atmosphere!
+      const skyBundle = buildUniversalNightSky(roomGroup);
+      game.refs.skyGrp = skyBundle.skyGrp;
+      game.refs.polaris = skyBundle.polaris;
+      game.refs.meteor = skyBundle.meteor;
+      game.refs.meteorTimer = skyBundle.meteorTimer;
+      const living = buildLivingAtmosphere(roomGroup);
+      game.refs.motes = living.motes;
+      game.refs.critters = living.critters;
+
+      // Circular Marble Floor + Brass Compass Rose Rim (Walkable radius ~7.2m)
       const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.4, 0.3, 48), MAT.marble);
       floor.position.y = -0.15; floor.receiveShadow = true; roomGroup.add(floor);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(8.1, 0.14, 12, 48), MAT.brass);
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; roomGroup.add(rim);
+      // Open Observatory Brass Oculus Ring overhead (framing the unobstructed night sky & Polaris!)
+      const oculusRing = new THREE.Mesh(new THREE.TorusGeometry(7.65, 0.24, 14, 48), MAT.brass);
+      oculusRing.rotation.x = Math.PI / 2; oculusRing.position.y = 6.25; roomGroup.add(oculusRing);
 
-      // Ornate Perimeter Columns & Warm Brass Lanterns (or Stained Glass Arches)
+      // Ornate Perimeter Columns & Warm Brass Lanterns (with lower stained glass windows so sky stays wide open!)
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
         const cx = Math.cos(a) * 7.6, cz = Math.sin(a) * 7.6;
@@ -861,14 +1153,13 @@
         col.position.set(cx, 3.1, cz); col.castShadow = true; roomGroup.add(col);
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.3, 16), MAT.brass);
         cap.position.set(cx, 6.1, cz); roomGroup.add(cap);
-        // Warm wall sconce lantern
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
         lamp.position.set(Math.cos(a)*7.0, 2.7, Math.sin(a)*7.0); roomGroup.add(lamp);
         if (type !== 'astrolabe') {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 5.6), new THREE.MeshStandardMaterial({ map: TEX.glass, emissive: 0xffffff, emissiveMap: TEX.glass, emissiveIntensity: 0.58, roughness: 0.25, side: THREE.DoubleSide }));
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.6), new THREE.MeshStandardMaterial({ map: TEX.glass, emissive: 0xffffff, emissiveMap: TEX.glass, emissiveIntensity: 0.45, roughness: 0.25, transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
           const wa = a + Math.PI / 8;
-          win.position.set(Math.cos(wa)*7.75, 3.0, Math.sin(wa)*7.75);
-          win.lookAt(0, 3.0, 0); roomGroup.add(win);
+          win.position.set(Math.cos(wa)*7.75, 2.5, Math.sin(wa)*7.75);
+          win.lookAt(0, 2.5, 0); roomGroup.add(win);
         }
       }
 
@@ -943,20 +1234,7 @@
         });
 
       } else if (type === 'astrolabe') {
-        // === STARLIGHT OBSERVATORY: 360° STARRY NIGHT DOME + REALISTIC 3D BRASS ASTROLABE ===
-        const skyGrp = new THREE.Group();
-        const starGeo = new THREE.BufferGeometry(), pts = [];
-        for (let i=0;i<900;i++) {
-          const th = Math.random()*Math.PI*2, ph = Math.acos(Math.random()*0.95);
-          pts.push(Math.sin(ph)*Math.cos(th)*42, Math.cos(ph)*42 + 2, Math.sin(ph)*Math.sin(th)*42);
-        }
-        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        skyGrp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.35 })));
-        // Glowing Polaris North Star
-        const polaris = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-        skyGrp.add(polaris);
-        roomGroup.add(skyGrp);
-        game.refs.skyGrp = skyGrp; game.refs.polaris = polaris;
+        // === STARLIGHT OBSERVATORY: REALISTIC 3D BRASS ASTROLABE SIGHTING POLARIS OVERHEAD ===
 
         // Central Pedestal + Realistic 3D Brass Astrolabe Assembly
         const ped = new THREE.Group(); ped.position.set(0, 0, -1.2);
@@ -1034,10 +1312,24 @@
           bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.22), MAT.carbon).translateX(bx).translateY(1.92).translateZ(0.86));
           bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.14), MAT.brass).translateX(bx*1.75).translateY(1.92).translateZ(0.86));
         });
-        // Glowing Commutator Spark Light
-        const spark = new THREE.PointLight(0x38bdf8, 0.9, 3.5); spark.position.set(0, 1.92, 0.95); bench.add(spark);
+        // Glowing Commutator Spark Light + Visible Electric Spark Arcs + Pulsing N->S Magnetic Field Rings
+        const spark = new THREE.PointLight(0x38bdf8, 1.2, 4.2); spark.position.set(0, 1.92, 0.95); bench.add(spark);
+        const sparkOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+        );
+        sparkOrb.position.set(0, 1.92, 0.96); bench.add(sparkOrb);
+        const magRings = [0, 1, 2].map(idx => {
+          const mr = new THREE.Mesh(
+            new THREE.TorusGeometry(0.68 + idx * 0.14, 0.016, 8, 32),
+            new THREE.MeshBasicMaterial({ color: idx === 1 ? 0x38bdf8 : 0xfbbf24, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending })
+          );
+          mr.position.set(0, 1.92, -0.35 + idx * 0.35);
+          bench.add(mr);
+          return mr;
+        });
         roomGroup.add(bench);
-        game.refs.rotor = rotor; game.refs.spark = spark;
+        game.refs.rotor = rotor; game.refs.spark = spark; game.refs.sparkOrb = sparkOrb; game.refs.magRings = magRings;
 
       } else {
         // === CLOCKWORK GEARS / DISCOVERY WORKBENCH ===
@@ -1145,7 +1437,7 @@
       // Right Analog Joystick Smooth Camera Look
       if (Math.abs(game.joyLook.x) > 0.05 || Math.abs(game.joyLook.y) > 0.05) {
         game.yaw -= game.joyLook.x * 2.25 * dt;
-        game.pitch = Math.max(-0.55, Math.min(0.95, game.pitch + game.joyLook.y * 1.65 * dt));
+        game.pitch = Math.max(-1.42, Math.min(0.85, game.pitch + game.joyLook.y * 1.65 * dt));
       }
 
       // Live Compass Bearing in Pro HUD
@@ -1191,14 +1483,127 @@
         game.pos.y += game.velY * dt; game.velY -= 16 * dt;
         if (game.pos.y <= 0) { game.pos.y = 0; game.velY = 0; }
       }
+      // === MOONSKAI LIVING NPC PATROL + SOLID ANTI-OVERLAP COLLISION SEPARATION ===
+      const playerRadius = 0.54;
+      const appObstacle = new THREE.Vector3(0, 0, -1.15);
+      const appRadius = 1.65;
+
+      // Keep player out of central apparatus pedestal
+      const pAppDx = game.pos.x - appObstacle.x, pAppDz = game.pos.z - appObstacle.z;
+      const pAppD = Math.hypot(pAppDx, pAppDz);
+      if (pAppD < appRadius && pAppD > 0.001) {
+        game.pos.x = appObstacle.x + (pAppDx / pAppD) * appRadius;
+        game.pos.z = appObstacle.z + (pAppDz / pAppD) * appRadius;
+      }
+
+      // Update each NPC agent (Glim, Buddy Explorer, Captain Octavius)
+      let closestNpc = null, closestNpcDist = 99;
+      for (const npc of game.npcs) {
+        const distToPlayer = Math.hypot(game.pos.x - npc.pos.x, game.pos.z - npc.pos.z);
+        if (distToPlayer < closestNpcDist) { closestNpcDist = distToPlayer; closestNpc = npc; }
+
+        if (npc.state === 'mentor') {
+          // Captain Octavius gently bobs, turns toward player, and pulses his compass ring
+          const targetYaw = Math.atan2(game.pos.x - npc.pos.x, game.pos.z - npc.pos.z);
+          let dy = targetYaw - npc.yaw;
+          while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+          npc.yaw += dy * Math.min(1, dt * 4.0);
+          npc.obj.root.position.set(npc.pos.x, Math.sin(t * 2.2) * 0.04, npc.pos.z);
+          npc.obj.root.rotation.y = npc.yaw;
+          if (npc.ring) {
+            npc.ring.rotation.z = t * 0.6;
+            npc.ring.material.opacity = distToPlayer < 2.8 ? 0.85 : 0.42 + Math.sin(t * 2.5) * 0.14;
+          }
+        } else {
+          // Glim & Companion Explorer patrol waypoints, pause to inspect, and turn to greet player!
+          if (distToPlayer < 2.35) {
+            const faceYaw = Math.atan2(game.pos.x - npc.pos.x, game.pos.z - npc.pos.z);
+            let dy = faceYaw - npc.yaw;
+            while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+            npc.yaw += dy * Math.min(1, dt * 6.5);
+            playClip3D(npc.obj, 'Idle');
+          } else if (npc.wait > 0) {
+            npc.wait -= dt;
+            // Face central apparatus while inspecting
+            const appYaw = Math.atan2(-npc.pos.x, -1.2 - npc.pos.z);
+            let dy = appYaw - npc.yaw;
+            while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+            npc.yaw += dy * Math.min(1, dt * 3.5);
+            playClip3D(npc.obj, 'Idle');
+          } else {
+            const wp = npc.waypoints[npc.wpIdx % npc.waypoints.length];
+            const wx = wp.x - npc.pos.x, wz = wp.z - npc.pos.z;
+            const wd = Math.hypot(wx, wz);
+            if (wd < 0.32) {
+              npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
+              npc.wait = 2.0 + Math.random() * 2.2;
+              playClip3D(npc.obj, 'Idle');
+            } else {
+              const step = Math.min(wd, npc.speed * dt);
+              npc.pos.x += (wx / wd) * step;
+              npc.pos.z += (wz / wd) * step;
+              const moveYaw = Math.atan2(wx, wz);
+              let dy = moveYaw - npc.yaw;
+              while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+              npc.yaw += dy * Math.min(1, dt * 7.5);
+              playClip3D(npc.obj, 'Walk');
+            }
+          }
+          // Keep NPC outside central apparatus & inside circular room
+          const nad = Math.hypot(npc.pos.x - appObstacle.x, npc.pos.z - appObstacle.z);
+          if (nad < appRadius + 0.25 && nad > 0.001) {
+            npc.pos.x = appObstacle.x + ((npc.pos.x - appObstacle.x) / nad) * (appRadius + 0.25);
+            npc.pos.z = appObstacle.z + ((npc.pos.z - appObstacle.z) / nad) * (appRadius + 0.25);
+          }
+          const nr = Math.hypot(npc.pos.x, npc.pos.z);
+          if (nr > 6.4) { npc.pos.x *= 6.4 / nr; npc.pos.z *= 6.4 / nr; }
+          npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
+          npc.obj.root.rotation.y = npc.yaw;
+        }
+        npc.obj.mixer.update(dt);
+      }
+
+      // Solid Radial Anti-Overlap Separation: Player <-> NPCs AND NPC <-> NPC!
+      for (const npc of game.npcs) {
+        const minD = Math.max(1.15, playerRadius + npc.radius);
+        const dx = game.pos.x - npc.pos.x, dz = game.pos.z - npc.pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d < minD) {
+          const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
+          const push = minD - d;
+          if (npc.state === 'mentor') {
+            game.pos.x += nx * push; game.pos.z += nz * push;
+          } else {
+            game.pos.x += nx * push * 0.6; game.pos.z += nz * push * 0.6;
+            npc.pos.x -= nx * push * 0.4; npc.pos.z -= nz * push * 0.4;
+            npc.obj.root.position.x = npc.pos.x; npc.obj.root.position.z = npc.pos.z;
+          }
+        }
+      }
+      for (let i = 0; i < game.npcs.length; i++) {
+        for (let j = i + 1; j < game.npcs.length; j++) {
+          const a = game.npcs[i], b = game.npcs[j];
+          const minD = Math.max(1.15, a.radius + b.radius);
+          const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z;
+          const d = Math.hypot(dx, dz);
+          if (d < minD) {
+            const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
+            const push = (minD - d) * 0.5;
+            if (a.state !== 'mentor') { a.pos.x += nx * push; a.pos.z += nz * push; a.obj.root.position.x = a.pos.x; a.obj.root.position.z = a.pos.z; }
+            if (b.state !== 'mentor') { b.pos.x -= nx * push; b.pos.z -= nz * push; b.obj.root.position.x = b.pos.x; b.obj.root.position.z = b.pos.z; }
+          }
+        }
+      }
+      const finalR = Math.hypot(game.pos.x, game.pos.z);
+      if (finalR > 6.6) { game.pos.x *= 6.6 / finalR; game.pos.z *= 6.6 / finalR; }
+
       if (game.playerObj) {
         game.playerObj.root.position.copy(game.pos);
         game.playerObj.root.visible = (game.camMode === 'third');
         game.playerObj.mixer.update(dt);
       }
-      if (game.companionObj) game.companionObj.mixer.update(dt);
 
-      // Camera: True 1st-Person OR 3rd-Person!
+      // Camera: True 1st-Person OR 3rd-Person — BOTH can look straight up at Polaris & the Real Night Sky!
       if (game.camMode === 'first') {
         camera.position.set(game.pos.x, game.pos.y + 1.48, game.pos.z);
         const look = new THREE.Vector3(
@@ -1208,12 +1613,59 @@
         );
         camera.lookAt(look);
       } else {
-        const dist = 3.8;
+        const lookingUp = Math.max(0, -game.pitch - 0.12);
+        const dist = 3.8 - lookingUp * 1.45;
         const cx = game.pos.x + Math.sin(game.yaw) * Math.cos(game.pitch) * dist;
-        const cy = Math.max(0.5, game.pos.y + 1.55 + Math.sin(game.pitch) * dist);
+        const cy = Math.max(0.65, game.pos.y + 1.55 + Math.sin(game.pitch) * dist * 0.72);
         const cz = game.pos.z + Math.cos(game.yaw) * Math.cos(game.pitch) * dist;
         camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 12));
-        camera.lookAt(game.pos.x, game.pos.y + 1.25, game.pos.z);
+        // Tilt look target skyward smoothly as pitch goes negative so 3rd-person gazes right up at Polaris!
+        const skyLift = lookingUp > 0 ? Math.tan(Math.min(1.25, lookingUp)) * 4.2 : 0;
+        camera.lookAt(
+          game.pos.x - Math.sin(game.yaw) * lookingUp * 3.0,
+          game.pos.y + 1.28 + skyLift,
+          game.pos.z - Math.cos(game.yaw) * lookingUp * 3.0
+        );
+      }
+
+      // === UNIVERSAL NIGHT SKY + POLARIS + SHOOTING STAR + LIVING ATMOSPHERE ANIMATION ===
+      if (game.refs.polaris) {
+        const radLat = (game.astroLat * Math.PI) / 180;
+        const pPos = new THREE.Vector3(0, 2.08 + Math.sin(radLat) * 56, -Math.cos(radLat) * 56);
+        game.refs.polaris.position.copy(pPos);
+        game.refs.polaris.lookAt(camera.position);
+        const pulse = 1.0 + Math.sin(t * 3.2) * 0.12;
+        game.refs.polaris.scale.setScalar(pulse);
+      }
+      if (game.refs.meteor) {
+        game.refs.meteorTimer -= dt;
+        if (game.refs.meteorTimer <= 0) {
+          game.refs.meteorTimer = 6.5 + Math.random() * 6.0;
+          game.refs.meteor.userData.life = 1.0;
+          game.refs.meteor.position.set(-28 + Math.random() * 20, 44 + Math.random() * 12, -45 + Math.random() * 18);
+        }
+        if (game.refs.meteor.userData.life > 0) {
+          game.refs.meteor.userData.life -= dt * 1.15;
+          game.refs.meteor.position.x += dt * 42;
+          game.refs.meteor.position.y -= dt * 14;
+          game.refs.meteor.material.opacity = Math.max(0, Math.sin(game.refs.meteor.userData.life * Math.PI) * 0.95);
+        } else {
+          game.refs.meteor.material.opacity = 0;
+        }
+      }
+      if (game.refs.motes) {
+        game.refs.motes.rotation.y = t * 0.035;
+        game.refs.motes.position.y = Math.sin(t * 0.6) * 0.14;
+      }
+      if (game.refs.critters) {
+        game.refs.critters.forEach(c => {
+          const a = t * c.speed + c.phase;
+          c.grp.position.set(Math.cos(a) * c.radius, c.baseY + Math.sin(t * 2.1 + c.phase) * 0.35, Math.sin(a) * c.radius);
+          c.grp.rotation.y = -a;
+          const flap = Math.sin(t * 14 + c.phase) * 0.65;
+          c.wL.rotation.y = flap;
+          c.wR.rotation.y = -flap;
+        });
       }
 
       // Update Interactive 3D Room Physics & Proximity Prompts!
@@ -1297,10 +1749,9 @@
         ban.classList.add('hidden');
         const rad = (game.astroLat * Math.PI) / 180;
         game.refs.alidade.rotation.z = rad;
-        const pPos = new THREE.Vector3(Math.cos(rad)*32, 2.08 + Math.sin(rad)*32, -1.2);
-        game.refs.polaris.position.copy(pPos);
+        const pPos = game.refs.polaris ? game.refs.polaris.position : new THREE.Vector3(0, 2.08 + Math.sin(rad)*56, -Math.cos(rad)*56);
         setBeamMesh(game.refs.sightBeam, game.refs.astroPos, pPos, true);
-        rd.textContent = `Polaris Alt: ${game.astroLat}° ⇒ Latitude ${game.astroLat}°N`;
+        rd.textContent = `Polaris Alt: ${game.astroLat}° ⇒ Latitude ${game.astroLat}°N · Look Up!`;
 
       } else if (game.roomType === 'motor') {
         ban.classList.add('hidden');
@@ -1308,7 +1759,19 @@
         const spd = game.motorOn ? game.motorVolts * 1.15 * dir : 0;
         game.motorAngle += spd * dt;
         game.refs.rotor.rotation.z = game.motorAngle;
-        game.refs.spark.intensity = game.motorOn ? 0.6 + Math.abs(Math.sin(t * 28)) * 1.4 : 0;
+        const sparkVal = game.motorOn ? (0.7 + Math.abs(Math.sin(t * 32)) * 1.8) : 0;
+        game.refs.spark.intensity = sparkVal;
+        if (game.refs.sparkOrb) {
+          game.refs.sparkOrb.visible = game.motorOn;
+          game.refs.sparkOrb.scale.setScalar(0.6 + Math.abs(Math.sin(t * 36)) * 0.9);
+        }
+        if (game.refs.magRings) {
+          game.refs.magRings.forEach((mr, idx) => {
+            mr.visible = game.motorOn;
+            mr.rotation.z = game.motorAngle * (idx % 2 === 0 ? 0.35 : -0.35);
+            mr.material.opacity = game.motorOn ? 0.22 + Math.abs(Math.sin(t * 5 + idx)) * 0.28 : 0;
+          });
+        }
         rd.textContent = `${game.motorOn?'RUNNING':'OFF'} · ${game.motorVolts}V · ${game.motorRev?'REVERSE':'FORWARD'}`;
 
       } else {
@@ -1320,6 +1783,32 @@
         rd.textContent = `Driver: ${game.gearRpm} RPM · Driven (2:1): ${(game.gearRpm*0.5).toFixed(1)} RPM`;
       }
 
+      // Interactive NPC Proximity Prompt (if not already showing Mirror proximity banner)
+      if (ban.classList.contains('hidden') && closestNpc && closestNpcDist < 2.65) {
+        ban.classList.remove('hidden');
+        if (game.lastNearbyNpc !== closestNpc.id) {
+          game.lastNearbyNpc = closestNpc.id;
+          const isOct = closestNpc.id === 'octavius';
+          document.getElementById('interactTitle').textContent = isOct
+            ? '🐙 Captain Octavius is ready to explain how this works!'
+            : `💬 Standing near ${closestNpc.name}`;
+          document.getElementById('interactControls').innerHTML = isOct
+            ? `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-cyan-400 text-stone-950 font-extrabold text-xs">🐙 Ask Captain Octavius (O)</button>`
+            : `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs">💬 Talk to ${closestNpc.name} (T)</button>`;
+          const btn = document.getElementById('talkNpcBtn');
+          if (btn) btn.addEventListener('click', () => {
+            if (isOct) askCaptainOctavius();
+            else {
+              const g = NPC_GREETINGS[closestNpc.id] || NPC_GREETINGS.glim;
+              showNpcSpeech(g.speaker, g.lines[game.roomType] || g.lines.optics, g.audio);
+            }
+          });
+        }
+      } else if (!closestNpc || closestNpcDist >= 2.65) {
+        game.lastNearbyNpc = null;
+        if (ban.classList.contains('hidden')) document.getElementById('interactControls').innerHTML = '';
+      }
+
       renderer.render(scene, camera);
     }
 
@@ -1329,6 +1818,15 @@
       if (!game.active) return;
       if (e.code === 'KeyV') toggleCamMode();
       if (e.code === 'KeyC') swapChar();
+      if (e.code === 'KeyF') toggleFullscreen();
+      if (e.code === 'KeyO') askCaptainOctavius();
+      if (e.code === 'KeyT' && game.lastNearbyNpc) {
+        if (game.lastNearbyNpc === 'octavius') askCaptainOctavius();
+        else {
+          const g = NPC_GREETINGS[game.lastNearbyNpc] || NPC_GREETINGS.glim;
+          showNpcSpeech(g.speaker, g.lines[game.roomType] || g.lines.optics, g.audio);
+        }
+      }
       if (e.code === 'Space' && game.pos.y <= 0.01) { game.velY = 6.2; if (game.playerObj) playClip3D(game.playerObj, 'Jump', true); }
     });
     window.addEventListener('keyup', e => { game.keys[e.code] = false; });
@@ -1338,7 +1836,7 @@
     window.addEventListener('pointermove', e => {
       if (!game.active || !game.dragging) return;
       game.yaw -= (e.clientX - game.lastX) * 0.0065;
-      game.pitch = Math.max(-0.55, Math.min(0.95, game.pitch + (e.clientY - game.lastY) * 0.005));
+      game.pitch = Math.max(-1.42, Math.min(0.85, game.pitch + (e.clientY - game.lastY) * 0.005));
       game.lastX = e.clientX; game.lastY = e.clientY;
     });
     // Multi-Touch Dual Analog Joystick Controller (independent pointerId per stick!)
@@ -1442,6 +1940,33 @@
     document.getElementById('certBtn').addEventListener('click', () => document.getElementById('certModal').classList.remove('hidden'));
     document.getElementById('closeCertBtn').addEventListener('click', () => document.getElementById('certModal').classList.add('hidden'));
     document.getElementById('printCertBtn').addEventListener('click', () => window.print());
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        (docEl.requestFullscreen || docEl.webkitRequestFullscreen || (() => {})).call(docEl);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+      }
+    }
+    function syncFsButton() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const b1 = document.getElementById('fsToggleBtn');
+      const b2 = document.getElementById('bookFsBtn');
+      if (b1) b1.textContent = isFs ? '🗗' : '⛶';
+      if (b2) b2.textContent = isFs ? '🗗' : '⛶';
+      if (game.active) setTimeout(resize3D, 80);
+    }
+    document.getElementById('fsToggleBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('bookFsBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('octaviusBtn').addEventListener('click', askCaptainOctavius);
+    document.getElementById('closeNpcSpeechBtn').addEventListener('click', () => {
+      document.getElementById('npcSpeechCard').classList.add('hidden');
+      if (npcAudioEl) { try { npcAudioEl.pause(); } catch {} npcAudioEl = null; }
+    });
+    document.addEventListener('fullscreenchange', syncFsButton);
+    document.addEventListener('webkitfullscreenchange', syncFsButton);
 
     window.addEventListener('resize', () => { if (game.active) resize3D(); });
     window.addEventListener('load', () => { renderToc(); tick3D(); });
