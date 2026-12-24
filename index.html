@@ -63,6 +63,100 @@
     input[type="range"] { accent-color: #f59e0b; }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(146,102,52,0.38); border-radius: 9999px; }
+  
+    /* === v4.1 Dual Analog Joysticks, Moonskai Cinematic Grade & Pro HUD === */
+    #game3DCanvas {
+      transition: filter 0.25s ease;
+      touch-action: none;
+    }
+    #game3DCanvas.grade-cinema {
+      filter: contrast(1.07) saturate(1.10) brightness(1.02);
+    }
+    #game3DCanvas.grade-mobile {
+      filter: contrast(1.03) saturate(1.05);
+    }
+    #game3DCanvas.grade-reference {
+      filter: none;
+    }
+    #cinematicVignette {
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(6, 8, 16, 0.42) 100%);
+      transition: opacity 0.25s ease;
+    }
+    .hud-glass {
+      background: linear-gradient(180deg, rgba(16, 13, 10, 0.80) 0%, rgba(10, 8, 7, 0.88) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 185, 82, 0.36);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 178, 0.14);
+    }
+    .hud-btn {
+      background: rgba(24, 18, 13, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 185, 82, 0.42);
+      color: #fef3c7;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .hud-btn:hover { background: rgba(48, 34, 21, 0.92); border-color: rgba(251, 191, 36, 0.8); }
+    .hud-btn:active { transform: scale(0.95); }
+    .joy-base {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.10), rgba(10, 10, 14, 0.62) 72%);
+      border: 2px solid rgba(245, 185, 82, 0.46);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(245, 185, 82, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      touch-action: none;
+      user-select: none;
+    }
+    .joy-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(251, 191, 36, 0.28);
+      pointer-events: none;
+    }
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fde68a 0%, #d97706 58%, #78350f 100%);
+      border: 2px solid rgba(255, 251, 235, 0.78);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 14px rgba(245, 158, 11, 0.45);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .joy-knob-look {
+      background: radial-gradient(circle at 35% 30%, #bae6fd 0%, #0284c7 60%, #0c4a6e 100%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    .joy-label {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(254, 243, 199, 0.75);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .joy-base { width: 104px; height: 104px; }
+      .joy-knob { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
@@ -214,56 +308,91 @@
   </main>
 
   <!-- ==================== FULL-SCREEN PLAYABLE 3D ROOM VIEW (1st / 3rd PERSON) ==================== -->
-  <section id="room3DView" class="hidden fixed inset-0 z-50 bg-[#090e1a] select-none font-ui">
-    <canvas id="game3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+  <section id="room3DView" class="hidden fixed inset-0 z-50 bg-[#070a12] select-none font-ui overflow-hidden">
+    <canvas id="game3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing grade-cinema"></canvas>
+    <div id="cinematicVignette" class="fixed inset-0 z-[51]"></div>
 
-    <!-- Top 3D HUD Bar -->
-    <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <button id="exit3DBtn" class="px-3.5 py-2 rounded-xl bg-[#2a1a10]/90 hover:bg-[#3f2818] border border-amber-400/70 text-amber-100 text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition">
-          📖 Return to Book Page
-        </button>
-        <div class="hidden sm:block bg-[#120e0b]/82 backdrop-blur-md border border-amber-500/40 rounded-xl px-3.5 py-1.5">
-          <div id="hudRoomTitle" class="text-xs font-bold text-amber-300">Chapter 2 · Prism Pavilion</div>
-          <div id="hudRoomStatus" class="text-[11px] text-amber-100/90">Walk up to Mirror 1 or Mirror 2 to adjust!</div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button id="camToggleBtn" class="px-3 py-2 rounded-xl bg-cyan-600/85 hover:bg-cyan-500 border border-cyan-300/60 text-white text-xs font-bold shadow-lg backdrop-blur-md transition">
-          👁️ 3rd Person (V)
-        </button>
-        <button id="charSwapBtn" class="px-3 py-2 rounded-xl bg-amber-500/90 hover:bg-amber-400 border border-amber-200 text-stone-950 text-xs font-bold shadow-lg transition">
-          🐾 Playing: Kylie (C)
-        </button>
+    <!-- Minimal 1st-Person Reticle (only visible in 1st-person mode) -->
+    <div id="fpReticle" class="hidden fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[52] pointer-events-none">
+      <div class="w-5 h-5 rounded-full border border-amber-200/70 flex items-center justify-center shadow">
+        <div class="w-1 h-1 rounded-full bg-amber-300"></div>
       </div>
     </div>
 
-    <!-- Proximity Interaction Prompt (appears when walking near Mirror 1, Mirror 2, Astrolabe, Motor, etc.) -->
-    <div id="interactBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-[#1a120c]/92 backdrop-blur-md border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-center shadow-2xl pointer-events-auto max-w-[92vw]">
-      <div id="interactTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Nearby Object</div>
+    <!-- Sleek Top HUD Bar -->
+    <div class="fixed top-3 left-3 right-3 z-[55] flex items-start justify-between gap-2 pointer-events-none">
+      <!-- Left: Back to Book + Room Badge & Live Compass -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="exit3DBtn" class="hud-btn px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide flex items-center gap-1.5 shadow-xl">
+          <span>📖</span><span class="hidden sm:inline">Book</span>
+        </button>
+        <div class="hud-glass rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+          <div>
+            <div id="hudRoomTitle" class="text-[11px] sm:text-xs font-extrabold text-amber-300 leading-tight">Prism Pavilion</div>
+            <div id="hudRoomStatus" class="text-[10px] text-amber-100/80 leading-tight max-w-[170px] sm:max-w-[260px] truncate">Walk up to explore</div>
+          </div>
+          <div class="hidden md:flex flex-col items-center pl-2.5 border-l border-amber-400/25">
+            <span class="text-[9px] uppercase tracking-widest text-amber-300/60 font-bold">HDG</span>
+            <span id="hudCompass" class="font-mono text-xs font-extrabold text-cyan-300">N 0°</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Live Telemetry / Discovery Objective Pill -->
+      <div class="hidden lg:flex items-center gap-2 hud-glass rounded-full px-4 py-1.5 pointer-events-auto">
+        <span id="hudPulseDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="dockReadout" class="font-mono text-xs font-bold text-cyan-200 tracking-wide">ACTIVE</span>
+      </div>
+
+      <!-- Right: Compact Action Pills -->
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button id="hudVoiceBtn" title="Read Chapter Story" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-bold shadow-lg">🔊</button>
+        <button id="gradeToggleBtn" title="Moonskai Cinematic Grade" class="hud-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shadow-lg">🎬 Cinema</button>
+        <button id="camToggleBtn" class="hud-btn px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold shadow-lg border-cyan-400/50 text-cyan-100">👁️ 3rd (V)</button>
+        <button id="charSwapBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 border border-amber-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">🐾 Kylie (C)</button>
+      </div>
+    </div>
+
+    <!-- Proximity Interaction Prompt (auto-surfaces when standing beside an apparatus) -->
+    <div id="interactBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[56] hud-glass border-amber-400/80 rounded-2xl px-4 py-2 text-center shadow-2xl pointer-events-auto max-w-[90vw]">
+      <div id="interactTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Nearby Object</div>
       <div id="interactControls" class="mt-1.5 flex flex-wrap items-center justify-center gap-2"></div>
     </div>
 
-    <!-- Bottom Controls & Room Activity Dock -->
-    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none">
-      <!-- Mobile / Quick Walk Pad -->
-      <div class="pointer-events-auto bg-[#120e0b]/80 backdrop-blur-md border border-amber-500/35 rounded-2xl p-2 grid grid-cols-3 gap-1 w-36 sm:w-40">
-        <div></div>
-        <button data-mv="fwd" class="mv-btn h-9 rounded-lg bg-amber-500/25 active:bg-amber-400 text-amber-100 font-bold text-sm border border-amber-400/40">▲</button>
-        <div></div>
-        <button data-mv="left" class="mv-btn h-9 rounded-lg bg-amber-500/25 active:bg-amber-400 text-amber-100 font-bold text-sm border border-amber-400/40">◀</button>
-        <button data-mv="back" class="mv-btn h-9 rounded-lg bg-amber-500/25 active:bg-amber-400 text-amber-100 font-bold text-sm border border-amber-400/40">▼</button>
-        <button data-mv="right" class="mv-btn h-9 rounded-lg bg-amber-500/25 active:bg-amber-400 text-amber-100 font-bold text-sm border border-amber-400/40">▶</button>
+    <!-- Bottom Layer: Dual Analog Joysticks + Sleek Collapsible Experiment Bar -->
+    <div class="fixed bottom-5 left-4 right-4 z-[55] flex items-end justify-between gap-3 pointer-events-none">
+      <!-- LEFT ANALOG JOYSTICK: Move / Strafe / Sprint -->
+      <div class="pointer-events-auto flex flex-col items-center pb-2">
+        <div id="joyMove" class="joy-base">
+          <div class="joy-ring"></div>
+          <div id="joyMoveKnob" class="joy-knob"></div>
+          <span class="joy-label">Move</span>
+        </div>
       </div>
 
-      <!-- Room-Specific Interactive Control Strip -->
-      <div id="roomControlDock" class="pointer-events-auto flex-1 max-w-2xl bg-[#120e0b]/86 backdrop-blur-md border border-amber-400/45 rounded-2xl px-3.5 py-2.5 text-amber-50 space-y-1.5 shadow-2xl">
-        <div class="flex items-center justify-between gap-2 text-[11px] text-amber-200/90">
-          <span id="dockHint">WASD / Arrows to walk · Drag screen to look around · Walk up to objects to inspect!</span>
-          <span id="dockReadout" class="font-mono font-bold text-cyan-300 shrink-0">Active</span>
+      <!-- CENTER: Compact Context-Sensitive Experiment Controls -->
+      <div id="roomControlDock" class="pointer-events-auto flex-1 max-w-xl mx-auto mb-1 hud-glass rounded-2xl px-3 py-2 text-amber-50 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="dockHint" class="text-[10px] sm:text-[11px] text-amber-200/85 truncate">Left Stick / WASD Walk · Right Stick / Drag Look</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="dockReadoutMob" class="lg:hidden font-mono text-[10px] font-bold text-cyan-300">ACTIVE</span>
+            <button id="toggleDockBtn" class="px-2 py-0.5 rounded-md bg-amber-400/15 hover:bg-amber-400/30 border border-amber-400/35 text-[10px] font-bold text-amber-200">Hide</button>
+          </div>
         </div>
-        <div id="dockButtons" class="flex flex-wrap items-center gap-2"></div>
+        <div id="dockButtons" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- RIGHT ANALOG JOYSTICK + THUMB ACTION ARC: Look / Aim + Jump -->
+      <div class="pointer-events-auto flex items-end gap-2 pb-2">
+        <div class="flex flex-col gap-2 mb-1">
+          <button id="thumbJumpBtn" title="Jump (Space)" class="hud-btn w-11 h-11 rounded-full flex items-center justify-center text-base font-extrabold border-amber-300/60 shadow-xl">⤊</button>
+          <button id="thumbResetBtn" title="Center Camera" class="hud-btn w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold border-cyan-300/50 text-cyan-200 shadow-xl">⌖</button>
+        </div>
+        <div id="joyLook" class="joy-base">
+          <div class="joy-ring"></div>
+          <div id="joyLookKnob" class="joy-knob joy-knob-look"></div>
+          <span class="joy-label">Look</span>
+        </div>
       </div>
     </div>
   </section>
@@ -474,81 +603,147 @@
     const playerGroup = new THREE.Group(); scene.add(playerGroup);
     const npcGroup = new THREE.Group(); scene.add(npcGroup);
 
-    // Rich Procedural PBR Textures (Marble Floor, Oak Wood, Copper Windings, Stained Glass, Star Sky)
-    function makeMarbleTex() {
-      const c = document.createElement('canvas'); c.width = c.height = 512; const ctx = c.getContext('2d');
-      ctx.fillStyle = '#e8dfd0'; ctx.fillRect(0,0,512,512);
-      for (let i=0;i<28;i++) {
-        ctx.strokeStyle = `rgba(140,120,96,${0.08 + Math.random()*0.12})`; ctx.lineWidth = 1 + Math.random()*3;
-        ctx.beginPath(); ctx.moveTo(Math.random()*512, 0); ctx.bezierCurveTo(Math.random()*512,170,Math.random()*512,340,Math.random()*512,512); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(180,145,85,0.45)'; ctx.lineWidth = 4;
-      ctx.strokeRect(2,2,252,252); ctx.strokeRect(258,2,252,252); ctx.strokeRect(2,258,252,252); ctx.strokeRect(258,258,252,252);
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6,6);
-      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-      return t;
+    // === MOONSKAI GAME MACHINE v1.16-r04 PURE-NATIVE RUNTIME HELPERS (Zero Studio/Editor UI) ===
+    // 1. Moonskai optical_logic (specular reflection math)
+    function moonskaiReflectOptical(dir, normal) {
+      const dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+      const nl = Math.hypot(normal[0], normal[1], normal[2]) || 1;
+      const dx = dir[0]/dl, dy = dir[1]/dl, dz = dir[2]/dl;
+      const nx = normal[0]/nl, ny = normal[1]/nl, nz = normal[2]/nl;
+      const d = dx*nx + dy*ny + dz*nz;
+      const rx = dx - 2*d*nx, ry = dy - 2*d*ny, rz = dz - 2*d*nz;
+      const rl = Math.hypot(rx, ry, rz) || 1;
+      return [rx/rl, ry/rl, rz/rl];
     }
-    function makeWoodTex() {
-      const c = document.createElement('canvas'); c.width = c.height = 512; const ctx = c.getContext('2d');
-      ctx.fillStyle = '#5c3820'; ctx.fillRect(0,0,512,512);
-      for (let y=0;y<512;y+=3) {
-        ctx.fillStyle = `rgba(38,20,10,${0.12 + 0.14*Math.sin(y*0.09)})`; ctx.fillRect(0,y,512,2);
+    // 2. Moonskai crystal_architecture (faceted architectural spire geometry)
+    function createMoonskaiCrystalSpire({ radius = 0.36, height = 2.6, sides = 7, twist = 0.09, seed = 1 } = {}) {
+      const profile = [[0,0.64],[0.08,0.92],[0.20,1.0],[0.50,0.82],[0.75,0.66],[0.88,0.40],[1,0.015]];
+      const TAU = Math.PI * 2;
+      const positions = [], normals = [], colors = [], indices = [];
+      const pt = (j, k) => {
+        const [y, r] = profile[j];
+        const a = (k / sides) * TAU + twist * Math.sin(y * Math.PI);
+        const d = radius * r * (1 + 0.055 * Math.sin((k % sides) * 4.18 + seed));
+        return [d * Math.cos(a), (y - 0.5) * height, d * Math.sin(a)];
+      };
+      const col = (j, k) => {
+        const y = profile[j][0];
+        const v = Math.max(0.38, Math.min(1, 0.65 + y * 0.31 + 0.10 * Math.sin(k * 2.8 + seed)));
+        return [v * 0.72 + y * 0.16, v * 0.92, Math.min(1, v * 1.05)];
+      };
+      const tri = (p, q, r, c1, c2, c3) => {
+        const ux = q[0]-p[0], uy = q[1]-p[1], uz = q[2]-p[2];
+        const vx = r[0]-p[0], vy = r[1]-p[1], vz = r[2]-p[2];
+        let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const nl = Math.hypot(nx, ny, nz) || 1; nx/=nl; ny/=nl; nz/=nl;
+        const idx = positions.length / 3;
+        positions.push(...p, ...q, ...r);
+        normals.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+        colors.push(...c1, ...c2, ...c3);
+        indices.push(idx, idx+1, idx+2);
+      };
+      for (let j = 0; j < profile.length - 1; j++) {
+        for (let k = 0; k < sides; k++) {
+          const a = pt(j,k), b = pt(j,k+1), c = pt(j+1,k), d = pt(j+1,k+1);
+          tri(a, c, b, col(j,k), col(j+1,k), col(j,k+1));
+          tri(b, c, d, col(j,k+1), col(j+1,k), col(j+1,k+1));
+        }
       }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2,2);
-      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    }
-    function makeCopperCoilTex() {
-      const c = document.createElement('canvas'); c.width = c.height = 256; const ctx = c.getContext('2d');
-      for (let y=0;y<256;y+=6) {
-        const g = ctx.createLinearGradient(0,y,0,y+6);
-        g.addColorStop(0,'#7c2d12'); g.addColorStop(0.45,'#f97316'); g.addColorStop(0.65,'#fdba74'); g.addColorStop(1,'#6c230c');
-        ctx.fillStyle = g; ctx.fillRect(0,y,256,6);
-      }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2,3);
-      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    }
-    function makeStainedGlassTex() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 512; const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0,0,0,512);
-      g.addColorStop(0,'#f59e0b'); g.addColorStop(0.35,'#ec4899'); g.addColorStop(0.7,'#38bdf8'); g.addColorStop(1,'#14b8a6');
-      ctx.fillStyle = g; ctx.fillRect(0,0,256,512);
-      ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 8;
-      for (let y=64;y<512;y+=64) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(256,y); ctx.stroke(); }
-      ctx.beginPath(); ctx.arc(128,128,90,0,Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(128,0); ctx.lineTo(128,512); ctx.stroke();
-      const t = new THREE.CanvasTexture(c);
-      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-      return t;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      return geo;
     }
 
+    // 3. Real Studio/Observatory IBL Environment Map via PMREMGenerator (Makes Brass, Copper, Marble & Glass Look Photorealistic!)
+    function buildObservatoryEnvMap() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.00, '#1e3a5f');
+      g.addColorStop(0.32, '#4a6b8a');
+      g.addColorStop(0.48, '#f5d08a');
+      g.addColorStop(0.55, '#6b4d2e');
+      g.addColorStop(1.00, '#1c140e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      // Warm architectural window softboxes & specular ceiling highlights
+      for (let i = 0; i < 8; i++) {
+        const x = (i / 8) * 512 + 18;
+        const rg = ctx.createRadialGradient(x, 108, 4, x, 108, 34);
+        rg.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+        rg.addColorStop(0.5, 'rgba(251, 191, 36, 0.45)');
+        rg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = rg; ctx.fillRect(x - 36, 70, 72, 76);
+      }
+      // Overhead skylight strip
+      const sg = ctx.createLinearGradient(0, 0, 0, 52);
+      sg.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+      sg.addColorStop(1, 'rgba(224, 242, 254, 0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, 512, 52);
+      const eq = new THREE.CanvasTexture(c);
+      eq.mapping = THREE.EquirectangularReflectionMapping;
+      if (THREE.SRGBColorSpace) eq.colorSpace = THREE.SRGBColorSpace;
+      if (THREE.PMREMGenerator) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const rt = pmrem.fromEquirectangular(eq);
+        eq.dispose(); pmrem.dispose();
+        return rt.texture;
+      }
+      return eq;
+    }
+    scene.environment = buildObservatoryEnvMap();
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 1.15;
+
+    // 4. Real Photorealistic PBR Albedo + Derived Tangent-Space Normal Maps
+    const maxAniso = renderer.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+    function loadPBR(url, rx = 1, ry = 1, isColor = true) {
+      const t = texLoader.load(url);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
+      t.anisotropy = maxAniso;
+      if (isColor && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
     const TEX = {
-      marble: makeMarbleTex(), wood: makeWoodTex(), copper: makeCopperCoilTex(), glass: makeStainedGlassTex(),
+      marble: loadPBR('./textures/marble_albedo.jpg', 5, 5, true),
+      marbleN: loadPBR('./textures/marble_normal.jpg', 5, 5, false),
+      brass: loadPBR('./textures/brass_albedo.jpg', 2, 2, true),
+      brassN: loadPBR('./textures/brass_normal.jpg', 2, 2, false),
+      wood: loadPBR('./textures/oak_albedo.jpg', 3, 3, true),
+      woodN: loadPBR('./textures/oak_normal.jpg', 3, 3, false),
+      copper: loadPBR('./textures/copper_albedo.jpg', 2, 3, true),
+      copperN: loadPBR('./textures/copper_normal.jpg', 2, 3, false),
+      limestone: loadPBR('./textures/limestone_albedo.jpg', 2, 3, true),
+      limestoneN: loadPBR('./textures/limestone_normal.jpg', 2, 3, false),
+      glass: loadPBR('./textures/stained_glass_albedo.jpg', 1, 1, true),
       astrolabe: texLoader.load('./props/prop_astrolabe.png')
     };
     if (THREE.SRGBColorSpace) TEX.astrolabe.colorSpace = THREE.SRGBColorSpace;
 
     const MAT = {
-      brass: new THREE.MeshStandardMaterial({ color: 0xd4a446, metalness: 0.86, roughness: 0.24 }),
-      darkBrass: new THREE.MeshStandardMaterial({ color: 0x7a5620, metalness: 0.82, roughness: 0.36 }),
-      steel: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.28 }),
-      copper: new THREE.MeshStandardMaterial({ map: TEX.copper, metalness: 0.82, roughness: 0.28 }),
-      wood: new THREE.MeshStandardMaterial({ map: TEX.wood, roughness: 0.62 }),
-      marble: new THREE.MeshStandardMaterial({ map: TEX.marble, roughness: 0.26, metalness: 0.08 }),
-      mirrorGlass: new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, metalness: 0.92, roughness: 0.05, clearcoat: 1.0 }),
-      prismGlass: new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.04, metalness: 0.1, clearcoat: 1.0 }),
-      redMag: new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.35, roughness: 0.38 }),
-      blueMag: new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.35, roughness: 0.38 }),
-      carbon: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 })
+      brass: new THREE.MeshPhysicalMaterial({ map: TEX.brass, normalMap: TEX.brassN, normalScale: new THREE.Vector2(0.55, 0.55), color: 0xf4d284, metalness: 0.90, roughness: 0.24, clearcoat: 0.35, clearcoatRoughness: 0.18 }),
+      darkBrass: new THREE.MeshPhysicalMaterial({ map: TEX.brass, normalMap: TEX.brassN, normalScale: new THREE.Vector2(0.5, 0.5), color: 0x9b7030, metalness: 0.86, roughness: 0.34, clearcoat: 0.2 }),
+      steel: new THREE.MeshPhysicalMaterial({ color: 0xb8c4d4, metalness: 0.92, roughness: 0.20, clearcoat: 0.25 }),
+      copper: new THREE.MeshPhysicalMaterial({ map: TEX.copper, normalMap: TEX.copperN, normalScale: new THREE.Vector2(0.9, 0.9), color: 0xf6a976, metalness: 0.88, roughness: 0.24, clearcoat: 0.4 }),
+      wood: new THREE.MeshStandardMaterial({ map: TEX.wood, normalMap: TEX.woodN, normalScale: new THREE.Vector2(0.65, 0.65), roughness: 0.54, metalness: 0.05 }),
+      limestone: new THREE.MeshStandardMaterial({ map: TEX.limestone, normalMap: TEX.limestoneN, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.72, metalness: 0.04 }),
+      marble: new THREE.MeshPhysicalMaterial({ map: TEX.marble, normalMap: TEX.marbleN, normalScale: new THREE.Vector2(0.38, 0.38), roughness: 0.18, metalness: 0.12, clearcoat: 0.55, clearcoatRoughness: 0.14 }),
+      mirrorGlass: new THREE.MeshPhysicalMaterial({ color: 0xe8f3ff, metalness: 0.98, roughness: 0.03, clearcoat: 1.0, clearcoatRoughness: 0.02 }),
+      prismGlass: new THREE.MeshPhysicalMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.52, roughness: 0.03, metalness: 0.08, clearcoat: 1.0, reflectivity: 1.0 }),
+      crystalSpire: new THREE.MeshPhysicalMaterial({ vertexColors: true, transparent: true, opacity: 0.78, roughness: 0.08, metalness: 0.15, clearcoat: 1.0, emissive: 0x164e63, emissiveIntensity: 0.28 }),
+      redMag: new THREE.MeshPhysicalMaterial({ color: 0xdc2626, metalness: 0.42, roughness: 0.32, clearcoat: 0.35 }),
+      blueMag: new THREE.MeshPhysicalMaterial({ color: 0x2563eb, metalness: 0.42, roughness: 0.32, clearcoat: 0.35 }),
+      carbon: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78, metalness: 0.18 })
     };
 
-    // Player & 3D Room State
+    // Player & 3D Room State (with Dual Analog Joystick Vectors & Moonskai Grade Profile)
     const game = {
       active: false, roomType: 'optics', camMode: 'third', // 'third' | 'first'
       charId: 'kylie', playerObj: null, companionObj: null,
       pos: new THREE.Vector3(0, 0, 5.2), velY: 0, yaw: 0, pitch: 0.18,
-      keys: {}, mv: { fwd:false, back:false, left:false, right:false },
+      keys: {}, mv: { fwd:false, back:false, left:false, right:false }, joyMove: { x:0, y:0 }, joyLook: { x:0, y:0 }, gradeMode: 'cinema', dockHidden: false,
       dragging: false, lastX: 0, lastY: 0,
       // Room interactive states
       m1Yaw: -0.42, m2Yaw: 0.42, opticsSub: 'mirrors', beamLocked: false,
@@ -648,7 +843,8 @@
       scene.fog = new THREE.FogExp2(type === 'astrolabe' ? 0x070d20 : 0x1a1410, 0.022);
       roomGroup.add(new THREE.HemisphereLight(type==='astrolabe'?0x93c5fd:0xfff1d6, 0x2a1d14, 0.95));
       const sun = new THREE.DirectionalLight(0xfff4dd, 1.35);
-      sun.position.set(6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+      sun.position.set(6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
+      const rimLight = new THREE.DirectionalLight(type==='astrolabe'?0x60a5fa:0xf59e0b, 0.55); rimLight.position.set(-7, 6, -6); roomGroup.add(rimLight);
       roomGroup.add(sun);
 
       // Circular Marble Floor + Brass Rim (Walkable radius ~7.2m)
@@ -661,7 +857,7 @@
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
         const cx = Math.cos(a) * 7.6, cz = Math.sin(a) * 7.6;
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 6.2, 16), MAT.wood);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 6.2, 20), MAT.limestone);
         col.position.set(cx, 3.1, cz); col.castShadow = true; roomGroup.add(col);
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.3, 16), MAT.brass);
         cap.position.set(cx, 6.1, cz); roomGroup.add(cap);
@@ -669,7 +865,7 @@
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
         lamp.position.set(Math.cos(a)*7.0, 2.7, Math.sin(a)*7.0); roomGroup.add(lamp);
         if (type !== 'astrolabe') {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.4), new THREE.MeshStandardMaterial({ map: TEX.glass, emissive: 0x553311, emissiveMap: TEX.glass, emissiveIntensity: 0.45, side: THREE.DoubleSide }));
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 5.6), new THREE.MeshStandardMaterial({ map: TEX.glass, emissive: 0xffffff, emissiveMap: TEX.glass, emissiveIntensity: 0.58, roughness: 0.25, side: THREE.DoubleSide }));
           const wa = a + Math.PI / 8;
           win.position.set(Math.cos(wa)*7.75, 3.0, Math.sin(wa)*7.75);
           win.lookAt(0, 3.0, 0); roomGroup.add(win);
@@ -732,6 +928,11 @@
         prismMesh.position.y = 1.48; prismGrp.add(prismMesh);
         roomGroup.add(prismGrp);
         game.refs.prismGrp = prismGrp;
+        // Moonskai v1.16 crystal_architecture faceted crystal spires flanking the Pavilion
+        [[-4.4, -4.4, 1], [4.4, -4.4, 2], [-4.8, 3.6, 3], [4.8, 3.6, 4]].forEach(([sx, sz, sd]) => {
+          const sp = new THREE.Mesh(createMoonskaiCrystalSpire({ radius: 0.34, height: 2.35, sides: 7, twist: 0.08, seed: sd }), MAT.crystalSpire);
+          sp.position.set(sx, 1.18, sz); sp.castShadow = true; roomGroup.add(sp);
+        });
 
         // 5. Volumetric 3D Light Beams
         game.refs.b1 = createBeamGroup(0xfbbf24, 0.042); roomGroup.add(game.refs.b1);
@@ -941,12 +1142,32 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Player Movement (WASD / Arrows / Touch Pad)
-      const fwd = (game.keys['KeyW'] || game.keys['ArrowUp'] || game.mv.fwd ? 1 : 0) - (game.keys['KeyS'] || game.keys['ArrowDown'] || game.mv.back ? 1 : 0);
-      const str = (game.keys['KeyD'] || game.keys['ArrowRight'] || game.mv.right ? 1 : 0) - (game.keys['KeyA'] || game.keys['ArrowLeft'] || game.mv.left ? 1 : 0);
-      const running = !!game.keys['ShiftLeft'] || !!game.keys['ShiftRight'];
-      const speed = running ? 5.2 : 3.2;
-      const moving = fwd !== 0 || str !== 0;
+      // Right Analog Joystick Smooth Camera Look
+      if (Math.abs(game.joyLook.x) > 0.05 || Math.abs(game.joyLook.y) > 0.05) {
+        game.yaw -= game.joyLook.x * 2.25 * dt;
+        game.pitch = Math.max(-0.55, Math.min(0.95, game.pitch + game.joyLook.y * 1.65 * dt));
+      }
+
+      // Live Compass Bearing in Pro HUD
+      const compEl = document.getElementById('hudCompass');
+      if (compEl) {
+        const deg = Math.round((((-game.yaw * 180 / Math.PI) % 360) + 360) % 360);
+        const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+        compEl.textContent = `${dirs[Math.round(deg / 45) % 8]} ${deg}°`;
+      }
+      const mobReadout = document.getElementById('dockReadoutMob');
+      const mainReadout = document.getElementById('dockReadout');
+      if (mobReadout && mainReadout) mobReadout.textContent = mainReadout.textContent;
+
+      // Player Movement (Fused Left Analog Joystick + WASD / Arrows)
+      const kbFwd = (game.keys['KeyW'] || game.keys['ArrowUp'] || game.mv.fwd ? 1 : 0) - (game.keys['KeyS'] || game.keys['ArrowDown'] || game.mv.back ? 1 : 0);
+      const kbStr = (game.keys['KeyD'] || game.keys['ArrowRight'] || game.mv.right ? 1 : 0) - (game.keys['KeyA'] || game.keys['ArrowLeft'] || game.mv.left ? 1 : 0);
+      const fwd = Math.max(-1, Math.min(1, kbFwd - game.joyMove.y));
+      const str = Math.max(-1, Math.min(1, kbStr + game.joyMove.x));
+      const mag = Math.min(1, Math.hypot(fwd, str));
+      const running = !!game.keys['ShiftLeft'] || !!game.keys['ShiftRight'] || mag > 0.86;
+      const speed = (running ? 5.2 : 3.4) * Math.max(0.35, mag);
+      const moving = mag > 0.08;
 
       if (moving) {
         const moveAng = game.yaw + Math.atan2(str, -fwd);
@@ -1120,17 +1341,81 @@
       game.pitch = Math.max(-0.55, Math.min(0.95, game.pitch + (e.clientY - game.lastY) * 0.005));
       game.lastX = e.clientX; game.lastY = e.clientY;
     });
-    document.querySelectorAll('.mv-btn').forEach(b => {
-      const k = b.getAttribute('data-mv');
-      b.addEventListener('pointerdown', () => { game.mv[k] = true; });
-      ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => { game.mv[k] = false; }));
-    });
+    // Multi-Touch Dual Analog Joystick Controller (independent pointerId per stick!)
+    function bindAnalogStick(baseId, knobId, targetVec) {
+      const base = document.getElementById(baseId);
+      const knob = document.getElementById(knobId);
+      if (!base || !knob) return;
+      let activeId = null;
+      const maxR = 36;
+      const updateStick = (clientX, clientY) => {
+        const rect = base.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx, dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        knob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        targetVec.x = dx / maxR;
+        targetVec.y = dy / maxR;
+      };
+      const resetStick = () => {
+        activeId = null;
+        knob.style.transform = 'translate3d(0px, 0px, 0)';
+        targetVec.x = 0; targetVec.y = 0;
+      };
+      base.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        activeId = e.pointerId;
+        try { base.setPointerCapture(e.pointerId); } catch {}
+        updateStick(e.clientX, e.clientY);
+      });
+      base.addEventListener('pointermove', e => {
+        if (e.pointerId !== activeId) return;
+        e.stopPropagation();
+        updateStick(e.clientX, e.clientY);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => {
+        base.addEventListener(ev, e => { if (e.pointerId === activeId) resetStick(); });
+      });
+    }
+    bindAnalogStick('joyMove', 'joyMoveKnob', game.joyMove);
+    bindAnalogStick('joyLook', 'joyLookKnob', game.joyLook);
 
     function toggleCamMode() {
       game.camMode = game.camMode === 'third' ? 'first' : 'third';
-      document.getElementById('camToggleBtn').textContent = game.camMode === 'third' ? '👁️ 3rd Person (V)' : '👁️ 1st Person (V)';
+      document.getElementById('camToggleBtn').textContent = game.camMode === 'third' ? '👁️ 3rd (V)' : '👁️ 1st (V)';
+      const ret = document.getElementById('fpReticle');
+      if (ret) ret.classList.toggle('hidden', game.camMode !== 'first');
       chime(560, 0.08);
     }
+
+    function cycleGradeMode() {
+      const order = ['cinema', 'mobile', 'reference'];
+      const labels = { cinema: '🎬 Cinema', mobile: '📱 Mobile', reference: '◻️ Raw' };
+      game.gradeMode = order[(order.indexOf(game.gradeMode) + 1) % order.length];
+      gCanvas.classList.remove('grade-cinema', 'grade-mobile', 'grade-reference');
+      gCanvas.classList.add('grade-' + game.gradeMode);
+      const vig = document.getElementById('cinematicVignette');
+      if (vig) vig.style.opacity = game.gradeMode === 'cinema' ? '1' : (game.gradeMode === 'mobile' ? '0.45' : '0');
+      document.getElementById('gradeToggleBtn').textContent = labels[game.gradeMode];
+      chime(520, 0.07);
+    }
+    document.getElementById('gradeToggleBtn').addEventListener('click', cycleGradeMode);
+    document.getElementById('hudVoiceBtn').addEventListener('click', toggleVoice);
+    document.getElementById('thumbJumpBtn').addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      if (game.pos.y <= 0.01) { game.velY = 6.2; if (game.playerObj) playClip3D(game.playerObj, 'Jump', true); chime(680, 0.08); }
+    });
+    document.getElementById('thumbResetBtn').addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      game.yaw = 0; game.pitch = 0.14; chime(480, 0.08);
+    });
+    document.getElementById('toggleDockBtn').addEventListener('click', () => {
+      game.dockHidden = !game.dockHidden;
+      document.getElementById('dockButtons').classList.toggle('hidden', game.dockHidden);
+      document.getElementById('toggleDockBtn').textContent = game.dockHidden ? 'Show' : 'Hide';
+    });
     function swapChar() {
       game.charId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
       spawnPlayerAndGuide(); chime(620, 0.1);
