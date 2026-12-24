@@ -938,28 +938,132 @@
       a.fadeIn(0.16).play(); obj.cur = a;
     }
 
+    // True Articulated 8-Tentacle Brass-Compass Captain Octavius (Moonskai biorig — ZERO old V5 humanoid frame!)
+    function buildCaptainOctaviusRig(targetH = 1.45) {
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.72;
+      root.add(bodyGrp);
+
+      const skinMat = new THREE.MeshPhysicalMaterial({ color: 0x9f2b4e, roughness: 0.34, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.22 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xe8a598, roughness: 0.45 });
+      const coatMat = new THREE.MeshPhysicalMaterial({ color: 0x16324f, roughness: 0.52, metalness: 0.12 });
+      const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.12 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.05 });
+
+      // Rounded Octopus Mantle Head + Torso
+      const mantle = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 20), skinMat);
+      mantle.scale.set(1.0, 1.18, 1.05); mantle.position.set(0, 0.36, -0.02); mantle.castShadow = true;
+      bodyGrp.add(mantle);
+
+      // Navy Brass-Buttoned Navigator Vest Collar
+      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 0.34, 20), coatMat);
+      vest.position.y = 0.02; vest.castShadow = true; bodyGrp.add(vest);
+      const compassBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 18), MAT.brass);
+      compassBadge.rotation.x = Math.PI / 2; compassBadge.position.set(0, 0.04, 0.27); bodyGrp.add(compassBadge);
+
+      // Expressive Eyes + Brass Monocle
+      [-0.13, 0.13].forEach((ex, i) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 14), eyeWhite);
+        eye.position.set(ex, 0.32, 0.26); bodyGrp.add(eye);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), pupilMat);
+        pup.position.set(ex, 0.32, 0.325); bodyGrp.add(pup);
+        if (i === 1) {
+          const mono = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.014, 10, 24), MAT.brass);
+          mono.position.set(ex, 0.32, 0.32); bodyGrp.add(mono);
+        }
+      });
+
+      // Captain's Brass-Trimmed Tricorn Hat + Glowing Compass Crest
+      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.06, 3), coatMat);
+      hatBrim.position.set(0, 0.68, 0); hatBrim.rotation.y = Math.PI; hatBrim.castShadow = true; bodyGrp.add(hatBrim);
+      const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.22, 16), coatMat);
+      hatCrown.position.set(0, 0.78, 0); bodyGrp.add(hatCrown);
+      const hatCrest = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.018, 8, 20), MAT.brass);
+      hatCrest.position.set(0, 0.78, 0.24); bodyGrp.add(hatCrest);
+
+      // 8 Multi-Segment Articulated Tentacles (animated live at 60 FPS!)
+      const tentacles = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const basePivot = new THREE.Group();
+        basePivot.position.set(Math.cos(ang) * 0.22, -0.10, Math.sin(ang) * 0.22);
+        basePivot.rotation.y = -ang;
+        bodyGrp.add(basePivot);
+
+        const segs = [];
+        let parent = basePivot;
+        for (let s = 0; s < 4; s++) {
+          const piv = new THREE.Group();
+          if (s > 0) piv.position.set(0.16, -0.12, 0);
+          const rTop = 0.068 * (1 - s * 0.18);
+          const rBot = 0.052 * (1 - s * 0.18);
+          const segMesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.22, 10), skinMat);
+          segMesh.position.set(0.08, -0.06, 0);
+          segMesh.rotation.z = Math.PI * 0.32;
+          segMesh.castShadow = true;
+          piv.add(segMesh);
+          const sucker = new THREE.Mesh(new THREE.SphereGeometry(rBot * 0.48, 8, 8), bellyMat);
+          sucker.position.set(0.08, -0.10, 0);
+          piv.add(sucker);
+          parent.add(piv);
+          segs.push(piv);
+          parent = piv;
+        }
+        tentacles.push({ base: basePivot, segs, phase: i * 0.8 });
+      }
+
+      // Scale cleanly to targetH
+      const sc = targetH / 1.65;
+      root.scale.setScalar(sc);
+
+      // Custom AnimationMixer-compatible procedural updater!
+      let elapsed = 0;
+      const mixer = {
+        update(dt) {
+          elapsed += dt;
+          bodyGrp.position.y = 0.74 + Math.sin(elapsed * 2.4) * 0.05;
+          mantle.rotation.z = Math.sin(elapsed * 1.6) * 0.05;
+          tentacles.forEach((tc, idx) => {
+            tc.segs.forEach((seg, s) => {
+              seg.rotation.z = Math.sin(elapsed * 3.2 + tc.phase - s * 0.65) * (0.18 + s * 0.08);
+              seg.rotation.y = Math.cos(elapsed * 2.2 + tc.phase - s * 0.5) * 0.14;
+            });
+          });
+        }
+      };
+      return { id: 'octavius', root, mixer, actions: {}, cur: null };
+    }
+
     function loadGLB(id, targetH) {
+      if (id === 'octavius') return Promise.resolve(buildCaptainOctaviusRig(targetH));
       return new Promise(res => {
-        const build = (gltf) => {
-          const m = gltf.scene.clone(true);
-          m.position.set(0,0,0); m.rotation.set(0,0,0); m.scale.set(1,1,1); m.updateMatrixWorld(true);
+        // NEVER use gltf.scene.clone(true) on a SkinnedMesh! Always load intact skeleton instance (browser HTTP-caches the bytes).
+        gltfLoader.load(`./models/${id}.glb`, gltf => {
+          const m = gltf.scene;
+          m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(m);
           const sz = new THREE.Vector3(), ctr = new THREE.Vector3();
           box.getSize(sz); box.getCenter(ctr);
           const sc = sz.y > 0.001 ? targetH / sz.y : 1;
           m.scale.setScalar(sc);
-          m.position.set(-ctr.x*sc, -box.min.y*sc, -ctr.z*sc);
-          m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
-          const wrap = new THREE.Group(); wrap.add(m);
+          m.position.set(-ctr.x * sc, -box.min.y * sc, -ctr.z * sc);
+          m.traverse(n => {
+            if (n.isMesh) {
+              n.castShadow = true;
+              n.receiveShadow = true;
+              n.frustumCulled = false;
+            }
+          });
+          const wrap = new THREE.Group();
+          wrap.add(m);
           const mixer = new THREE.AnimationMixer(m);
           const actions = {};
           (gltf.animations || []).forEach(cl => { actions[cl.name] = mixer.clipAction(cl); });
           const obj = { id, root: wrap, mixer, actions, cur: null };
           playClip3D(obj, 'Idle');
           res(obj);
-        };
-        if (glbCache[id]) build(glbCache[id]);
-        else gltfLoader.load(`./models/${id}.glb`, g => { glbCache[id] = g; build(g); }, undefined, () => res(null));
+        }, undefined, () => res(null));
       });
     }
 
@@ -1312,7 +1416,7 @@
         const ped = new THREE.Group(); ped.position.set(0, 0, -1.2);
         ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.72, 1.05, 24), MAT.wood).translateY(0.52));
         ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 24), MAT.brass).translateY(1.06));
-        const astro = new THREE.Group(); astro.position.y = 2.08;
+        const astro = new THREE.Group(); astro.position.y = 2.08; astro.rotation.y = Math.PI / 2;
         // Solid beveled brass mater ring + museum-grade engraved astrolabe artwork disk
         const materRim = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 16, 48), MAT.brass);
         astro.add(materRim);
@@ -1636,35 +1740,43 @@
         npc.obj.mixer.update(dt);
       }
 
-      // Solid Radial Anti-Overlap Separation: Player <-> NPCs AND NPC <-> NPC!
-      for (const npc of game.npcs) {
-        const minD = Math.max(1.15, playerRadius + npc.radius);
-        const dx = game.pos.x - npc.pos.x, dz = game.pos.z - npc.pos.z;
-        const d = Math.hypot(dx, dz);
-        if (d < minD) {
-          const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
-          const push = minD - d;
-          if (npc.state === 'mentor') {
-            game.pos.x += nx * push; game.pos.z += nz * push;
-          } else {
-            game.pos.x += nx * push * 0.6; game.pos.z += nz * push * 0.6;
-            npc.pos.x -= nx * push * 0.4; npc.pos.z -= nz * push * 0.4;
-            npc.obj.root.position.x = npc.pos.x; npc.obj.root.position.z = npc.pos.z;
-          }
-        }
-      }
-      for (let i = 0; i < game.npcs.length; i++) {
-        for (let j = i + 1; j < game.npcs.length; j++) {
-          const a = game.npcs[i], b = game.npcs[j];
-          const minD = Math.max(1.15, a.radius + b.radius);
-          const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z;
+      // Multi-Pass Solid Radial Anti-Overlap Separation (3 iterations, 1.45m minimum clearance!)
+      for (let pass = 0; pass < 3; pass++) {
+        for (const npc of game.npcs) {
+          const minD = 1.45;
+          const dx = game.pos.x - npc.pos.x, dz = game.pos.z - npc.pos.z;
           const d = Math.hypot(dx, dz);
           if (d < minD) {
             const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
-            const push = (minD - d) * 0.5;
-            if (a.state !== 'mentor') { a.pos.x += nx * push; a.pos.z += nz * push; a.obj.root.position.x = a.pos.x; a.obj.root.position.z = a.pos.z; }
-            if (b.state !== 'mentor') { b.pos.x -= nx * push; b.pos.z -= nz * push; b.obj.root.position.x = b.pos.x; b.obj.root.position.z = b.pos.z; }
+            const push = minD - d;
+            game.pos.x += nx * push * 0.55; game.pos.z += nz * push * 0.55;
+            npc.pos.x -= nx * push * 0.45; npc.pos.z -= nz * push * 0.45;
           }
+        }
+        for (let i = 0; i < game.npcs.length; i++) {
+          for (let j = i + 1; j < game.npcs.length; j++) {
+            const a = game.npcs[i], b = game.npcs[j];
+            const minD = 1.50;
+            const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z;
+            const d = Math.hypot(dx, dz);
+            if (d < minD) {
+              const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
+              const push = (minD - d) * 0.5;
+              a.pos.x += nx * push; a.pos.z += nz * push;
+              b.pos.x -= nx * push; b.pos.z -= nz * push;
+            }
+          }
+        }
+        for (const npc of game.npcs) {
+          const nad = Math.hypot(npc.pos.x - appObstacle.x, npc.pos.z - appObstacle.z);
+          if (nad < appRadius + 0.35 && nad > 0.001) {
+            npc.pos.x = appObstacle.x + ((npc.pos.x - appObstacle.x) / nad) * (appRadius + 0.35);
+            npc.pos.z = appObstacle.z + ((npc.pos.z - appObstacle.z) / nad) * (appRadius + 0.35);
+          }
+          const nr = Math.hypot(npc.pos.x, npc.pos.z);
+          if (nr > 6.35) { npc.pos.x *= 6.35 / nr; npc.pos.z *= 6.35 / nr; }
+          npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
+          if (npc.ring) npc.ring.position.set(npc.pos.x, 0.03, npc.pos.z);
         }
       }
       const finalR = Math.hypot(game.pos.x, game.pos.z);
@@ -1822,7 +1934,8 @@
         ban.classList.add('hidden');
         const rad = (game.astroLat * Math.PI) / 180;
         game.refs.alidade.rotation.z = rad;
-        const pPos = game.refs.polaris ? game.refs.polaris.position : new THREE.Vector3(0, 2.08 + Math.sin(rad)*56, -Math.cos(rad)*56);
+        const pPos = new THREE.Vector3(0, 2.08 + Math.sin(rad) * 56, -1.2 - Math.cos(rad) * 56);
+        if (game.refs.polaris) game.refs.polaris.position.copy(pPos);
         setBeamMesh(game.refs.sightBeam, game.refs.astroPos, pPos, true);
         rd.textContent = `Polaris Alt: ${game.astroLat}° ⇒ Latitude ${game.astroLat}°N · Look Up!`;
 
