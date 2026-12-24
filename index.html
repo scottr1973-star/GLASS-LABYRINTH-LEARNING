@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#081024" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Glass Labyrinth: Living 3D Learning Adventure</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="./three_with_gltf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #070e20; font-family: 'Inter', system-ui, sans-serif; color: #eef4ff; }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
+    #stageWrap { position: fixed; inset: 0; z-index: 1; }
+    #threeCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .hud-glass { background: rgba(9, 17, 38, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.28); }
+    input[type="range"] { accent-color: #22d3ee; }
+    .pill-active { background: linear-gradient(135deg, rgba(34,211,238,0.34), rgba(246,196,83,0.30)); border-color: rgba(246,196,83,0.9) !important; color: #fff !important; }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stageWrap"><canvas id="threeCanvas"></canvas></div>
+
+  <!-- Loading Pill (auto-hides once real GLB cast finishes loading) -->
+  <div id="loadingBadge" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 px-5 py-3 rounded-2xl hud-glass border-cyan-400/70 text-sm font-bold text-cyan-200 shadow-2xl">
+    ✨ Summoning Glass Labyrinth Cast...
+  </div>
+
+  <!-- Top Game HUD -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-3 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      <div class="hud-glass rounded-2xl px-3 py-1.5 flex items-center gap-2.5 shadow-xl">
+        <button id="homeBtn" class="px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-200 text-xs font-bold transition">🏰 Modes</button>
+        <div class="min-w-0">
+          <div id="modeBadge" class="text-xs sm:text-sm font-display font-bold text-cyan-300 leading-tight truncate">Jaxsun &amp; Kylie's Discovery Lab</div>
+          <div id="missionHeader" class="text-[11px] text-slate-300 truncate">Tap characters in 3D · Drag to orbit camera</div>
+        </div>
+      </div>
+
+      <div class="hud-glass rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 shadow-xl">
+        <button id="listenBtn" class="px-2.5 py-1 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/70 text-cyan-100 text-xs font-bold transition">🎙️ Cast Voice</button>
+        <button id="sfxBtn" class="px-2.5 py-1 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 transition">🔊 SFX</button>
+        <button id="resetCamBtn" class="hidden sm:inline-block px-2.5 py-1 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 transition">🎥 Reset View</button>
+        <div class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-extrabold">⭐ <span id="starScore">0</span></div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto mt-2 pointer-events-auto">
+      <div id="activityStrip" class="flex gap-1.5 overflow-x-auto scrollbar-none pb-1"></div>
+    </div>
+  </header>
+
+  <!-- Bottom HUD -->
+  <div id="bottomHud" class="fixed bottom-0 left-0 right-0 z-20 p-2.5 sm:p-3 pointer-events-none">
+    <div class="max-w-5xl mx-auto space-y-2 pointer-events-auto">
+      <div class="hud-glass rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xl">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="speakerTag" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Glim</span>
+            <span id="missionGoalPill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 truncate">Mission Ready</span>
+          </div>
+          <p id="speechLine" class="text-xs sm:text-sm text-slate-100 mt-0.5 leading-snug">Tap any character in 3D to make them wave &amp; speak, or use the controls below!</p>
+        </div>
+        <div id="liveReadout" class="px-3 py-1.5 rounded-xl bg-[#060d1f] border border-cyan-500/40 text-xs font-mono text-cyan-300 shrink-0 text-center">Ready</div>
+      </div>
+      <div id="controlsDock" class="hud-glass rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 shadow-2xl"></div>
+    </div>
+  </div>
+
+  <!-- Unified Mode Selector Overlay (Opens on 🏰 Modes or Title) -->
+  <div id="titleOverlay" class="hidden fixed inset-0 z-30 bg-[#060d20]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d1836]/95 border-2 border-amber-400/75 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-5 text-center relative">
+      <button id="closeModesBtn" class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      <div class="space-y-1">
+        <div class="text-xs font-bold uppercase tracking-widest text-cyan-300">Glass Labyrinth · Living 3D Learning Game</div>
+        <h1 class="text-2xl sm:text-4xl font-display font-bold text-amber-300">Choose Your Adventure!</h1>
+        <p class="text-xs sm:text-sm text-slate-300">Featuring your real animated Glass Labyrinth 3D characters, studio voices, and hands-on 3D experiments &amp; games.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button id="pickOlderBtn" class="text-left p-4 rounded-2xl bg-gradient-to-br from-cyan-900/60 to-blue-950/80 hover:from-cyan-800/70 hover:to-blue-900/90 border-2 border-cyan-400/75 transition shadow-lg space-y-2">
+          <div class="flex items-center justify-between"><span class="text-2xl">🚀</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-400/20 text-cyan-200">Ages 7–13</span></div>
+          <h2 class="text-lg font-display font-bold text-white">Jaxsun &amp; Kylie's Discovery Lab</h2>
+          <p class="text-xs text-slate-200/90 leading-relaxed">8 3D workbench missions with Glim, Jaxsun &amp; Kylie: Astrolabe, Prism Optics, Clockwork Gears, 2-Stroke &amp; Electric Motors, Electromagnet Crane, Wind Tunnel, Circuits &amp; Orbital Rocket!</p>
+        </button>
+        <button id="pickYoungerBtn" class="text-left p-4 rounded-2xl bg-gradient-to-br from-fuchsia-900/55 to-amber-950/75 hover:from-fuchsia-800/65 hover:to-amber-900/85 border-2 border-amber-400/75 transition shadow-lg space-y-2">
+          <div class="flex items-center justify-between"><span class="text-2xl">🌈</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200">Ages 3–6</span></div>
+          <h2 class="text-lg font-display font-bold text-white">Little Explorers' Playroom</h2>
+          <p class="text-xs text-slate-200/90 leading-relaxed">5 joyful 3D games with Glim, Everly, Skyler, Hazel &amp; Grace Lynn: Rainbow Color Match, Crystal Counting Pond, 3D Shape Chimes, Pattern Sunbeams &amp; Letter Safari!</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AUDIO_SRC = {"astrolabe": "./audio/wing_01_astrolabe.mp3", "optics": "./audio/wing_02_optics.mp3", "gears": "./audio/wing_03_gears.mp3", "motors": "./audio/wing_05_motors.mp3", "magnets": "./audio/wing_06_magnets.mp3", "flight": "./audio/wing_07_flight.mp3", "circuits": "./audio/wing_12_circuits.mp3", "space": "./audio/wing_13_space.mp3", "voice_jaxsun": "./audio/voice_jaxsun.mp3", "voice_kylie": "./audio/voice_kylie.mp3", "voice_everly": "./audio/voice_everly.mp3", "voice_skyler": "./audio/voice_skyler.mp3", "voice_hazel": "./audio/voice_hazel.mp3", "voice_grace_lynn": "./audio/voice_grace_lynn.mp3"};
+    const GLB_SRC = {"glim": "./models/glim.glb", "jaxsun": "./models/jaxsun.glb", "kylie": "./models/kylie.glb", "skyler": "./models/skyler.glb", "grace_lynn": "./models/grace_lynn.glb", "hazel": "./models/hazel.glb", "everly": "./models/everly.glb"};
+
+    const state = {
+      mode: 'older',
+      activityIdx: 0,
+      stars: 0,
+      sfx: true,
+      completed: {},
+      lat: 44,
+      prismAngle: 32,
+      teeth1: 12, teeth2: 24, gearRpm: 35,
+      motorType: '2stroke', throttle: 45,
+      magCoils: 30, magVolts: 6, magOn: true,
+      windSpeed: 70, wingAoa: 9,
+      circMode: 'parallel', bulb1Out: false, circVolts: 9,
+      launchSpeed: 7.9,
+      rainbowStep: 0,
+      countTarget: 4,
+      shapeTarget: 'sphere'
+    };
+
+    const OLDER_ACTIVITIES = [
+      { id: 'astrolabe', name: 'Astrolabe & Stars', icon: '🧭', audio: 'astrolabe', goal: 'Align Polaris to 44°N (Michigan Sky)!' },
+      { id: 'optics', name: 'Prism & Rainbow', icon: '🌈', audio: 'optics', goal: 'Tune Prism Angle to 40° to hit the Crystal!' },
+      { id: 'gears', name: 'Clockwork Gears', icon: '⚙️', audio: 'gears', goal: 'Build a 3:1 Torque Ratio (e.g. 8T → 24T)!' },
+      { id: 'motors', name: '2-Stroke & Electric', icon: '🏍️', audio: 'motors', goal: 'Test 2-Stroke mode above 65% Throttle!' },
+      { id: 'magnets', name: 'Electromagnet Crane', icon: '🧲', audio: 'magnets', goal: 'Lift all 5 steel crates (Coils ≥ 45 & 9V+)!' },
+      { id: 'flight', name: 'Wind Tunnel Flight', icon: '✈️', audio: 'flight', goal: 'Hold smooth lift (Wind ≥ 75 mph, Angle 8°–14°)!' },
+      { id: 'circuits', name: '3D Glowing Circuits', icon: '💡', audio: 'circuits', goal: 'Switch to Parallel & unscrew Bulb 1 so Bulb 2 stays lit!' },
+      { id: 'space', name: 'Orbital Rocket', icon: '🚀', audio: 'space', goal: 'Lock Circular Orbit (7.9 km/s) or Escape (11.2+)!' }
+    ];
+
+    const YOUNGER_ACTIVITIES = [
+      { id: 'rainbow', name: "Everly's Rainbow", icon: '🌈', voice: 'voice_everly', goal: 'Tap the matching color crystal to light the rainbow arch!' },
+      { id: 'counting', name: "Skyler's Counting", icon: '🔢', voice: 'voice_skyler', goal: 'Count the glowing gems floating over the lily pond!' },
+      { id: 'shapes', name: "Hazel's 3D Shapes", icon: '🔷', voice: 'voice_hazel', goal: 'Tap the 3D shape spinning on Hazel\'s chime pad!' },
+      { id: 'patterns', name: "Grace Lynn's Pattern", icon: '✨', voice: 'voice_grace_lynn', goal: 'Pick the next glowing orb in the sunbeam pattern!' },
+      { id: 'letters', name: 'Alphabet Safari', icon: '🔤', voice: 'voice_everly', goal: 'Tap a letter crystal to hear a musical chime!' }
+    ];
+
+    // --- Audio Engine ---
+    let audioCtx = null;
+    const castAudio = new Audio();
+    const sfxAudio = new Audio();
+    let isCastSpeaking = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq = 587, dur = 0.16, type = 'sine', vol = 0.12) {
+      if (!state.sfx) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.15, audioCtx.currentTime + dur);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    }
+    function playWinFanfare() {
+      if (!state.sfx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 85));
+    }
+    function stopCastAudio() {
+      castAudio.pause(); castAudio.currentTime = 0;
+      isCastSpeaking = false;
+      document.getElementById('listenBtn').textContent = '🎙️ Cast Voice';
+      setAllCastAnim('Idle');
+    }
+    function playCastAudio(key) {
+      stopCastAudio();
+      const src = AUDIO_SRC[key];
+      if (!src) return;
+      castAudio.src = src;
+      castAudio.play().then(() => {
+        isCastSpeaking = true;
+        document.getElementById('listenBtn').textContent = '⏹ Stop Voice';
+        setAllCastAnim('Talk');
+      }).catch(() => {});
+    }
+    castAudio.addEventListener('ended', stopCastAudio);
+
+    function speakBanner(speaker, text) {
+      document.getElementById('speakerTag').textContent = speaker;
+      document.getElementById('speechLine').textContent = text;
+    }
+
+    function awardMission(key, msg) {
+      if (!state.completed[key]) {
+        state.completed[key] = true;
+        state.stars += 1;
+        document.getElementById('starScore').textContent = String(state.stars);
+        playWinFanfare();
+        triggerCelebration();
+        speakBanner('🎉 Mission Complete!', msg);
+        renderActivityStrip();
+      }
+    }
+
+    // --- THREE.JS SCENE & CARTOON STUDIO LIGHTING ---
+    const canvas = document.getElementById('threeCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1634);
+    scene.fog = new THREE.FogExp2(0x0b1634, 0.025);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    let camYaw = 0, camPitch = 0.21, camDist = 6.9;
+    function updateCamera() {
+      camera.position.set(
+        Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+        1.55 + Math.sin(camPitch) * camDist,
+        Math.cos(camYaw) * Math.cos(camPitch) * camDist
+      );
+      camera.lookAt(0, 1.15, 0.15);
+    }
+    updateCamera();
+
+    // Rich Pixar-Style 3-Point + Hemisphere Lighting
+    scene.add(new THREE.HemisphereLight(0xbbe6ff, 0x261d40, 0.95));
+    const keyLight = new THREE.DirectionalLight(0xfff5e0, 1.45);
+    keyLight.position.set(4.5, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const cyanFill = new THREE.PointLight(0x38bdf8, 1.35, 18);
+    cyanFill.position.set(-4.5, 3.6, 2.0);
+    scene.add(cyanFill);
+    const warmRim = new THREE.PointLight(0xf6c453, 1.15, 18);
+    warmRim.position.set(4.5, 3.4, -2.5);
+    scene.add(warmRim);
+
+    // Build Lush Glass Labyrinth Observatory Background
+    function buildEnvironment() {
+      const env = new THREE.Group();
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(15, 48),
+        new THREE.MeshStandardMaterial({ color: 0x13254f, roughness: 0.28, metalness: 0.25 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      env.add(floor);
+
+      // Ornate Brass Compass Floor Inlay
+      [2.6, 2.85, 4.4].forEach((r, idx) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(r, r + (idx === 1 ? 0.08 : 0.04), 64),
+          new THREE.MeshStandardMaterial({ color: idx === 2 ? 0x38bdf8 : 0xf6c453, emissive: idx === 2 ? 0x0284c7 : 0x78350f, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.012;
+        env.add(ring);
+      });
+
+      // Stained-Glass Gothic Arch Windows
+      const archCols = [0x22d3ee, 0xc084fc, 0xf6c453, 0xf472b6, 0x38bdf8];
+      for (let i = -2; i <= 2; i++) {
+        const ang = i * 0.36, r = 7.4;
+        const gx = Math.sin(ang) * r, gz = -Math.cos(ang) * r;
+        const col = archCols[(i + 2) % archCols.length];
+        const glass = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.95, 5.4),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.42, roughness: 0.12, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+        );
+        glass.position.set(gx, 2.8, gz);
+        glass.lookAt(0, 2.8, 0);
+        env.add(glass);
+
+        const colMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.21, 5.8, 14),
+          new THREE.MeshStandardMaterial({ color: 0x263554, metalness: 0.65, roughness: 0.3 })
+        );
+        colMesh.position.set(gx * 0.95, 2.9, gz * 0.95);
+        env.add(colMesh);
+      }
+
+      // Carved Mahogany & Brass Experiment Workbench
+      const benchTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.48, 1.56, 0.18, 40),
+        new THREE.MeshStandardMaterial({ color: 0x4b2e21, roughness: 0.4, metalness: 0.15 })
+      );
+      benchTop.position.set(0, 0.84, 0.2);
+      benchTop.receiveShadow = true; benchTop.castShadow = true;
+      env.add(benchTop);
+
+      const brassRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.06, 14, 56),
+        new THREE.MeshStandardMaterial({ color: 0xf6c453, metalness: 0.88, roughness: 0.2 })
+      );
+      brassRim.rotation.x = Math.PI / 2;
+      brassRim.position.set(0, 0.86, 0.2);
+      env.add(brassRim);
+
+      // Decorative brass studs around rim
+      for (let s = 0; s < 16; s++) {
+        const a = (s / 16) * Math.PI * 2;
+        const stud = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.9, roughness: 0.15 }));
+        stud.position.set(Math.cos(a) * 1.5, 0.86, 0.2 + Math.sin(a) * 1.5);
+        env.add(stud);
+      }
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.56, 0.92, 0.84, 28),
+        new THREE.MeshStandardMaterial({ color: 0x1e2d4d, metalness: 0.55, roughness: 0.35 })
+      );
+      pedestal.position.set(0, 0.42, 0.2);
+      env.add(pedestal);
+
+      scene.add(env);
+    }
+    buildEnvironment();
+
+    // Floating Starlight Motes
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(110 * 3);
+    for (let i = 0; i < 110; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 12;
+      dustPos[i * 3 + 1] = 0.5 + Math.random() * 4.8;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.085, transparent: true, opacity: 0.8 }));
+    scene.add(dustPoints);
+
+    // --- REAL RIGGED .GLB CHARACTER LOADER & ANIMATION MIXER ---
+    const loader = new window.GLTFLoader();
+    const characterGroup = new THREE.Group();
+    scene.add(characterGroup);
+    const glbCache = {};
+    let activeCharacters = [];
+
+    function playClip(charObj, clipName, once = false) {
+      if (!charObj.mixer || !charObj.actions) return;
+      const action = charObj.actions[clipName] || charObj.actions['Idle'] || Object.values(charObj.actions)[0];
+      if (!action) return;
+      if (charObj.currentAction && charObj.currentAction !== action) {
+        charObj.currentAction.fadeOut(0.22);
+      }
+      action.reset();
+      if (once) {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = false;
+      } else {
+        action.setLoop(THREE.LoopRepeat, Infinity);
+      }
+      action.fadeIn(0.22).play();
+      charObj.currentAction = action;
+    }
+
+    function setAllCastAnim(clipName) {
+      activeCharacters.forEach(c => playClip(c, clipName, false));
+    }
+
+    function triggerCelebration() {
+      activeCharacters.forEach((c, idx) => {
+        setTimeout(() => {
+          c.jumpVel = 0.13;
+          playClip(c, 'Jump', true);
+          setTimeout(() => playClip(c, isCastSpeaking ? 'Talk' : 'Idle', false), 1150);
+        }, idx * 80);
+      });
+    }
+
+    function loadGLB(key) {
+      return new Promise((resolve, reject) => {
+        if (glbCache[key]) { resolve(glbCache[key]); return; }
+        loader.load(GLB_SRC[key], gltf => {
+          glbCache[key] = gltf;
+          resolve(gltf);
+        }, undefined, err => reject(err));
+      });
+    }
+
+    async function populateCastForMode() {
+      const badge = document.getElementById('loadingBadge');
+      badge.classList.remove('hidden');
+      while (characterGroup.children.length) characterGroup.remove(characterGroup.children[0]);
+      activeCharacters = [];
+
+      // Strict Relative Height Canon: Glim (2.10) > Kylie (1.68) ≈ Jaxsun (1.65) > Skyler (1.56) > Grace Lynn (1.44) > Hazel (1.18) > Everly (1.08)
+      const castSpecs = state.mode === 'older'
+        ? [
+            { id: 'glim', name: 'Glim', height: 2.10, x: -2.25, z: -0.25, voiceKey: null },
+            { id: 'jaxsun', name: 'Jaxsun', height: 1.65, x: 2.22, z: -0.25, voiceKey: 'voice_jaxsun' },
+            { id: 'kylie', name: 'Kylie', height: 1.68, x: 1.55, z: -1.65, voiceKey: 'voice_kylie' }
+          ]
+        : [
+            { id: 'glim', name: 'Glim', height: 2.10, x: 0.0, z: -2.35, voiceKey: null },
+            { id: 'skyler', name: 'Skyler', height: 1.56, x: -2.35, z: -0.75, voiceKey: 'voice_skyler' },
+            { id: 'grace_lynn', name: 'Grace Lynn', height: 1.44, x: 2.35, z: -0.75, voiceKey: 'voice_grace_lynn' },
+            { id: 'hazel', name: 'Hazel', height: 1.18, x: -1.85, z: 0.85, voiceKey: 'voice_hazel' },
+            { id: 'everly', name: 'Everly', height: 1.08, x: 1.85, z: 0.85, voiceKey: 'voice_everly' }
+          ];
+
+      await Promise.all(castSpecs.map(async (sp) => {
+        try {
+          const gltf = await loadGLB(sp.id);
+          // Use scene directly when switching modes cleanly (fresh wrapper)
+          const model = gltf.scene;
+          model.position.set(0, 0, 0);
+          model.rotation.set(0, 0, 0);
+          model.scale.set(1, 1, 1);
+          model.updateMatrixWorld(true);
+
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const center = new THREE.Vector3();
+          box.getCenter(center);
+
+          const scaleFactor = size.y > 0.001 ? (sp.height / size.y) : 1.0;
+          model.scale.setScalar(scaleFactor);
+          model.position.set(-center.x * scaleFactor, -box.min.y * scaleFactor, -center.z * scaleFactor);
+
+          model.traverse(node => {
+            if (node.isMesh) {
+              node.castShadow = true;
+              node.receiveShadow = true;
+              if (node.material) {
+                node.material.needsUpdate = true;
+              }
+            }
+          });
+
+          const wrapper = new THREE.Group();
+          wrapper.userData = { charId: sp.id, charName: sp.name };
+          wrapper.add(model);
+          wrapper.position.set(sp.x, 0, sp.z);
+          wrapper.lookAt(0, 0, 0.35);
+
+          const mixer = new THREE.AnimationMixer(model);
+          const actions = {};
+          (gltf.animations || []).forEach(clip => {
+            actions[clip.name] = mixer.clipAction(clip);
+          });
+
+          const charObj = {
+            id: sp.id, name: sp.name, voiceKey: sp.voiceKey,
+            root: wrapper, mixer, actions, currentAction: null,
+            jumpY: 0, jumpVel: 0, phase: Math.random() * 6.28
+          };
+          playClip(charObj, 'Idle', false);
+          activeCharacters.push(charObj);
+          characterGroup.add(wrapper);
+        } catch (err) {
+          console.error('Failed loading GLB', sp.id, err);
+        }
+      }));
+      badge.classList.add('hidden');
+    }
+
+    // --- PIXAR / CARTOON-QUALITY MULTI-PART 3D WORKBENCH APPARATUS ---
+    const propGroup = new THREE.Group();
+    propGroup.position.set(0, 0.93, 0.2);
+    scene.add(propGroup);
+    let propRefs = {};
+
+    function clearProps() {
+      while (propGroup.children.length) propGroup.remove(propGroup.children[0]);
+      propRefs = {};
+    }
+
+    function buildPropsForActivity() {
+      clearProps();
+      const act = getCurrentActivity();
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xf6c453, metalness: 0.88, roughness: 0.22 });
+      const darkBrass = new THREE.MeshStandardMaterial({ color: 0xb47b1e, metalness: 0.85, roughness: 0.32 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3420, roughness: 0.45, metalness: 0.1 });
+      const cyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.85, roughness: 0.15 });
+
+      if (act.id === 'astrolabe') {
+        // 1. Turned Mahogany & Brass Pedestal Cradle
+        const base1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.12, 28), woodMat);
+        base1.position.y = 0.06;
+        const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.035, 12, 36), brassMat);
+        baseRing.rotation.x = Math.PI / 2; baseRing.position.y = 0.12;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.26, 16), darkBrass);
+        stem.position.y = 0.24;
+        const cradle = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.04, 12, 48, Math.PI), darkBrass);
+        cradle.rotation.z = Math.PI; cradle.position.y = 1.05;
+        propGroup.add(base1, baseRing, stem, cradle);
+
+        // 2. Ornate Astrolabe Assembly (Mater + 36 Degree Ticks + Throne Ring + Rete Star Pointers + Sighted Alidade)
+        const astro = new THREE.Group();
+        astro.position.y = 1.05;
+        propGroup.add(astro);
+
+        const materOuter = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.055, 16, 64), brassMat);
+        const materInner = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.028, 12, 48), darkBrass);
+        const backPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.03, 48), new THREE.MeshStandardMaterial({ color: 0x102046, metalness: 0.55, roughness: 0.35 }));
+        backPlate.rotation.x = Math.PI / 2;
+        astro.add(materOuter, materInner, backPlate);
+
+        // 36 Engraved Brass Degree Tick Marks around Bezel
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const major = i % 3 === 0;
+          const tick = new THREE.Mesh(new THREE.BoxGeometry(major ? 0.09 : 0.05, 0.018, 0.075), major ? new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.4, metalness: 0.9 }) : darkBrass);
+          tick.position.set(Math.cos(a) * 0.71, Math.sin(a) * 0.71, 0.02);
+          tick.rotation.z = a;
+          astro.add(tick);
+        }
+
+        // Top Throne (Suspension Ring)
+        const throne = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 10, 24), brassMat);
+        throne.position.y = 0.87;
+        astro.add(throne);
+
+        // Open-work Rotating Rete (Offset Ecliptic Ring + 6 Curved Star-Pointer Daggers)
+        const rete = new THREE.Group();
+        const ecliptic = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.026, 12, 48), brassMat);
+        ecliptic.position.set(0, 0.14, 0.045);
+        rete.add(ecliptic);
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          const dagger = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 6), brassMat);
+          dagger.position.set(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.05);
+          dagger.rotation.z = a + Math.PI / 2;
+          rete.add(dagger);
+        }
+        astro.add(rete);
+
+        // Counterbalanced Alidade Sighting Rule with Twin Vertical Pinhole Vanes
+        const alidade = new THREE.Group();
+        alidade.position.z = 0.08;
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.07, 0.03), brassMat);
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16), darkBrass);
+        pin.rotation.x = Math.PI / 2;
+        const vaneL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.14), brassMat); vaneL.position.set(-0.56, 0.06, 0.05);
+        const vaneR = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.14), brassMat); vaneR.position.set(0.56, 0.06, 0.05);
+        const laser = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.35, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, transparent: true, opacity: 0.78 }));
+        laser.rotation.z = Math.PI / 2; laser.position.x = 0.68;
+        alidade.add(bar, pin, vaneL, vaneR, laser);
+        astro.add(alidade);
+
+        // Translucent Celestial Starlight Dome + Glowing Polaris Star + Halo
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(1.22, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12, roughness: 0.1, side: THREE.DoubleSide })
+        );
+        dome.position.y = 0.06;
+        propGroup.add(dome);
+
+        // Glowing Polaris North Star with twin rings
+        const polaris = new THREE.Group();
+        const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x7dd3fc, emissiveIntensity: 1.6 }));
+        const starHalo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.015, 8, 28), cyanGlow);
+        polaris.add(starCore, starHalo);
+        propGroup.add(polaris);
+
+        propRefs = { astro, rete, alidade, polaris, starHalo };
+      }
+      else if (act.id === 'optics') {
+        // Optical Rail + Brass Lantern + Crystal Prism + 7 Rainbow Beams + Target Crystal
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.34), woodMat); rail.position.y = 0.04;
+        const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.36, 16), darkBrass);
+        lantern.rotation.z = Math.PI / 2; lantern.position.set(-1.12, 0.45, 0);
+        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfffbeb, emissiveIntensity: 1.4 }));
+        lens.position.set(-0.94, 0.45, 0);
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.14, 20), brassMat); stand.position.y = 0.12;
+        const prism = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.72, 3), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.62, roughness: 0.05, metalness: 0.1 }));
+        prism.position.y = 0.54;
+        const whiteBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.92, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 }));
+        whiteBeam.rotation.z = Math.PI / 2; whiteBeam.position.set(-0.48, 0.45, 0);
+        propGroup.add(rail, lantern, lens, stand, prism, whiteBeam);
+
+        const rCols = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0x6366f1, 0xa855f7];
+        const beams = rCols.map((c, i) => {
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.32, 8), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1 }));
+          b.rotation.z = Math.PI / 2; b.position.set(0.75, 0.45, (i - 3) * 0.055);
+          propGroup.add(b); return b;
+        });
+        const targetPed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.42, 16), darkBrass); targetPed.position.set(1.22, 0.24, 0);
+        const target = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
+        target.position.set(1.22, 0.66, 0);
+        propGroup.add(targetPed, target);
+        propRefs = { prism, beams, target };
+      }
+      else if (act.id === 'gears') {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 0.55), woodMat); frame.position.y = 0.08;
+        propGroup.add(frame);
+        function makeSpokedGear(r, teeth, col) {
+          const g = new THREE.Group();
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 12, 36), new THREE.MeshStandardMaterial({ color: col, metalness: 0.82, roughness: 0.22 }));
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.28, r * 0.28, 0.18, 18), darkBrass); hub.rotation.x = Math.PI / 2;
+          g.add(rim, hub);
+          for (let s = 0; s < 5; s++) {
+            const sp = new THREE.Mesh(new THREE.BoxGeometry(r * 1.9, 0.065, 0.08), new THREE.MeshStandardMaterial({ color: col, metalness: 0.78, roughness: 0.25 }));
+            sp.rotation.z = (s / 5) * Math.PI;
+            g.add(sp);
+          }
+          for (let t = 0; t < teeth; t++) {
+            const a = (t / teeth) * Math.PI * 2;
+            const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.14), new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.2 }));
+            tooth.position.set(Math.cos(a) * (r + 0.08), Math.sin(a) * (r + 0.08), 0);
+            tooth.rotation.z = a;
+            g.add(tooth);
+          }
+          return g;
+        }
+        const g1 = makeSpokedGear(0.36, 12, 0xf59e0b); g1.position.set(-0.48, 0.74, 0);
+        const g2 = makeSpokedGear(0.54, 18, 0x22d3ee); g2.position.set(0.54, 0.74, 0);
+        propGroup.add(g1, g2);
+        propRefs = { g1, g2 };
+      }
+      else if (act.id === 'motors') {
+        // Finned Cutaway Engine Stand + Silver-Ringed Piston + Connecting Rod + Crankshaft + Spark Plug + Pipes
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.9), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 })); stand.position.y = 0.07;
+        const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.98, 24, 1, true, 0.8, Math.PI * 1.55), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.3, side: THREE.DoubleSide }));
+        shell.position.y = 0.92;
+        propGroup.add(stand, shell);
+        // Cooling Fins
+        for (let f = 0; f < 5; f++) {
+          const fin = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.025, 8, 28, Math.PI * 1.5), darkBrass);
+          fin.rotation.x = Math.PI / 2; fin.rotation.z = 0.8; fin.position.y = 0.62 + f * 0.15;
+          propGroup.add(fin);
+        }
+        // Spark Plug on Top
+        const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.28, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 }));
+        plug.position.y = 1.52;
+        const spark = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xf97316, emissiveIntensity: 1.8, transparent: true, opacity: 0 }));
+        spark.position.y = 1.28;
+        // Side Exhaust Pipe (2-Stroke visual)
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.62, 12), new THREE.MeshStandardMaterial({ color: 0xfb7185, metalness: 0.6, roughness: 0.3 }));
+        pipe.rotation.z = Math.PI / 2; pipe.position.set(0.68, 0.95, 0);
+        // Piston + Rings
+        const piston = new THREE.Group();
+        const pHead = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.3, 20), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 }));
+        const pRing = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.018, 8, 24), brassMat); pRing.rotation.x = Math.PI / 2; pRing.position.y = 0.08;
+        piston.add(pHead, pRing);
+        piston.position.y = 0.82;
+        // Connecting Rod + Counterweighted Crank
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.56, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+        const rotor = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.075, 12, 28), brassMat);
+        rotor.position.y = 0.32;
+        propGroup.add(plug, spark, pipe, piston, rod, rotor);
+        propRefs = { piston, spark, rotor, rod };
+      }
+      else if (act.id === 'magnets') {
+        // Yellow/Brass Gantry Crane + 14-Turn Helical Copper Coil + 5 Steel Crates
+        [-0.75, 0.75].forEach(x => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 0.12), brassMat);
+          post.position.set(x, 0.68, 0); propGroup.add(post);
+        });
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.14, 0.18), brassMat); beam.position.y = 1.36;
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.15, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+        core.rotation.z = Math.PI / 2; core.position.y = 1.05;
+        propGroup.add(beam, core);
+        for (let c = 0; c < 14; c++) {
+          const turn = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.032, 8, 20), new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.85, roughness: 0.2 }));
+          turn.rotation.y = Math.PI / 2; turn.position.set(-0.46 + c * 0.07, 1.05, 0);
+          propGroup.add(turn);
+        }
+        const cubes = [];
+        for (let i = 0; i < 5; i++) {
+          const cb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.22 }));
+          cb.position.set(-0.56 + i * 0.28, 0.12, 0);
+          propGroup.add(cb); cubes.push(cb);
+        }
+        propRefs = { cubes };
+      }
+      else if (act.id === 'flight') {
+        // Wind Tunnel Housing + Spinning 4-Blade Fan + Cambered Airfoil Wing + Streamlines
+        const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 10, 28), darkBrass);
+        fanRing.rotation.y = Math.PI / 2; fanRing.position.set(-1.05, 0.68, 0);
+        const fan = new THREE.Group(); fan.position.set(-1.05, 0.68, 0);
+        for (let b = 0; b < 4; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.78, 0.14), cyanGlow);
+          blade.rotation.x = (b / 4) * Math.PI; fan.add(blade);
+        }
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.56), brassMat);
+        wing.position.set(0.2, 0.68, 0);
+        propGroup.add(fanRing, fan, wing);
+        const stream = [];
+        for (let i = 0; i < 14; i++) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.24, 6), cyanGlow);
+          p.rotation.z = Math.PI / 2;
+          p.position.set(-0.8 + (i % 5) * 0.45, 0.42 + Math.floor(i / 5) * 0.26, 0);
+          propGroup.add(p); stream.push(p);
+        }
+        propRefs = { wing, fan, stream };
+      }
+      else if (act.id === 'circuits') {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.1, 1.15), new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.45 })); board.position.y = 0.05;
+        const batt = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.56, 18), brassMat); batt.position.set(-0.78, 0.38, 0);
+        const b1Mat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 });
+        const b2Mat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, transparent: true, opacity: 0.9 });
+        const base1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 16), darkBrass); base1.position.set(0.05, 0.18, 0);
+        const bulb1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), b1Mat); bulb1.position.set(0.05, 0.46, 0);
+        const base2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 16), darkBrass); base2.position.set(0.75, 0.18, 0);
+        const bulb2 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), b2Mat); bulb2.position.set(0.75, 0.46, 0);
+        const wire = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.032, 10, 40), cyanGlow); wire.rotation.x = Math.PI / 2; wire.position.y = 0.14;
+        propGroup.add(board, batt, base1, bulb1, base2, bulb2, wire);
+        propRefs = { b1Mat, b2Mat };
+      }
+      else if (act.id === 'space') {
+        const earth = new THREE.Group(); earth.position.y = 0.72;
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35 }));
+        const land = new THREE.Mesh(new THREE.SphereGeometry(0.426, 16, 12, 0, 1.5, 0.7, 1.3), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 }));
+        const atmo = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 }));
+        earth.add(globe, land, atmo);
+        const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.018, 8, 56), cyanGlow); orbitRing.rotation.x = Math.PI / 2.25; orbitRing.position.y = 0.72;
+        // Chunky Cartoon Rocket (Body + Red Nose + Fins + Flame)
+        const rocket = new THREE.Group();
+        const rBody = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.28, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+        const rNose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })); rNose.position.y = 0.21;
+        const rFlame = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xfacc15, emissiveIntensity: 1.5 })); rFlame.rotation.x = Math.PI; rFlame.position.y = -0.22;
+        rocket.add(rBody, rNose, rFlame);
+        propGroup.add(earth, orbitRing, rocket);
+        propRefs = { earth, rocket };
+      }
+      // --- LITTLE EXPLORERS 3D TOYS ---
+      else if (act.id === 'rainbow') {
+        const cols = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0xa855f7];
+        const crystals = cols.map((c, i) => {
+          const lit = i < state.rainbowStep;
+          const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55 + i * 0.11, 0.042, 10, 36, Math.PI), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: lit ? 1.0 : 0.18, transparent: true, opacity: lit ? 0.98 : 0.35 }));
+          arc.position.y = 0.15;
+          propGroup.add(arc);
+          return arc;
+        });
+        propRefs = { crystals };
+      }
+      else if (act.id === 'counting') {
+        const pond = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.15, 0.08, 36), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35, roughness: 0.1 }));
+        pond.position.y = 0.04; propGroup.add(pond);
+        const gems = [];
+        for (let i = 0; i < state.countTarget; i++) {
+          const a = (i / state.countTarget) * Math.PI * 2;
+          const rad = state.countTarget > 5 ? 0.78 : 0.56;
+          const g = new THREE.Mesh(new THREE.OctahedronGeometry(0.19), cyanGlow);
+          g.position.set(Math.cos(a) * rad, 0.45 + (i % 2) * 0.2, Math.sin(a) * rad * 0.65);
+          propGroup.add(g); gems.push(g);
+        }
+        propRefs = { gems };
+      }
+      else if (act.id === 'shapes') {
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.14, 24), brassMat); pad.position.y = 0.07; propGroup.add(pad);
+        const geos = { sphere: new THREE.SphereGeometry(0.38, 22, 18), cube: new THREE.BoxGeometry(0.62, 0.62, 0.62), pyramid: new THREE.ConeGeometry(0.44, 0.76, 4), cylinder: new THREE.CylinderGeometry(0.34, 0.34, 0.68, 22) };
+        const mesh = new THREE.Mesh(geos[state.shapeTarget], new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.5, roughness: 0.18 }));
+        mesh.position.y = 0.68; propGroup.add(mesh);
+        propRefs = { shapeMesh: mesh };
+      }
+      else if (act.id === 'patterns') {
+        const seq = [0x22d3ee, 0xfacc15, 0x22d3ee, 0xfacc15];
+        const orbs = seq.map((col, i) => {
+          const o = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 16), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7 }));
+          o.position.set(-0.78 + i * 0.42, 0.52, 0); propGroup.add(o); return o;
+        });
+        const mystery = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.055, 12, 28), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x94a3b8, emissiveIntensity: 0.6 }));
+        mystery.position.set(0.9, 0.52, 0); propGroup.add(mystery);
+        propRefs = { orbs, mystery };
+      }
+      else if (act.id === 'letters') {
+        const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46), new THREE.MeshStandardMaterial({ color: 0xf6c453, emissive: 0xd97706, emissiveIntensity: 0.65, roughness: 0.2 }));
+        star.position.y = 0.68; propGroup.add(star);
+        propRefs = { letterOrb: star };
+      }
+    }
+
+    function getCurrentActivity() {
+      const list = state.mode === 'older' ? OLDER_ACTIVITIES : YOUNGER_ACTIVITIES;
+      return list[state.activityIdx % list.length];
+    }
+
+    function renderActivityStrip() {
+      const list = state.mode === 'older' ? OLDER_ACTIVITIES : YOUNGER_ACTIVITIES;
+      const strip = document.getElementById('activityStrip');
+      strip.innerHTML = list.map((a, i) => {
+        const act = i === state.activityIdx ? 'pill-active' : '';
+        const done = state.completed[a.id] ? '⭐ ' : '';
+        return `<button data-idx="${i}" class="act-pill ${act} shrink-0 px-3 py-1.5 rounded-xl hud-glass text-xs font-bold text-slate-200 hover:border-cyan-400 transition">${done}${a.icon} ${a.name}</button>`;
+      }).join('');
+      strip.querySelectorAll('.act-pill').forEach(b => b.addEventListener('click', () => {
+        state.activityIdx = +b.getAttribute('data-idx');
+        playTone(540, 0.1);
+        loadActivity();
+      }));
+    }
+
+    function sliderControl(id, label, min, max, step, val, unit = '') {
+      return `<label class="flex flex-col gap-1 bg-[#081229]/80 border border-slate-700/70 rounded-xl p-2"><div class="flex justify-between text-xs"><span class="text-slate-300 font-semibold">${label}</span><span id="${id}_v" class="font-mono text-cyan-300 font-bold">${val}${unit}</span></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" class="w-full cursor-pointer" /></label>`;
+    }
+
+    function buildControls() {
+      const act = getCurrentActivity();
+      const dock = document.getElementById('controlsDock');
+      const goal = document.getElementById('missionGoalPill');
+      goal.textContent = act.goal;
+      dock.innerHTML = '';
+
+      if (act.id === 'astrolabe') {
+        dock.innerHTML = sliderControl('cLat', 'Polaris Latitude (°N)', 0, 90, 1, state.lat, '°N') +
+          `<button id="bLatMI" class="py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-bold text-cyan-100">🎯 Michigan (44°N)</button>
+           <button id="bLatNP" class="py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200">❄️ North Pole (90°N)</button>`;
+        const setL = (v) => {
+          state.lat = v; document.getElementById('cLat').value = v; document.getElementById('cLat_v').textContent = v + '°N';
+          if (Math.abs(v - 44) <= 2) awardMission('astrolabe', 'Polaris sighted at 44°N! Navigation mastery!');
+        };
+        document.getElementById('cLat').addEventListener('input', e => setL(+e.target.value));
+        document.getElementById('bLatMI').addEventListener('click', () => setL(44));
+        document.getElementById('bLatNP').addEventListener('click', () => setL(90));
+      }
+      else if (act.id === 'optics') {
+        dock.innerHTML = sliderControl('cPrism', 'Prism Angle', 15, 60, 1, state.prismAngle, '°') +
+          `<button id="bOptHit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-amber-400/20 border border-amber-400 text-xs font-bold text-amber-200">🌈 Align Rainbow to 40° Target Crystal</button>`;
+        const setP = (v) => {
+          state.prismAngle = v; document.getElementById('cPrism').value = v; document.getElementById('cPrism_v').textContent = v + '°';
+          if (Math.abs(v - 40) <= 2) awardMission('optics', 'Direct hit! Violet bent sharpest and lit the crystal!');
+        };
+        document.getElementById('cPrism').addEventListener('input', e => setP(+e.target.value));
+        document.getElementById('bOptHit').addEventListener('click', () => setP(40));
+      }
+      else if (act.id === 'gears') {
+        dock.innerHTML = sliderControl('cT1', 'Driver Teeth', 8, 24, 2, state.teeth1, ' T') + sliderControl('cT2', 'Driven Teeth', 8, 32, 2, state.teeth2, ' T') + sliderControl('cGRpm', 'Crank Speed', 10, 90, 5, state.gearRpm, ' RPM');
+        const checkG = () => { if (Math.abs((state.teeth2 / state.teeth1) - 3) < 0.05) awardMission('gears', '3:1 High-Torque Ratio locked!'); };
+        document.getElementById('cT1').addEventListener('input', e => { state.teeth1 = +e.target.value; document.getElementById('cT1_v').textContent = e.target.value + ' T'; checkG(); });
+        document.getElementById('cT2').addEventListener('input', e => { state.teeth2 = +e.target.value; document.getElementById('cT2_v').textContent = e.target.value + ' T'; checkG(); });
+        document.getElementById('cGRpm').addEventListener('input', e => { state.gearRpm = +e.target.value; document.getElementById('cGRpm_v').textContent = e.target.value + ' RPM'; });
+      }
+      else if (act.id === 'motors') {
+        dock.innerHTML = `<div class="flex gap-1.5 sm:col-span-2">${[['electric','⚡ Electric'],['4stroke','🚗 4-Stroke'],['2stroke','🏍️ 2-Stroke']].map(([m,l]) => `<button data-m="${m}" class="m-btn flex-1 py-2 rounded-xl text-xs font-bold border ${state.motorType===m?'bg-cyan-500/25 border-cyan-400 text-cyan-100':'bg-slate-800 border-slate-600 text-slate-300'}">${l}</button>`).join('')}</div>` + sliderControl('cThrot', 'Throttle', 15, 100, 5, state.throttle, '%');
+        const checkM = () => { if (state.motorType === '2stroke' && state.throttle >= 65) awardMission('motors', 'BRAAAP! 2-Stroke firing on every revolution!'); };
+        dock.querySelectorAll('.m-btn').forEach(b => b.addEventListener('click', () => { state.motorType = b.getAttribute('data-m'); playTone(480, 0.1); buildControls(); checkM(); }));
+        document.getElementById('cThrot').addEventListener('input', e => { state.throttle = +e.target.value; document.getElementById('cThrot_v').textContent = e.target.value + '%'; checkM(); });
+      }
+      else if (act.id === 'magnets') {
+        dock.innerHTML = sliderControl('cCoils', 'Copper Coils', 10, 60, 5, state.magCoils, ' turns') + sliderControl('cVolts', 'Battery Volts', 3, 12, 1.5, state.magVolts, ' V') + `<button id="bMagPow" class="py-2 rounded-xl text-xs font-bold ${state.magOn?'bg-emerald-500/25 border border-emerald-400 text-emerald-200':'bg-slate-800 border border-slate-600 text-slate-400'}">${state.magOn?'⚡ Power: ON':'Power: OFF'}</button>`;
+        const checkMag = () => { if (state.magOn && state.magCoils >= 45 && state.magVolts >= 9) awardMission('magnets', 'All 5 steel crates lifted!'); };
+        document.getElementById('cCoils').addEventListener('input', e => { state.magCoils = +e.target.value; document.getElementById('cCoils_v').textContent = e.target.value + ' turns'; checkMag(); });
+        document.getElementById('cVolts').addEventListener('input', e => { state.magVolts = +e.target.value; document.getElementById('cVolts_v').textContent = e.target.value + ' V'; checkMag(); });
+        document.getElementById('bMagPow').addEventListener('click', () => { state.magOn = !state.magOn; playTone(350, 0.1); buildControls(); checkMag(); });
+      }
+      else if (act.id === 'flight') {
+        dock.innerHTML = sliderControl('cWind', 'Wind Speed', 25, 115, 5, state.windSpeed, ' mph') + sliderControl('cAoa', 'Wing Angle (α)', -4, 24, 1, state.wingAoa, '°') + `<button id="bFlyOpt" class="py-2 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-bold text-cyan-100">✈️ Smooth Cruise</button>`;
+        const checkFl = () => { if (state.windSpeed >= 75 && state.wingAoa >= 8 && state.wingAoa <= 14) awardMission('flight', 'Smooth lift achieved — zero stall!'); };
+        document.getElementById('cWind').addEventListener('input', e => { state.windSpeed = +e.target.value; document.getElementById('cWind_v').textContent = e.target.value + ' mph'; checkFl(); });
+        document.getElementById('cAoa').addEventListener('input', e => { state.wingAoa = +e.target.value; document.getElementById('cAoa_v').textContent = e.target.value + '°'; checkFl(); });
+        document.getElementById('bFlyOpt').addEventListener('click', () => { state.windSpeed = 85; state.wingAoa = 10; buildControls(); checkFl(); });
+      }
+      else if (act.id === 'circuits') {
+        dock.innerHTML = `<button id="bCMode" class="py-2 rounded-xl text-xs font-bold bg-cyan-500/25 border border-cyan-400 text-cyan-100">Mode: ${state.circMode.toUpperCase()}</button><button id="bB1" class="py-2 rounded-xl text-xs font-bold ${state.bulb1Out?'bg-rose-500/25 border border-rose-400 text-rose-200':'bg-amber-400/20 border border-amber-400 text-amber-200'}">${state.bulb1Out?'Bulb 1: UNSCREWED':'Bulb 1: SCREWED IN'}</button>` + sliderControl('cCV', 'Voltage', 3, 15, 1.5, state.circVolts, ' V');
+        const checkC = () => { if (state.circMode === 'parallel' && state.bulb1Out) awardMission('circuits', 'Parallel power! Bulb 2 stayed glowing!'); };
+        document.getElementById('bCMode').addEventListener('click', () => { state.circMode = state.circMode==='parallel'?'series':'parallel'; playTone(520, 0.1); buildControls(); checkC(); });
+        document.getElementById('bB1').addEventListener('click', () => { state.bulb1Out = !state.bulb1Out; playTone(state.bulb1Out?280:620, 0.1); buildControls(); checkC(); });
+        document.getElementById('cCV').addEventListener('input', e => { state.circVolts = +e.target.value; document.getElementById('cCV_v').textContent = e.target.value + ' V'; });
+      }
+      else if (act.id === 'space') {
+        dock.innerHTML = sliderControl('cSpd', 'Launch Speed', 5.0, 12.0, 0.1, state.launchSpeed, ' km/s') + `<button id="bSpCirc" class="py-2 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-bold text-cyan-100">🌍 Orbit (7.9)</button><button id="bSpEsc" class="py-2 rounded-xl bg-amber-400/20 border border-amber-400 text-xs font-bold text-amber-200">🚀 Escape (11.5)</button>`;
+        const setS = (v) => { state.launchSpeed = v; document.getElementById('cSpd').value = v; document.getElementById('cSpd_v').textContent = v.toFixed(1) + ' km/s'; if (Math.abs(v - 7.9) <= 0.2 || v >= 11.2) awardMission('space', v >= 11.2 ? 'Escape Velocity reached!' : 'Circular Orbit locked!'); };
+        document.getElementById('cSpd').addEventListener('input', e => setS(+e.target.value));
+        document.getElementById('bSpCirc').addEventListener('click', () => setS(7.9));
+        document.getElementById('bSpEsc').addEventListener('click', () => setS(11.5));
+      }
+      else if (act.id === 'rainbow') {
+        const names = ['Red','Orange','Yellow','Green','Blue','Purple'];
+        const bgs = ['bg-red-500','bg-orange-500','bg-yellow-400 text-slate-950','bg-green-500','bg-blue-500','bg-purple-500'];
+        const nextName = names[state.rainbowStep % 6];
+        goal.textContent = `Tap ${nextName} to light rainbow arch #${(state.rainbowStep % 6) + 1}!`;
+        dock.innerHTML = `<div class="sm:col-span-3 grid grid-cols-3 sm:grid-cols-6 gap-2">${names.map((n, i) => `<button data-ci="${i}" class="rb-btn py-2.5 rounded-xl font-display font-bold text-sm shadow ${bgs[i]}">${n}</button>`).join('')}</div>`;
+        dock.querySelectorAll('.rb-btn').forEach(b => b.addEventListener('click', () => {
+          const i = +b.getAttribute('data-ci');
+          if (i === (state.rainbowStep % 6)) {
+            playTone(330 + i * 70, 0.2, 'triangle'); state.rainbowStep++; triggerCelebration();
+            if (state.rainbowStep >= 6) { state.rainbowStep = 0; awardMission('rainbow', 'Everly\'s full 3D rainbow is glowing!'); }
+            else speakBanner('Everly', `Yay! ${names[i]} is lit! Next: ${names[state.rainbowStep % 6]}!`);
+            buildPropsForActivity(); buildControls();
+          } else { playTone(210, 0.15, 'sawtooth'); speakBanner('Glim', `Try tapping ${nextName}!`); }
+        }));
+      }
+      else if (act.id === 'counting') {
+        goal.textContent = `How many glowing cyan gems are floating over the pond?`;
+        dock.innerHTML = `<div class="sm:col-span-3 grid grid-cols-5 gap-2">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="cnt-btn py-2.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-display text-lg font-bold text-white">${n}</button>`).join('')}</div>`;
+        dock.querySelectorAll('.cnt-btn').forEach(b => b.addEventListener('click', () => {
+          const n = +b.getAttribute('data-n');
+          if (n === state.countTarget) {
+            awardMission('counting', `Great counting! ${n} gems!`);
+            state.countTarget = 2 + Math.floor(Math.random() * 7);
+            buildPropsForActivity(); buildControls();
+          } else { playTone(220, 0.15, 'sawtooth'); speakBanner('Skyler', 'Count each floating gem carefully!'); }
+        }));
+      }
+      else if (act.id === 'shapes') {
+        const list = [['sphere','⚪ Sphere'],['cube','🟦 Cube'],['pyramid','🔺 Pyramid'],['cylinder','🥫 Cylinder']];
+        goal.textContent = `Which 3D shape is spinning on Hazel's chime pad?`;
+        dock.innerHTML = `<div class="sm:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-2">${list.map(([k,l]) => `<button data-sh="${k}" class="sh-btn py-2.5 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400 font-display text-sm font-bold text-white">${l}</button>`).join('')}</div>`;
+        dock.querySelectorAll('.sh-btn').forEach(b => b.addEventListener('click', () => {
+          const k = b.getAttribute('data-sh');
+          if (k === state.shapeTarget) {
+            awardMission('shapes', `Yes! That's a 3D ${k}!`);
+            const keys = ['sphere','cube','pyramid','cylinder'];
+            state.shapeTarget = keys[(keys.indexOf(k) + 1) % keys.length];
+            buildPropsForActivity(); buildControls();
+          } else { playTone(220, 0.15, 'sawtooth'); speakBanner('Hazel', 'Look at its sides and try again!'); }
+        }));
+      }
+      else if (act.id === 'patterns') {
+        goal.textContent = `Pattern: Cyan → Gold → Cyan → Gold → What comes NEXT?`;
+        dock.innerHTML = `<button id="bPatC" class="py-3 rounded-xl bg-cyan-400 text-slate-950 font-display font-bold">💎 Cyan Orb</button><button id="bPatG" class="py-3 rounded-xl bg-amber-400 text-slate-950 font-display font-bold">⭐ Gold Orb</button><button id="bPatP" class="py-3 rounded-xl bg-pink-400 text-slate-950 font-display font-bold">🌸 Pink Orb</button>`;
+        document.getElementById('bPatC').addEventListener('click', () => awardMission('patterns', 'Cyan comes next! Sunbeam pattern complete!'));
+        document.getElementById('bPatG').addEventListener('click', () => { playTone(220, 0.15, 'sawtooth'); speakBanner('Grace Lynn', 'Say it aloud: Cyan, Gold, Cyan, Gold...'); });
+        document.getElementById('bPatP').addEventListener('click', () => { playTone(220, 0.15, 'sawtooth'); speakBanner('Grace Lynn', 'Say it aloud: Cyan, Gold, Cyan, Gold...'); });
+      }
+      else if (act.id === 'letters') {
+        const words = [['A','A is for Astrolabe!'],['E','E is for Everly the Emu!'],['G','G is for Glim!'],['H','H is for Hazel!'],['S','S is for Skyler!'],['R','R is for Rainbow!']];
+        dock.innerHTML = `<div class="sm:col-span-3 grid grid-cols-3 sm:grid-cols-6 gap-2">${words.map(([lt], idx) => `<button data-li="${idx}" class="lt-btn py-2.5 rounded-xl bg-amber-400/25 hover:bg-amber-400/40 border border-amber-400 font-display text-lg font-bold text-amber-200">${lt}</button>`).join('')}</div>`;
+        dock.querySelectorAll('.lt-btn').forEach(b => b.addEventListener('click', () => {
+          const i = +b.getAttribute('data-li');
+          playTone(400 + i * 65, 0.2, 'triangle');
+          awardMission('letters', words[i][1]);
+        }));
+      }
+    }
+
+    function loadActivity() {
+      stopCastAudio();
+      const act = getCurrentActivity();
+      document.getElementById('missionHeader').textContent = `${act.icon} ${act.name} · Drag to orbit 3D view`;
+      renderActivityStrip();
+      buildPropsForActivity();
+      buildControls();
+      speakBanner(state.mode === 'older' ? 'Glim' : 'Little Explorers', `Welcome to ${act.name}! ${act.goal}`);
+    }
+
+    function startMode(mode) {
+      state.mode = mode;
+      state.activityIdx = 0;
+      document.getElementById('titleOverlay').classList.add('hidden');
+      document.getElementById('modeBadge').textContent = mode === 'older' ? "Jaxsun & Kylie's Discovery Lab" : "Little Explorers' Playroom";
+      populateCastForMode();
+      loadActivity();
+      playTone(587, 0.16, 'triangle');
+    }
+
+    // Raycast tap on REAL 3D GLB characters + Camera Orbit
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let dragging = false, lastX = 0, lastY = 0, movedDist = 0;
+
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; movedDist = 0; });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      movedDist += Math.hypot(dx, dy); lastX = e.clientX; lastY = e.clientY;
+      camYaw -= dx * 0.0065;
+      camPitch = Math.max(0.05, Math.min(0.85, camPitch + dy * 0.005));
+      updateCamera();
+    });
+    window.addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (movedDist < 8) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(characterGroup.children, true);
+        if (hits.length) {
+          let obj = hits[0].object;
+          while (obj.parent && !obj.userData.charId) obj = obj.parent;
+          const found = activeCharacters.find(c => c.id === obj.userData.charId);
+          if (found) {
+            found.jumpVel = 0.12;
+            playClip(found, 'Wave', true);
+            setTimeout(() => playClip(found, isCastSpeaking ? 'Talk' : 'Idle', false), 1400);
+            playTone(620, 0.14, 'triangle');
+            speakBanner(found.name, `Hi! I'm ${found.name}! Let's explore ${getCurrentActivity().name} together!`);
+            if (found.voiceKey && AUDIO_SRC[found.voiceKey]) {
+              sfxAudio.pause(); sfxAudio.src = AUDIO_SRC[found.voiceKey]; sfxAudio.play().catch(() => {});
+            }
+          }
+        }
+      }
+    });
+
+    // Main 60fps Animation Loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      dustPoints.rotation.y = t * 0.035;
+
+      // Update REAL GLB AnimationMixers + jump physics
+      activeCharacters.forEach(c => {
+        if (c.mixer) c.mixer.update(dt);
+        if (c.jumpVel !== 0 || c.jumpY > 0) {
+          c.jumpY += c.jumpVel;
+          c.jumpVel -= 0.011;
+          if (c.jumpY <= 0) { c.jumpY = 0; c.jumpVel = 0; }
+        }
+        c.root.position.y = c.jumpY;
+      });
+
+      // Animate Workbench Apparatus
+      const act = getCurrentActivity();
+      const rd = document.getElementById('liveReadout');
+      if (act.id === 'astrolabe' && propRefs.alidade) {
+        const rad = (state.lat * Math.PI) / 180;
+        propRefs.alidade.rotation.z = rad;
+        propRefs.rete.rotation.z = t * 0.22;
+        propRefs.polaris.position.set(Math.cos(rad) * 1.18, 1.05 + Math.sin(rad) * 1.18, 0.08);
+        propRefs.polaris.rotation.y = t * 1.8;
+        propRefs.starHalo.rotation.x = t * 2.2;
+        rd.textContent = `Polaris: ${state.lat}°N`;
+      }
+      else if (act.id === 'optics' && propRefs.prism) {
+        propRefs.prism.rotation.y = ((state.prismAngle - 35) * Math.PI) / 180;
+        propRefs.beams.forEach((b, i) => { b.position.y = 0.45 + ((state.prismAngle - 25) * 0.014) + (i - 3) * 0.042; });
+        propRefs.target.rotation.y = t * 2.4;
+        rd.textContent = `Prism: ${state.prismAngle}°`;
+      }
+      else if (act.id === 'gears' && propRefs.g1) {
+        const s1 = state.gearRpm * 0.03;
+        propRefs.g1.rotation.z -= s1 * dt * 2;
+        propRefs.g2.rotation.z += s1 * (state.teeth1 / state.teeth2) * dt * 2;
+        rd.textContent = `Ratio ${(state.teeth2/state.teeth1).toFixed(2)}:1`;
+      }
+      else if (act.id === 'motors' && propRefs.piston) {
+        const ph = t * (state.throttle * 0.14);
+        propRefs.rotor.rotation.z = ph;
+        if (state.motorType === 'electric') {
+          propRefs.piston.position.y = 0.85;
+          propRefs.piston.rotation.y = ph * 1.5;
+          propRefs.rod.position.y = 0.56;
+          propRefs.spark.material.opacity = 0;
+          rd.textContent = `Electric · ${state.throttle*35} RPM`;
+        } else {
+          const py = 0.85 + Math.sin(ph) * 0.24;
+          propRefs.piston.position.y = py;
+          propRefs.rod.position.y = (py + 0.32) * 0.5;
+          const is2 = state.motorType === '2stroke';
+          const fire = Math.sin(ph) > 0.86 && (is2 || (ph % (Math.PI*4) < Math.PI*2));
+          propRefs.spark.material.opacity = fire ? 0.95 : 0.05;
+          rd.textContent = `${is2 ? '2-Stroke' : '4-Stroke'} · ${state.throttle*60} RPM`;
+        }
+      }
+      else if (act.id === 'magnets' && propRefs.cubes) {
+        const liftCount = state.magOn ? Math.min(5, Math.floor((state.magCoils * state.magVolts) / 80)) : 0;
+        propRefs.cubes.forEach((c, i) => {
+          const targetY = i < liftCount ? 0.78 : 0.12;
+          c.position.y += (targetY - c.position.y) * 0.14;
+          c.rotation.y += i < liftCount ? 0.04 : 0;
+        });
+        rd.textContent = `Lifted: ${liftCount} / 5`;
+      }
+      else if (act.id === 'flight' && propRefs.wing) {
+        const stalled = state.wingAoa > 18;
+        propRefs.fan.rotation.x += (state.windSpeed * 0.18) * dt;
+        propRefs.wing.rotation.z = (state.wingAoa * Math.PI) / 180;
+        propRefs.wing.position.y = stalled ? 0.52 + Math.sin(t * 24) * 0.03 : 0.68 + state.windSpeed * 0.002;
+        propRefs.stream.forEach(p => {
+          p.position.x += (state.windSpeed * 0.032) * dt;
+          if (p.position.x > 1.2) p.position.x = -0.85;
+          p.material.color.setHex(stalled ? 0xfb7185 : 0x38bdf8);
+        });
+        rd.textContent = stalled ? '⚠️ STALL!' : `Lift OK (${state.windSpeed} mph)`;
+      }
+      else if (act.id === 'circuits' && propRefs.b1Mat) {
+        const b1 = !state.bulb1Out;
+        const b2 = state.circMode === 'parallel' ? true : !state.bulb1Out;
+        const intensity = state.circVolts / 8;
+        propRefs.b1Mat.emissiveIntensity = b1 ? intensity : 0.05;
+        propRefs.b2Mat.emissiveIntensity = b2 ? intensity : 0.05;
+        rd.textContent = `${state.circMode.toUpperCase()} · B2 ${b2 ? 'LIT' : 'OFF'}`;
+      }
+      else if (act.id === 'space' && propRefs.rocket) {
+        propRefs.earth.rotation.y = t * 0.35;
+        const v = state.launchSpeed;
+        if (v >= 11.2) {
+          const d = (t * 0.9) % 2.4;
+          propRefs.rocket.position.set(0.6 + d, 0.72 + d * 0.45, 0);
+          rd.textContent = '🚀 ESCAPE!';
+        } else {
+          const rx = v > 8.4 ? 1.2 : 0.95;
+          const a = t * (v * 0.25);
+          propRefs.rocket.position.set(Math.cos(a) * rx, 0.72 + Math.sin(a) * 0.25, Math.sin(a) * 0.95);
+          propRefs.rocket.rotation.y = -a;
+          rd.textContent = `${v.toFixed(1)} km/s`;
+        }
+      }
+      else if (propRefs.gems) {
+        propRefs.gems.forEach((g, i) => { g.rotation.y = t * 1.6 + i; g.position.y = 0.45 + Math.sin(t * 2.5 + i) * 0.1; });
+        rd.textContent = 'Count the Gems!';
+      }
+      else if (propRefs.shapeMesh) {
+        propRefs.shapeMesh.rotation.y = t * 1.2;
+        rd.textContent = 'Guess the 3D Shape!';
+      }
+      else if (propRefs.orbs) {
+        propRefs.mystery.rotation.y = t * 2;
+        rd.textContent = 'Finish Pattern!';
+      }
+      else if (propRefs.letterOrb) {
+        propRefs.letterOrb.rotation.y = t * 1.1;
+        rd.textContent = 'Tap a Letter!';
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('pickOlderBtn').addEventListener('click', () => startMode('older'));
+    document.getElementById('pickYoungerBtn').addEventListener('click', () => startMode('younger'));
+    document.getElementById('homeBtn').addEventListener('click', () => { stopCastAudio(); document.getElementById('titleOverlay').classList.remove('hidden'); });
+    document.getElementById('closeModesBtn').addEventListener('click', () => document.getElementById('titleOverlay').classList.add('hidden'));
+    document.getElementById('resetCamBtn').addEventListener('click', () => { camYaw = 0; camPitch = 0.21; camDist = 6.9; updateCamera(); });
+    document.getElementById('sfxBtn').addEventListener('click', () => { state.sfx = !state.sfx; document.getElementById('sfxBtn').textContent = state.sfx ? '🔊 SFX' : '🔇 Muted'; });
+    document.getElementById('listenBtn').addEventListener('click', () => {
+      if (isCastSpeaking) { stopCastAudio(); return; }
+      const act = getCurrentActivity();
+      playCastAudio(state.mode === 'older' ? act.audio : act.voice);
+    });
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    window.addEventListener('resize', onResize);
+    window.addEventListener('load', () => {
+      onResize();
+      populateCastForMode();
+      loadActivity();
+      animate();
+    });
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+  </script>
+</body>
+</html>

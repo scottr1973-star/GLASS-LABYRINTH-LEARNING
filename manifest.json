@@ -1,0 +1,20 @@
+{
+  "name": "Glass Labyrinth: Living 3D Learning Adventure",
+  "short_name": "Glass Labyrinth Lab",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070e20",
+  "theme_color": "#081024",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
