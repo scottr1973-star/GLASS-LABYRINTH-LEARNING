@@ -1,10 +1,10 @@
 {
-  "name": "Glass Labyrinth: Living 3D Learning Adventure",
-  "short_name": "Glass Labyrinth Lab",
+  "name": "The Glass Labyrinth \u2014 Playable Discovery Book",
+  "short_name": "Glass Labyrinth",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070e20",
-  "theme_color": "#081024",
+  "background_color": "#241710",
+  "theme_color": "#241710",
   "icons": [
     {
       "src": "./icon-192.png",
