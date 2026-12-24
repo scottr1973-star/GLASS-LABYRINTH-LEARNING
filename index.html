@@ -346,7 +346,7 @@
 
       <!-- Right: Compact Action Pills -->
       <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap justify-end">
-        <button id="octaviusBtn" title="Ask Captain Octavius how this works (O)" class="px-2.5 py-2 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 hover:brightness-110 border border-cyan-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">🐙 Octavius</button>
+        <button id="octaviusBtn" title="Ask the Room Guide how these objects work (O)" class="px-2.5 py-2 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 hover:brightness-110 border border-cyan-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">💬 Ask Guide</button>
         <button id="hudVoiceBtn" title="Read Chapter Story" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-bold shadow-lg">🔊</button>
         <button id="gradeToggleBtn" title="Moonskai Cinematic Grade" class="hud-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shadow-lg hidden sm:inline-flex">🎬 Cinema</button>
         <button id="camToggleBtn" class="hud-btn px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold shadow-lg border-cyan-400/50 text-cyan-100">👁️ 3rd (V)</button>
@@ -779,24 +779,79 @@
       }
     })();
 
-    const OCTAVIUS_SCRIPTS = {
-      astrolabe: {
-        audio: './audio/octavius_astrolabe.mp3',
-        text: "Look straight up! Polaris sits right above Earth's North Pole. Sight the brass alidade at Polaris—its angle above the horizon equals your exact latitude! At 44°N in Michigan, Polaris sits 44 degrees up."
-      },
-      optics: {
-        audio: './audio/octavius_optics.mp3',
-        text: "The Law of Reflection! Angle In always equals Angle Out. Turn Mirror 1 and Mirror 2 to bounce the lantern beam into the crystal receiver—or switch to the 3D Prism to split white light into a full ROYGBIV rainbow!"
-      },
-      motor: {
-        audio: './audio/octavius_motor.mp3',
-        text: "Electricity makes magnetism, and magnetism makes motion! Current enters the spinning copper coils through carbon brushes and the split-ring commutator, pushing against the Red North and Blue South magnets!"
-      },
-      gears: {
-        audio: './audio/octavius_gears.mp3',
-        text: "Meshing gears always turn in opposite directions! Watch the 12-tooth brass gear drive the 24-tooth copper gear: a 2-to-1 ratio trades half the speed for double the turning torque!"
-      }
+    // Canon Per-Page Assigned Character Registry (each chapter & Little Explorers page gets ONLY its assigned guide!)
+    const CANON_CHARACTERS = {
+      octavius:   { name: 'Captain Octavius', icon: '🐙', height: 1.45, audio: './audio/octavius_astrolabe.mp3', role: 'Master Navigator' },
+      glim:       { name: 'Glim',             icon: '✨', height: 1.95, audio: './audio/voice_glim.mp3',         role: 'Labyrinth Lantern Guide' },
+      balthazar:  { name: 'Balthazar',        icon: '🦉', height: 1.50, audio: './audio/voice_balthazar.mp3',    role: 'Clockwork Master' },
+      vexel:      { name: 'Vexel',            icon: '⚡', height: 1.42, audio: './audio/voice_vexel.mp3',        role: 'Spark & Circuit Trickster' },
+      lumia:      { name: 'Lumia',            icon: '💡', height: 1.38, audio: './audio/voice_lumia.mp3',        role: 'Logic & Signal Keeper' },
+      tumble:     { name: 'Tumble',           icon: '🌿', height: 1.28, audio: './audio/voice_tumble.mp3',       role: 'Botanical Explorer' },
+      everly:     { name: 'Everly',           icon: '🦩', height: 1.02, audio: './audio/voice_everly.mp3',       role: 'Emu Trailblazer' },
+      skyler:     { name: 'Skyler',           icon: '🦢', height: 1.48, audio: './audio/voice_skyler.mp3',       role: 'Swan Star Navigator' },
+      hazel:      { name: 'Hazel',            icon: '🦔', height: 1.12, audio: './audio/voice_hazel.mp3',        role: 'Hedgehog Clockwork Seeker' },
+      grace_lynn: { name: 'Grace Lynn',       icon: '🪿', height: 1.38, audio: './audio/voice_grace_lynn.mp3',   role: 'Goose Strategist' },
+      kylie:      { name: 'Kylie',            icon: '🐾', height: 1.58, audio: './audio/voice_kylie.mp3',        role: 'Kangaroo Explorer' },
+      jaxsun:     { name: 'Jaxsun',           icon: '🧭', height: 1.55, audio: './audio/voice_jaxsun.mp3',       role: 'Rabbit Inventor' }
     };
+
+    const CHAPTER_HOST_MAP = {
+      1:  { host: 'octavius',   extra: 'glim',      audio: './audio/octavius_astrolabe.mp3',
+            explain: "Look straight up at Polaris! This Brass Astrolabe sights the North Star with its rotating alidade bar—Polaris's angle above the horizon equals your exact latitude (44°N in Michigan)!" },
+      2:  { host: 'glim',       extra: null,        audio: './audio/voice_glim.mp3',
+            explain: "These Twin Brass Tripod Mirrors obey the Law of Reflection: Angle In always equals Angle Out! Aim Mirror 1 into Mirror 2 to hit the Amber Crystal Receiver—or switch to the 3D Crystal Prism to split white light into a rainbow!" },
+      3:  { host: 'balthazar',  extra: null,        audio: './audio/voice_balthazar.mp3',
+            explain: "Watch my 12-tooth brass driver gear mesh with the 24-tooth copper gear! Meshing gears always spin in opposite directions, and a 2-to-1 ratio trades half the speed for double the turning torque!" },
+      4:  { host: 'hazel',      extra: 'glim',      audio: './audio/voice_hazel.mp3',
+            explain: "Faster vibrations make higher-pitched musical notes! Spin the brass clockwork faster to hear and see how frequency and rhythm work together!" },
+      5:  { host: 'balthazar',  extra: 'vexel',     audio: './audio/voice_balthazar.mp3',
+            explain: "This cutaway DC Electric Motor turns electricity into spin! Current enters the copper rotor coils through carbon brushes and the brass split-ring commutator, pushing against the Red North and Blue South stator magnets!" },
+      6:  { host: 'glim',       extra: null,        audio: './audio/voice_glim.mp3',
+            explain: "Electricity creates a magnetic field! Watch the glowing magnetic rings around the copper coils—flip Reverse Polarity to swap North and South and spin the motor backward!" },
+      7:  { host: 'skyler',     extra: 'glim',      audio: './audio/voice_skyler.mp3',
+            explain: "Lift happens when curved wings push air downward and faster airflow lowers pressure on top! Explore the open sky dome overhead and inspect the pavilion beams!" },
+      8:  { host: 'glim',       extra: null,        audio: './audio/voice_glim.mp3',
+            explain: "Different materials bend light and pack molecules at different densities! Walk around the faceted crystal prism and watch how each wavelength bends at its own angle!" },
+      9:  { host: 'lumia',      extra: null,        audio: './audio/voice_lumia.mp3',
+            explain: "Computers think in binary ON (1) and OFF (0) switches! Toggle the workshop Power switch and Polarity—just like a real logic gate controlling current!" },
+      10: { host: 'skyler',     extra: null,        audio: './audio/voice_skyler.mp3',
+            explain: "Look up through the open observatory oculus! Sunlight warms water into vapor, forming clouds that rain back down—while Polaris shines steady above the atmosphere!" },
+      11: { host: 'tumble',     extra: null,        audio: './audio/voice_tumble.mp3',
+            explain: "Plants drink sunlight through photosynthesis! Notice how the crystal prism splits sunlight into red and blue wavelengths—the exact colors chlorophyll absorbs best!" },
+      12: { host: 'vexel',      extra: null,        audio: './audio/voice_vexel.mp3',
+            explain: "Voltage is electrical push! Slide the Voltage control from 1.5V up to 18V and watch the commutator sparks flare brighter as the rotor speeds up!" },
+      13: { host: 'skyler',     extra: 'glim',      audio: './audio/voice_skyler.mp3',
+            explain: "Look straight up at the Milky Way and Big Dipper! The Big Dipper's two pointer stars aim right at Polaris—and gravity keeps planets and moons locked in orbit!" },
+      14: { host: 'grace_lynn', extra: 'glim',      audio: './audio/voice_grace_lynn.mp3',
+            explain: "Deep beneath Earth's crust, immense heat and pressure drive tectonic motion—just like the steady torque turning these heavy brass and copper gears!" },
+      15: { host: 'balthazar',  extra: null,        audio: './audio/voice_balthazar.mp3',
+            explain: "Strong bridges and arches channel weight cleanly into solid stone columns! Notice how our limestone arches and 2:1 gears multiply mechanical advantage!" },
+      16: { host: 'lumia',      extra: null,        audio: './audio/voice_lumia.mp3',
+            explain: "Your brain sends tiny electrical nerve impulses to your muscles—just like current flowing through these copper coils to make the rotor move!" }
+    };
+
+    const LITTLE_HOST_MAP = {
+      rainbow:  { host: 'everly',     extra: 'glim', audio: './audio/voice_everly.mp3',
+                  explain: "Hi, I'm Everly! That triangular glass piece is a 3D Crystal Prism—shine white light into it and walk right through the giant ROYGBIV rainbow!" },
+      counting: { host: 'skyler',     extra: 'glim', audio: './audio/voice_skyler.mp3',
+                  explain: "Hi, I'm Skyler! Look straight up at the real starry night sky! The brightest North Star is Polaris, and the Brass Astrolabe points right at it!" },
+      shapes:   { host: 'hazel',      extra: 'glim', audio: './audio/voice_hazel.mp3',
+                  explain: "Hi, I'm Hazel! These round toothed wheels are meshing Brass and Copper Gears—watch how they always turn in opposite directions!" },
+      patterns: { host: 'grace_lynn', extra: 'glim', audio: './audio/voice_grace_lynn.mp3',
+                  explain: "Hi, I'm Grace Lynn! These Brass Tripod Mirrors bounce golden light beams across the room—aim both mirrors to wake up the glowing crystal!" },
+      letters:  { host: 'glim',       extra: null,   audio: './audio/voice_glim.mp3',
+                  explain: "Welcome to the Discovery Workshop! That spinning machine on the workbench is a real cutaway Electric Motor—tap Power ON/OFF and Reverse to watch it go!" }
+    };
+
+    function getCurrentHostSpec() {
+      if (app.mode === 'older') {
+        const ch = CHAPTERS[app.wingIdx];
+        return CHAPTER_HOST_MAP[ch.id] || CHAPTER_HOST_MAP[2];
+      } else {
+        const lg = LITTLE_GAMES[app.littleIdx];
+        return LITTLE_HOST_MAP[lg.id] || LITTLE_HOST_MAP.letters;
+      }
+    }
 
     const NPC_GREETINGS = {
       glim: {
@@ -824,7 +879,7 @@
         audio: './audio/voice_jaxsun.mp3',
         lines: {
           optics: "Awesome! Walk right up to Mirror 1 or Mirror 2 and tap Q or E to aim the beam!",
-          astrolabe: "Check out the Milky Way overhead! Captain Octavius knows every star up there!",
+          astrolabe: "Check out the Milky Way overhead! Look how bright Polaris shines!",
           motor: "I love watching the carbon brushes spark on the split-ring commutator!",
           gears: "Try speeding up the crank—the big copper gear turns at half the speed with twice the strength!"
         }
@@ -841,18 +896,20 @@
       document.getElementById('npcSpeechText').textContent = text;
       card.classList.remove('hidden');
       clearTimeout(npcSpeechTimer);
-      npcSpeechTimer = setTimeout(() => card.classList.add('hidden'), 14000);
+      npcSpeechTimer = setTimeout(() => card.classList.add('hidden'), 15000);
       if (audioSrc) {
         npcAudioEl = new Audio(audioSrc);
         npcAudioEl.play().catch(() => {});
       }
     }
-    function askCaptainOctavius() {
-      const info = OCTAVIUS_SCRIPTS[game.roomType] || OCTAVIUS_SCRIPTS.optics;
-      showNpcSpeech('🐙 Captain Octavius · Master Navigator', info.text, info.audio);
-      if (game.octaviusObj) playClip3D(game.octaviusObj, 'Jump', true);
+    function askRoomHost() {
+      const spec = getCurrentHostSpec();
+      const meta = CANON_CHARACTERS[spec.host] || CANON_CHARACTERS.glim;
+      showNpcSpeech(`${meta.icon} ${meta.name} · ${meta.role}`, spec.explain, spec.audio || meta.audio);
+      if (game.hostObj) playClip3D(game.hostObj, 'Jump', true);
       chime(580, 0.1);
     }
+    const askCaptainOctavius = askRoomHost;
 
     const game = {
       active: false, roomType: 'optics', camMode: 'third', // 'third' | 'first'
@@ -910,16 +967,23 @@
       while (playerGroup.children.length) playerGroup.remove(playerGroup.children[0]);
       while (npcGroup.children.length) npcGroup.remove(npcGroup.children[0]);
       game.npcs = [];
+      game.hostObj = null;
+
+      const spec = getCurrentHostSpec();
+      const hostId = spec.host;
+      const hostMeta = CANON_CHARACTERS[hostId] || CANON_CHARACTERS.glim;
+      const extraId = spec.extra && spec.extra !== hostId ? spec.extra : null;
+      const extraMeta = extraId ? CANON_CHARACTERS[extraId] : null;
 
       const pH = game.charId === 'kylie' ? 1.58 : 1.55;
       const buddyId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
-      const buddyH = buddyId === 'kylie' ? 1.58 : 1.55;
+      const buddyMeta = CANON_CHARACTERS[buddyId];
 
-      const [playerObj, glimObj, buddyObj, octObj] = await Promise.all([
+      const [playerObj, hostObj, buddyObj, extraObj] = await Promise.all([
         loadGLB(game.charId, pH),
-        loadGLB('glim', 1.95),
-        loadGLB(buddyId, buddyH),
-        loadGLB('octavius', 1.45)
+        loadGLB(hostId, hostMeta.height),
+        loadGLB(buddyId, buddyMeta.height),
+        extraId ? loadGLB(extraId, extraMeta.height) : Promise.resolve(null)
       ]);
 
       game.playerObj = playerObj;
@@ -928,65 +992,73 @@
         playerGroup.add(game.playerObj.root);
       }
 
-      // 1. Glim (Patrolling Guide - left/rear arc waypoints around apparatus)
-      game.companionObj = glimObj;
-      if (glimObj) {
-        const startPos = new THREE.Vector3(-4.2, 0, 2.2);
-        glimObj.root.position.copy(startPos);
-        npcGroup.add(glimObj.root);
+      // 1. Page's Canon Assigned Host (walks gently near the apparatus, explains what the objects are!)
+      game.hostObj = hostObj;
+      if (hostObj) {
+        const hStart = new THREE.Vector3(2.85, 0, 0.95);
+        hostObj.root.position.copy(hStart);
+        hostObj.root.lookAt(0, 0, 4.5);
+        npcGroup.add(hostObj.root);
+        const hostRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.60, 0.76, 32),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        hostRing.rotation.x = -Math.PI / 2;
+        hostRing.position.set(hStart.x, 0.03, hStart.z);
+        npcGroup.add(hostRing);
         game.npcs.push({
-          id: 'glim', name: 'Glim', obj: glimObj, radius: 0.62, speed: 1.55,
-          pos: startPos.clone(), yaw: 0.6, state: 'patrol', wait: 1.2, wpIdx: 0,
+          id: hostId, name: hostMeta.name, icon: hostMeta.icon, isHost: true,
+          obj: hostObj, radius: 0.65, speed: 1.15,
+          pos: hStart.clone(), yaw: -0.65, state: 'patrol', wait: 2.2, wpIdx: 0,
           waypoints: [
-            new THREE.Vector3(-4.3, 0, 2.4),
-            new THREE.Vector3(-4.8, 0, -2.4),
-            new THREE.Vector3(-1.8, 0, -4.6),
-            new THREE.Vector3(-3.2, 0, 3.8)
-          ]
+            new THREE.Vector3(2.9, 0, 1.0),
+            new THREE.Vector3(3.4, 0, -2.2),
+            new THREE.Vector3(2.2, 0, 2.6)
+          ],
+          ring: hostRing
         });
       }
 
-      // 2. Non-Player Explorer Buddy (Kylie or Jaxsun - patrols opposite side & inspects apparatus!)
+      // 2. Non-Player Explorer Buddy (Kylie or Jaxsun - patrols left/rear side & inspects apparatus!)
       game.buddyObj = buddyObj;
       if (buddyObj) {
-        const bStart = new THREE.Vector3(4.1, 0, 2.5);
+        const bStart = new THREE.Vector3(-4.1, 0, 2.4);
         buddyObj.root.position.copy(bStart);
         npcGroup.add(buddyObj.root);
         game.npcs.push({
-          id: buddyId, name: buddyId === 'kylie' ? 'Kylie' : 'Jaxsun', obj: buddyObj, radius: 0.56, speed: 1.75,
-          pos: bStart.clone(), yaw: -0.7, state: 'patrol', wait: 0.6, wpIdx: 0,
+          id: buddyId, name: buddyMeta.name, icon: buddyMeta.icon, isHost: false,
+          obj: buddyObj, radius: 0.56, speed: 1.65,
+          pos: bStart.clone(), yaw: 0.7, state: 'patrol', wait: 0.8, wpIdx: 0,
           waypoints: [
-            new THREE.Vector3(4.2, 0, 2.4),
-            new THREE.Vector3(4.6, 0, -2.5),
-            new THREE.Vector3(1.9, 0, -4.5),
-            new THREE.Vector3(3.1, 0, 3.6)
+            new THREE.Vector3(-4.2, 0, 2.4),
+            new THREE.Vector3(-4.6, 0, -2.4),
+            new THREE.Vector3(-1.8, 0, -4.5),
+            new THREE.Vector3(-3.1, 0, 3.6)
           ]
         });
       }
 
-      // 3. Captain Octavius (Master Navigator & Explainer — stationed beside apparatus on brass compass mat!)
-      game.octaviusObj = octObj;
-      if (octObj) {
-        const oStart = new THREE.Vector3(2.85, 0, 0.95);
-        octObj.root.position.copy(oStart);
-        octObj.root.lookAt(0, 0, 4.5);
-        npcGroup.add(octObj.root);
-        // Glowing brass navigator compass ring under Captain Octavius
-        const octRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.62, 0.78, 32),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
-        );
-        octRing.rotation.x = -Math.PI / 2;
-        octRing.position.set(oStart.x, 0.03, oStart.z);
-        npcGroup.add(octRing);
+      // 3. Optional Canon Co-Host (e.g., Vexel in Ch 5 with Balthazar, or Glim in Ch 1/4/7/13/14)
+      game.companionObj = extraObj;
+      if (extraObj && extraMeta) {
+        const eStart = new THREE.Vector3(-2.6, 0, -4.1);
+        extraObj.root.position.copy(eStart);
+        npcGroup.add(extraObj.root);
         game.npcs.push({
-          id: 'octavius', name: 'Captain Octavius', obj: octObj, radius: 0.68, speed: 0.0,
-          pos: oStart.clone(), yaw: -0.65, state: 'mentor', wait: 0, wpIdx: 0,
-          waypoints: [oStart.clone()], ring: octRing
+          id: extraId, name: extraMeta.name, icon: extraMeta.icon, isHost: false,
+          obj: extraObj, radius: 0.60, speed: 1.4,
+          pos: eStart.clone(), yaw: 0.2, state: 'patrol', wait: 1.5, wpIdx: 0,
+          waypoints: [
+            new THREE.Vector3(-2.6, 0, -4.1),
+            new THREE.Vector3(1.8, 0, -4.4),
+            new THREE.Vector3(-3.8, 0, -1.6)
+          ]
         });
       }
 
       document.getElementById('charSwapBtn').textContent = game.charId === 'kylie' ? '🐾 Kylie (C)' : '🧭 Jaxsun (C)';
+      const askBtn = document.getElementById('octaviusBtn');
+      if (askBtn) askBtn.textContent = `${hostMeta.icon} Ask ${hostMeta.name.split(' ')[0]}`;
     }
 
     // Helper: 3D Volumetric Glowing Cylinder Beam between two Vector3 points
@@ -1559,6 +1631,7 @@
           if (nr > 6.4) { npc.pos.x *= 6.4 / nr; npc.pos.z *= 6.4 / nr; }
           npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
           npc.obj.root.rotation.y = npc.yaw;
+          if (npc.ring) { npc.ring.position.set(npc.pos.x, 0.03, npc.pos.z); npc.ring.rotation.z = t * 0.6; }
         }
         npc.obj.mixer.update(dt);
       }
@@ -1788,19 +1861,22 @@
         ban.classList.remove('hidden');
         if (game.lastNearbyNpc !== closestNpc.id) {
           game.lastNearbyNpc = closestNpc.id;
-          const isOct = closestNpc.id === 'octavius';
-          document.getElementById('interactTitle').textContent = isOct
-            ? '🐙 Captain Octavius is ready to explain how this works!'
-            : `💬 Standing near ${closestNpc.name}`;
-          document.getElementById('interactControls').innerHTML = isOct
-            ? `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-cyan-400 text-stone-950 font-extrabold text-xs">🐙 Ask Captain Octavius (O)</button>`
-            : `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs">💬 Talk to ${closestNpc.name} (T)</button>`;
+          const isHost = !!closestNpc.isHost;
+          const ic = closestNpc.icon || '💬';
+          document.getElementById('interactTitle').textContent = isHost
+            ? `${ic} ${closestNpc.name} is ready to explain how these objects work!`
+            : `${ic} Standing near ${closestNpc.name}`;
+          document.getElementById('interactControls').innerHTML = isHost
+            ? `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-cyan-400 text-stone-950 font-extrabold text-xs">${ic} Ask ${closestNpc.name} (O)</button>`
+            : `<button id="talkNpcBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-stone-950 font-extrabold text-xs">${ic} Talk to ${closestNpc.name} (T)</button>`;
           const btn = document.getElementById('talkNpcBtn');
           if (btn) btn.addEventListener('click', () => {
-            if (isOct) askCaptainOctavius();
+            if (isHost) askRoomHost();
             else {
-              const g = NPC_GREETINGS[closestNpc.id] || NPC_GREETINGS.glim;
-              showNpcSpeech(g.speaker, g.lines[game.roomType] || g.lines.optics, g.audio);
+              const g = NPC_GREETINGS[closestNpc.id];
+              const meta = CANON_CHARACTERS[closestNpc.id] || CANON_CHARACTERS.glim;
+              if (g) showNpcSpeech(g.speaker, g.lines[game.roomType] || g.lines.optics, g.audio);
+              else showNpcSpeech(`${meta.icon} ${meta.name}`, getCurrentHostSpec().explain, meta.audio);
             }
           });
         }
