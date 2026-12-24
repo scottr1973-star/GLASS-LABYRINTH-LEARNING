@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#241710" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>The Glass Labyrinth — Playable Discovery Book</title>
+  <title>The Glass Labyrinth — Playable Animated Book</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="./three_with_gltf.min.js"></script>
@@ -16,8 +16,8 @@
     body {
       font-family: 'Lora', Georgia, serif;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(168, 114, 58, 0.22), transparent 65%),
-        radial-gradient(circle at 20% 80%, rgba(56, 36, 22, 0.7), transparent 60%),
+        radial-gradient(ellipse at 50% 0%, rgba(168, 114, 58, 0.24), transparent 65%),
+        radial-gradient(circle at 20% 80%, rgba(56, 36, 22, 0.72), transparent 60%),
         linear-gradient(160deg, #271a12 0%, #1a110c 55%, #120b08 100%);
       color: #2b1f16;
       min-height: 100vh;
@@ -27,76 +27,50 @@
     .font-ui { font-family: 'Inter', system-ui, sans-serif; }
     .font-book { font-family: 'Lora', Georgia, serif; }
 
-    /* Hardcover book shell */
     .book-binding {
       background: linear-gradient(135deg, #5c3a21 0%, #3d2414 48%, #2a170c 100%);
       padding: 10px;
       border-radius: 22px;
-      box-shadow:
-        0 28px 65px rgba(0, 0, 0, 0.65),
-        0 6px 18px rgba(0, 0, 0, 0.45),
-        inset 0 1px 1px rgba(255, 228, 175, 0.35);
+      box-shadow: 0 28px 65px rgba(0,0,0,0.65), 0 6px 18px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,228,175,0.35);
       border: 1px solid rgba(212, 168, 87, 0.45);
     }
     .book-spread {
       background: #faf3e0;
       border-radius: 14px;
       position: relative;
-      box-shadow:
-        inset 0 0 38px rgba(138, 98, 48, 0.14),
-        0 2px 0 #e6d7b6,
-        0 5px 0 #d5c199,
-        0 8px 0 #c2ab80;
+      box-shadow: inset 0 0 38px rgba(138, 98, 48, 0.14), 0 2px 0 #e6d7b6, 0 5px 0 #d5c199, 0 8px 0 #c2ab80;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
-    .book-spread.turning {
-      opacity: 0.55;
-      transform: scale(0.992);
-    }
+    .book-spread.turning { opacity: 0.55; transform: scale(0.992); }
     .book-page-left {
-      background:
-        linear-gradient(to right, rgba(140, 102, 54, 0.09) 0%, transparent 6%, transparent 91%, rgba(86, 56, 26, 0.18) 100%),
-        #fbf5e6;
+      background: linear-gradient(to right, rgba(140,102,54,0.09) 0%, transparent 6%, transparent 91%, rgba(86,56,26,0.18) 100%), #fbf5e6;
     }
     .book-page-right {
-      background:
-        linear-gradient(to right, rgba(86, 56, 26, 0.16) 0%, transparent 9%, transparent 94%, rgba(140, 102, 54, 0.09) 100%),
-        #faf3e2;
+      background: linear-gradient(to right, rgba(86,56,26,0.16) 0%, transparent 9%, transparent 94%, rgba(140,102,54,0.09) 100%), #faf3e2;
     }
     @media (min-width: 1024px) {
       .book-spine-shadow {
-        position: absolute;
-        top: 0; bottom: 0; left: 50%;
-        width: 28px;
-        transform: translateX(-50%);
-        background: linear-gradient(to right, transparent, rgba(54, 32, 12, 0.22) 48%, rgba(30, 16, 6, 0.32) 50%, rgba(54, 32, 12, 0.18) 52%, transparent);
-        pointer-events: none;
-        z-index: 15;
+        position: absolute; top: 0; bottom: 0; left: 50%; width: 28px; transform: translateX(-50%);
+        background: linear-gradient(to right, transparent, rgba(54,32,12,0.22) 48%, rgba(30,16,6,0.32) 50%, rgba(54,32,12,0.18) 52%, transparent);
+        pointer-events: none; z-index: 15;
       }
     }
     .drop-cap::first-letter {
-      float: left;
-      font-family: 'Fredoka', serif;
-      font-size: 3.1rem;
-      line-height: 0.86;
-      padding-right: 0.45rem;
-      padding-top: 0.15rem;
-      color: #8f5712;
-      font-weight: 700;
+      float: left; font-family: 'Fredoka', serif; font-size: 3.1rem; line-height: 0.86;
+      padding-right: 0.45rem; padding-top: 0.15rem; color: #8f5712; font-weight: 700;
     }
-    .plate-frame {
+    .cinema-stage {
+      position: relative;
+      width: 100%;
+      height: 360px;
       border: 2px solid #c9a66b;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(74, 48, 20, 0.16);
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45), 0 8px 22px rgba(74,48,20,0.22);
       border-radius: 14px;
       overflow: hidden;
-      background: #101726;
+      background: #0d1222;
     }
-    .lab-canvas {
-      width: 100%;
-      height: 270px;
-      display: block;
-      background: #0d1526;
-    }
+    @media (min-width: 640px) { .cinema-stage { height: 420px; } }
+    .cinema-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .wax-seal {
       background: radial-gradient(circle at 35% 30%, #fde68a 0%, #d97706 60%, #92400e 100%);
       box-shadow: 0 4px 12px rgba(146, 64, 14, 0.4), inset 0 1px 2px rgba(255,255,255,0.65);
@@ -116,7 +90,6 @@
         <button id="coverBtn" class="px-2.5 py-1.5 rounded-lg bg-stone-800/80 hover:bg-stone-700 border border-stone-600/60 text-xs font-semibold text-amber-100 transition">📖 Cover</button>
       </div>
 
-      <!-- Ribbon Bookmark Book Switcher -->
       <div class="flex items-center bg-black/35 p-1 rounded-xl border border-amber-700/40 gap-1">
         <button id="modeOlderBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 shadow transition">✨ Jaxsun &amp; Kylie (16 Chapters)</button>
         <button id="modeYoungerBtn" class="px-3 py-1 rounded-lg text-xs font-semibold text-amber-200 hover:bg-amber-900/40 transition">🌈 Little Explorers (5 Stories)</button>
@@ -152,7 +125,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-[#160e09] via-[#160e09]/35 to-[#160e09]/55"></div>
         <div class="absolute inset-0 p-6 sm:p-10 flex flex-col justify-between text-center">
           <div class="space-y-1">
-            <div class="font-ui text-[11px] font-bold uppercase tracking-[0.25em] text-amber-300">An Interactive Illustrated Storybook</div>
+            <div class="font-ui text-[11px] font-bold uppercase tracking-[0.25em] text-amber-300">An Interactive Animated Storybook</div>
             <h1 class="font-display text-3xl sm:text-5xl font-bold text-amber-100 drop-shadow-lg leading-tight">The Glass Labyrinth</h1>
             <p class="font-book italic text-sm sm:text-lg text-amber-200/95">Discovery, Invention &amp; Play — With the Living Cast</p>
           </div>
@@ -165,7 +138,7 @@
                 🌈 Open Little Explorers' Book
               </button>
             </div>
-            <p class="font-ui text-xs text-amber-200/80">Read &amp; listen on the left page · Try every hands-on experiment right on the right page</p>
+            <p class="font-ui text-xs text-amber-200/80">Read &amp; listen on the left · Direct the characters &amp; live interactive scene on the right</p>
           </div>
         </div>
       </div>
@@ -173,98 +146,85 @@
   </section>
 
   <!-- OPEN TWO-PAGE HARDCOVER BOOK SPREAD -->
-  <main id="bookView" class="hidden max-w-[1340px] mx-auto px-2.5 sm:px-5 py-4 sm:py-6">
+  <main id="bookView" class="hidden max-w-[1380px] mx-auto px-2.5 sm:px-5 py-4 sm:py-6">
     <div class="book-binding">
-      <div id="bookSpread" class="book-spread grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
+      <div id="bookSpread" class="book-spread grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
         <div class="book-spine-shadow hidden lg:block"></div>
 
-        <!-- ==================== LEFT PAGE: LIVING ILLUSTRATED STORY ==================== -->
-        <article class="book-page-left p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-amber-900/15">
-          <div class="space-y-4">
-            <!-- Running Header -->
-            <div class="flex items-center justify-between border-b border-amber-900/20 pb-2">
-              <span id="wingPill" class="font-ui text-xs font-bold uppercase tracking-[0.18em] text-amber-800">CHAPTER 1</span>
-              <span id="tagPill" class="font-ui text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-900/10 text-amber-900">Navigation</span>
-            </div>
-
-            <!-- Chapter Title -->
-            <h2 id="chapterTitle" class="font-display text-2xl sm:text-3xl font-bold text-[#2b1a0e] leading-tight">Stars &amp; the Brass Astrolabe</h2>
-
-            <!-- Framed Book Illustration + REAL Rigged .glb 3D Cast Standing on the Page -->
-            <div class="plate-frame relative">
-              <img id="stageBackdrop" src="./art/ch1_a.jpg" alt="Storybook Illustration" class="w-full h-[240px] sm:h-[290px] object-cover transition-all duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15 pointer-events-none"></div>
-              <canvas id="castCanvas" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
-              <!-- Subtle Storybook Caption Ribbon -->
-              <div class="absolute bottom-2 left-2.5 right-2.5 bg-[#1c130d]/82 backdrop-blur-sm border border-amber-400/40 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 font-ui">
-                <div class="min-w-0 flex-1">
-                  <span id="speakerLabel" class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">Glim &amp; Friends · Tap any character!</span>
-                  <p id="dialogueLine" class="text-xs text-amber-50 truncate">Tap Glim, Jaxsun, or Kylie on the page to hear them wave &amp; cheer!</p>
-                </div>
-                <button id="stageListenBtn" class="px-2.5 py-1 rounded-md bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold shrink-0 transition">▶ Read Page</button>
-              </div>
-            </div>
-
-            <!-- Story Prose (ALWAYS visible on the Left Page!) -->
-            <div class="space-y-3 pt-1">
-              <p id="storyBody" class="drop-cap text-[15.5px] sm:text-[17px] leading-[1.78] text-[#2b1f16]"></p>
-
-              <!-- Glim's Field Note Callout -->
-              <div id="fieldNoteBox" class="rounded-xl bg-[#f3e6c8] border border-amber-700/35 px-4 py-3 shadow-inner">
-                <div class="font-ui text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">✨ Glim's Field Note</div>
-                <p id="bigIdeaBody" class="text-sm leading-relaxed text-[#3d2914] italic"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Left Page Number -->
-          <div class="pt-2 border-t border-amber-900/15 flex items-center justify-between font-ui text-xs text-amber-900/65">
-            <span>The Glass Labyrinth</span>
-            <span id="leftPageNum" class="font-semibold">Page 1</span>
-          </div>
-        </article>
-
-        <!-- ==================== RIGHT PAGE: PLAYABLE POP-UP PLATE & SEAL ==================== -->
-        <article class="book-page-right p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 relative">
-          <!-- Embossed Gold Seal (appears when chapter riddle is solved!) -->
+        <!-- ==================== LEFT PAGE (5 cols): STORYBOOK TEXT, READ-ALOUD & RIDDLE ==================== -->
+        <article class="book-page-left lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-amber-900/15 relative">
+          <!-- Embossed Gold Seal -->
           <div id="pageSeal" class="hidden absolute top-5 right-6 wax-seal w-14 h-14 rounded-full flex flex-col items-center justify-center text-amber-950 font-display rotate-12 select-none z-10" title="Crystal Seal Earned!">
             <span class="text-lg leading-none">★</span>
             <span class="text-[9px] font-bold uppercase tracking-tight">Solved</span>
           </div>
 
           <div class="space-y-4">
-            <!-- Running Header -->
             <div class="flex items-center justify-between border-b border-amber-900/20 pb-2">
-              <span id="rightPlateTag" class="font-ui text-xs font-bold uppercase tracking-[0.18em] text-amber-800">TRY IT ON THE PAGE</span>
-              <span id="labReadout" class="font-ui text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-900/12 text-amber-950 max-w-[65%] truncate">Ready</span>
+              <span id="wingPill" class="font-ui text-xs font-bold uppercase tracking-[0.18em] text-amber-800">CHAPTER 1</span>
+              <span id="tagPill" class="font-ui text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-900/10 text-amber-900">Navigation</span>
             </div>
 
-            <div>
-              <h3 id="labTitle" class="font-display text-xl sm:text-2xl font-bold text-[#2b1a0e] leading-snug">Interactive Plate</h3>
-              <p id="labSub" class="font-ui text-xs text-amber-900/75 mt-0.5">Move the controls below — watch the illustration and characters react!</p>
+            <div class="flex items-start justify-between gap-3">
+              <h2 id="chapterTitle" class="font-display text-2xl sm:text-3xl font-bold text-[#2b1a0e] leading-tight">Stars &amp; the Brass Astrolabe</h2>
             </div>
 
-            <!-- Real-Artwork + Live Pixel/Lighting Interactive Canvas -->
-            <div class="plate-frame">
-              <canvas id="labCanvas" class="lab-canvas"></canvas>
+            <button id="stageListenBtn" class="font-ui inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 text-stone-950 text-xs sm:text-sm font-bold shadow border border-amber-600/40 transition">
+              ▶ Read This Page Aloud
+            </button>
+
+            <p id="storyBody" class="drop-cap text-[15.5px] sm:text-[17px] leading-[1.82] text-[#2b1f16]"></p>
+
+            <div class="rounded-xl bg-[#f3e6c8] border border-amber-700/35 px-4 py-3 shadow-inner">
+              <div class="font-ui text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">✨ Glim's Field Note</div>
+              <p id="bigIdeaBody" class="text-sm leading-relaxed text-[#3d2914] italic"></p>
             </div>
 
-            <!-- Warm Parchment Control Strip -->
-            <div id="labControls" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-[#f2e4c4] border border-amber-800/25 rounded-xl p-3 font-ui"></div>
-
-            <!-- Turn-the-Page Riddle (Older Mode) -->
+            <!-- Turn-the-Page Riddle right on the Story Page -->
             <section id="riddleBox" class="rounded-xl bg-[#f5ebd2] border border-amber-800/25 p-4 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span class="font-ui text-[11px] font-extrabold uppercase tracking-wider text-amber-900">🏅 Turn-the-Page Riddle</span>
-                <span class="font-ui text-[11px] text-amber-800/75">Answer to stamp this page's seal</span>
+                <span class="font-ui text-[11px] text-amber-800/75">Stamp this page's seal</span>
               </div>
-              <p id="quizQ" class="font-book font-semibold text-sm sm:text-[15px] text-[#2b1a0e]"></p>
-              <div id="quizOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-ui"></div>
+              <p id="quizQ" class="font-book font-semibold text-sm text-[#2b1a0e]"></p>
+              <div id="quizOpts" class="grid grid-cols-1 gap-1.5 font-ui"></div>
               <div id="quizFb" class="hidden rounded-lg p-2.5 text-xs sm:text-sm font-ui font-semibold"></div>
             </section>
           </div>
 
-          <!-- Right Page Number -->
+          <div class="pt-2 border-t border-amber-900/15 flex items-center justify-between font-ui text-xs text-amber-900/65">
+            <span>The Glass Labyrinth</span>
+            <span id="leftPageNum" class="font-semibold">Page 1</span>
+          </div>
+        </article>
+
+        <!-- ==================== RIGHT PAGE (7 cols): UNIFIED CINEMATIC LIVING STAGE ==================== -->
+        <article class="book-page-right lg:col-span-7 p-5 sm:p-7 flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between border-b border-amber-900/20 pb-2 gap-2">
+              <span id="rightPlateTag" class="font-ui text-xs font-bold uppercase tracking-[0.18em] text-amber-800">LIVING ANIMATED SCENE</span>
+              <span id="labReadout" class="font-ui text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-900/12 text-amber-950 truncate">Ready</span>
+            </div>
+
+            <!-- UNIFIED 3-LAYER CINEMA STAGE: Pixar Environment + REAL .glb 3D Cast + Volumetric Light & Rotating Props -->
+            <div class="cinema-stage">
+              <canvas id="bgCanvas" class="cinema-layer"></canvas>
+              <canvas id="castCanvas" class="cinema-layer cursor-pointer"></canvas>
+              <canvas id="fxCanvas" class="cinema-layer pointer-events-none"></canvas>
+
+              <!-- Live Character Reaction Ribbon -->
+              <div class="absolute bottom-2.5 left-3 right-3 bg-[#17100b]/82 backdrop-blur-md border border-amber-400/45 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 font-ui pointer-events-none">
+                <div class="min-w-0 flex-1">
+                  <span id="speakerLabel" class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">Living Cast · Tap any character!</span>
+                  <p id="dialogueLine" class="text-xs sm:text-[13px] text-amber-50 truncate">Adjust the controls below to direct Kylie &amp; Jaxsun right inside the scene!</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warm Storybook Control Bar -->
+            <div id="labControls" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-[#f2e4c4] border border-amber-800/25 rounded-xl p-3 font-ui"></div>
+          </div>
+
           <div class="pt-2 border-t border-amber-900/15 flex items-center justify-between font-ui text-xs text-amber-900/65">
             <span id="rightFooterTitle" class="truncate max-w-[70%]">Stars &amp; the Brass Astrolabe</span>
             <span id="rightPageNum" class="font-semibold">Page 2</span>
@@ -295,28 +255,29 @@
   </div>
 
   <script>
-    const CHAPTERS = [{"id": 1, "wing": "Chapter 1", "title": "Stars & the Brass Astrolabe", "tag": "Navigation", "art": "./art/ch1_a.jpg", "audio": "./audio/wing_01_astrolabe.mp3", "lab": "astrolabe", "story": "High in the Starlight Observatory, Captain Octavius hands Jaxsun and Kylie a gleaming brass astrolabe. \"Sailors crossed entire oceans without GPS,\" he says, sighting Polaris through the alidade. \"The angle of the North Star above the horizon equals your exact Latitude on Earth!\"", "bigIdea": "Latitude (North) equals the Altitude angle of Polaris above the horizon \u2014 0\u00b0 at the Equator, 90\u00b0 at the North Pole.", "quiz": {"q": "If Polaris sits 45\u00b0 above the northern horizon, what is your approximate latitude?", "opts": ["45\u00b0 North", "90\u00b0 North", "0\u00b0 Equator", "180\u00b0 South"], "ans": 0, "explain": "Spot on! The altitude of Polaris directly equals your Northern Latitude."}}, {"id": 2, "wing": "Chapter 2", "title": "Optics: Prisms, Mirrors & Blue Sky", "tag": "Optics", "art": "./art/ch2_a.jpg", "artAlt": "./art/ch2_b.jpg", "audio": "./audio/wing_02_optics.mp3", "lab": "optics", "story": "In the Prism Pavilion, Aurelia fans her iridescent feathers across a beam of white sunlight. A crystal prism splits it into a vivid ROYGBIV rainbow, while twin front-surface mirrors bounce a laser beam cleanly. \"And that same wave physics paints our sky blue and sunsets red!\" Glim smiles.", "bigIdea": "Prisms bend shorter wavelengths (Violet/Blue) more sharply than Red. Mirrors obey Angle In = Angle Out. Rayleigh scattering paints our daytime sky blue.", "quiz": {"q": "Why is the daytime sky blue instead of red?", "opts": ["Air molecules scatter shorter blue waves much more than red waves", "The ocean reflects blue onto clouds", "Red light cannot travel in space", "Blue light is heavier"], "ans": 0, "explain": "Exactly! Rayleigh scattering bounces short blue waves in all directions across the sky."}}, {"id": 3, "wing": "Chapter 3", "title": "Gears, Pulleys & Clockwork", "tag": "Mechanics", "art": "./art/ch3_a.jpg", "audio": "./audio/wing_03_gears.mp3", "lab": "gears", "story": "Inside the Clockwork Vault, Balthazar turns a brass crank. A small 12-tooth gear meshes with a 24-tooth gear, turning it at half speed with double the twisting torque! \"Meshing gears always spin in opposite directions,\" Balthazar grins.", "bigIdea": "Gear Ratio = Driven Teeth \u00f7 Driver Teeth. Meshing gears spin in opposite directions, trading speed (RPM) for twisting force (Torque).", "quiz": {"q": "If a 12-tooth driver gear turns a 36-tooth driven gear, what happens to the output?", "opts": ["It spins 3x slower with 3x more torque", "It spins 3x faster with 3x more torque", "It spins in the same direction", "It stops moving"], "ans": 0, "explain": "Right! A 36 \u00f7 12 = 3:1 reduction triples twisting power."}}, {"id": 4, "wing": "Chapter 4", "title": "Sound Waves & Acoustics", "tag": "Acoustics", "art": "./art/ch4_a.jpg", "audio": "./audio/wing_04_sound.mp3", "lab": "sound", "story": "Clink taps a giant crystal tuning fork and ripples shimmer across the Sound Hall. \"Sound is a vibration traveling through air molecules!\" Faster vibrations (higher frequency in Hertz) make higher pitches, while taller waves (higher amplitude) make louder volume.", "bigIdea": "Frequency (Hz) controls Pitch; Amplitude controls Volume. Sound travels ~343 m/s in air \u2014 about 1 mile every 5 seconds.", "quiz": {"q": "What changes when you increase the frequency (Hz) of a sound wave?", "opts": ["The pitch gets higher", "The pitch gets lower", "Sound turns into light", "The wave stops vibrating"], "ans": 0, "explain": "Correct! More vibrations per second always produce a higher musical pitch."}}, {"id": 5, "wing": "Chapter 5", "title": "Electric, 4-Stroke & 2-Stroke Motors", "tag": "Engines", "art": "./art/ch5_b.jpg", "artAlt": "./art/ch5_a.jpg", "audio": "./audio/wing_05_motors.mp3", "lab": "motors", "story": "In the Thunder Workshop, Balthazar and Vexel unveil cutaway engines side-by-side: a clean Electric DC Motor, a car's 4-Stroke engine, and a zippy dirt-bike 2-Stroke engine! \"A 2-stroke fires on EVERY revolution using wall ports and an oil+gas mix,\" Vexel cheers.", "bigIdea": "Electric motors spin via magnets & coils. 4-Stroke engines fire once every 2 revolutions (valves). 2-Stroke engines fire every single revolution using side ports!", "quiz": {"q": "How often does the spark plug fire in a 2-stroke engine compared to a 4-stroke?", "opts": ["Every revolution (twice as often as a 4-stroke)", "Every four revolutions", "Only when the battery is off", "2-strokes have no spark plug"], "ans": 0, "explain": "Nailed it! A 2-stroke fires once every crankshaft revolution."}}, {"id": 6, "wing": "Chapter 6", "title": "Magnetism & Electromagnets", "tag": "Magnetism", "art": "./art/ch6_a.jpg", "audio": "./audio/wing_06_magnets.mp3", "lab": "magnets", "story": "Barnaby coils copper wire tightly around an iron nail and touches a battery. SNAP! A chain of steel paperclips leaps into the air. \"Electricity creates magnetism!\" Glim explains. \"More wire turns or more voltage makes your electromagnet stronger!\"", "bigIdea": "Opposite poles (N-S) attract; like poles repel. Current-carrying wire coiled around iron creates a switchable electromagnet.", "quiz": {"q": "Which change makes an electromagnet STRONGER?", "opts": ["Adding more tightly wound turns of copper wire", "Replacing iron with plastic", "Turning off the battery", "Using string instead of wire"], "ans": 0, "explain": "Yes! More wire turns concentrate and multiply the magnetic field."}}, {"id": 7, "wing": "Chapter 7", "title": "Aerodynamics & Flight", "tag": "Aerodynamics", "art": "./art/ch7_a.jpg", "audio": "./audio/wing_07_flight.mp3", "lab": "flight", "story": "High on the Origami Balcony, Kiri glides through a shimmering wind tunnel. \"Four forces rule every flight: Lift fights Weight, and Thrust fights Drag!\" Tilt the wing slightly up to climb \u2014 tilt past 18\u00b0 and airflow breaks away into a Stall!", "bigIdea": "Lift comes from airfoil pressure differences and downward air deflection. Exceeding ~18\u00b0 Angle of Attack causes airflow separation (Stall).", "quiz": {"q": "What happens if an airplane wing tilts past ~18\u00b0 Angle of Attack?", "opts": ["Smooth airflow breaks away and the wing stalls, losing lift", "Lift grows forever", "Gravity turns off", "Drag drops to zero"], "ans": 0, "explain": "Correct! Beyond the critical angle, airflow separates and lift suddenly drops."}}, {"id": 8, "wing": "Chapter 8", "title": "Kitchen Chemistry & Density", "tag": "Chemistry", "art": "./art/ch8_a.jpg", "audio": "./audio/wing_08_chemistry.mp3", "lab": "chemistry", "story": "In the Teapot Lab, Oolong pours honey, soap, water, and oil into a crystal cylinder \u2014 and they stack like colored glass! \"Density is mass packed into volume,\" Oolong says gently. Then Jaxsun mixes baking soda and vinegar for a fizzy CO\u2082 reaction!", "bigIdea": "Density = Mass \u00f7 Volume (g/cm\u00b3). Denser liquids sink; lighter ones float. Vinegar + Baking Soda releases Carbon Dioxide (CO\u2082) gas.", "quiz": {"q": "Water has a density of 1.0 g/cm\u00b3. Where will a 0.6 g/cm\u00b3 object go?", "opts": ["It floats on top of the water", "It sinks to the bottom", "It evaporates instantly", "It turns into honey"], "ans": 0, "explain": "Spot on! Objects less dense than water float."}}, {"id": 9, "wing": "Chapter 9", "title": "Programming, Binary & Logic Gates", "tag": "Computing", "art": "./art/ch9_a.jpg", "audio": "./audio/wing_09_coding.mp3", "lab": "coding", "story": "Lumia illuminates five glowing crystal switches labeled 16, 8, 4, 2, and 1. \"Every video game, song, and photo inside a computer is built from ON (1) and OFF (0) switches called Bits,\" Lumia explains. \"Combine them with AND, OR, and XOR gates!\"", "bigIdea": "Binary uses base-2 place values (16, 8, 4, 2, 1). Logic gates (AND, OR, XOR, NOT) combine 1s and 0s to make decisions inside a CPU.", "quiz": {"q": "What decimal number does 5-bit binary 01011 equal (16-8-4-2-1)?", "opts": ["11 (8 + 2 + 1)", "7 (4 + 2 + 1)", "19 (16 + 2 + 1)", "15 (8 + 4 + 2 + 1)"], "ans": 0, "explain": "Awesome! 0\u00d716 + 1\u00d78 + 0\u00d74 + 1\u00d72 + 1\u00d71 = 11."}}, {"id": 10, "wing": "Chapter 10", "title": "Weather, Clouds & Water Cycle", "tag": "Meteorology", "art": "./art/ch10_a.jpg", "audio": "./audio/wing_10_weather.mp3", "lab": "weather", "story": "Atop the Sky Deck, Nimbus watches wispy Cirrus clouds drift above fluffy Cumulus puffs. \"High air pressure brings clear sunny skies; dropping Low pressure pulls warm moist air upward into towering Cumulonimbus thunderheads!\"", "bigIdea": "The Sun powers Evaporation \u2192 Condensation (clouds) \u2192 Precipitation. High pressure = fair weather; falling Low pressure = storms.", "quiz": {"q": "Which towering anvil-shaped cloud brings thunderstorms and lightning?", "opts": ["Cumulonimbus", "Cirrus", "Stratus", "Fog"], "ans": 0, "explain": "Exactly! Cumulonimbus clouds tower high and power thunderstorms."}}, {"id": 11, "wing": "Chapter 11", "title": "Plants & Photosynthesis", "tag": "Botany", "art": "./art/ch11_a.jpg", "audio": "./audio/wing_11_plants.mp3", "lab": "plants", "story": "In the Sunlit Greenhouse, Tumble shows Jaxsun and Kylie a leaf sparkling with tiny oxygen bubbles. \"Plants are solar-powered sugar factories!\" Tumble beams. \"Chlorophyll traps sunlight to turn CO\u2082 and Water into Glucose \u2014 releasing fresh Oxygen!\"", "bigIdea": "6 CO\u2082 + 6 H\u2082O + Sunlight \u2192 Glucose (Sugar) + 6 O\u2082. Xylem carries water UP from roots; Phloem carries sugar to the whole plant.", "quiz": {"q": "Which gas do green leaves release during photosynthesis?", "opts": ["Oxygen (O\u2082)", "Helium (He)", "Neon (Ne)", "Argon (Ar)"], "ans": 0, "explain": "Right! Photosynthesis releases fresh Oxygen into the air."}}, {"id": 12, "wing": "Chapter 12", "title": "Electricity, Circuits & Batteries", "tag": "Electronics", "art": "./art/ch12_a.jpg", "audio": "./audio/wing_12_circuits.mp3", "lab": "circuits", "story": "Lumina-Drift pulses softly beside two glowing circuit boards. \"In a Series circuit, electricity has only ONE loop \u2014 unscrew one bulb and both go dark! In a Parallel circuit, every bulb has its own direct lane back to the battery!\"", "bigIdea": "Ohm's Law: Current (I) = Voltage (V) \u00f7 Resistance (R). Parallel circuits keep other bulbs lit if one burns out.", "quiz": {"q": "In a PARALLEL circuit with two bulbs, what happens to Bulb 2 if Bulb 1 burns out?", "opts": ["Bulb 2 stays brightly lit on its own separate path", "Bulb 2 goes out too", "The battery freezes", "Resistance becomes zero"], "ans": 0, "explain": "You got it! Every branch in Parallel has its own loop to the battery."}}, {"id": 13, "wing": "Chapter 13", "title": "Space, Gravity, Orbits & Rockets", "tag": "Astronomy", "art": "./art/ch13_a.jpg", "audio": "./audio/wing_13_space.mp3", "lab": "space", "story": "Beneath the Celestial Planetarium, Chronos-Pip launches a miniature rocket. \"Astronauts float in orbit NOT because gravity vanished \u2014 they fly sideways at 17,500 mph, continuously falling around Earth's curve!\"", "bigIdea": "Newton's 3rd Law powers rockets in vacuum. Orbit = High Forward Speed + Gravity pulling inward.", "quiz": {"q": "Why do astronauts float aboard the International Space Station?", "opts": ["They are in continuous free-fall around Earth's curve at high sideways speed", "There is zero gravity in low Earth orbit", "The station is filled with helium", "The Moon cancels Earth's gravity"], "ans": 0, "explain": "Brilliant! Earth's gravity is still ~90% as strong \u2014 astronauts are falling in orbit!"}}, {"id": 14, "wing": "Chapter 14", "title": "Volcanoes, Rocks & Fossils", "tag": "Geology", "art": "./art/ch14_a.jpg", "audio": "./audio/wing_14_geology.mp3", "lab": "geology", "story": "Inside the Geology Hall, a glowing cutaway volcano pulses with magma. \"Underground it's MAGMA; once it erupts onto the surface it's LAVA!\" Barnaby explains. \"Earth recycles stone between Igneous, Sedimentary, and Metamorphic rocks!\"", "bigIdea": "Igneous = cooled magma; Sedimentary = pressed layers (holds fossils!); Metamorphic = heat & pressure.", "quiz": {"q": "Which rock type is most likely to contain preserved fossils?", "opts": ["Sedimentary rock", "Igneous magma rock", "Liquid outer core iron", "Pure volcanic glass"], "ans": 0, "explain": "Spot on! Sedimentary layers gently bury shells and bones without melting them."}}, {"id": 15, "wing": "Chapter 15", "title": "Bridges, Arches & Engineering", "tag": "Engineering", "art": "./art/ch15_a.jpg", "audio": "./audio/wing_15_bridges.mp3", "lab": "bridges", "story": "Across the Architectural Gallery, Kiri tests four bridges under heavy trucks and an earthquake shaker. \"Every bridge fights COMPRESSION (squashing) and TENSION (pulling) \u2014 and triangles are the secret superpower!\"", "bigIdea": "Compression squashes; Tension pulls. Triangles (Trusses) and Arches channel heavy loads safely into the ground.", "quiz": {"q": "Why do engineers build truss bridges out of triangles?", "opts": ["A triangle is the only polygon that stays rigid without bending out of shape", "Triangles are lighter than air", "Squares cannot hold nails", "Triangles eliminate gravity"], "ans": 0, "explain": "Correct! Triangles lock side lengths so forces distribute cleanly."}}, {"id": 16, "wing": "Chapter 16", "title": "How Your Body & Brain Work", "tag": "Human Biology", "art": "./art/ch16_a.jpg", "audio": "./audio/wing_16_body.mp3", "lab": "body", "story": "In the Bio-Observatory, Lumia reveals a glowing 4-chamber heart beside a sparkling neural network. \"Your heart beats ~100,000 times a day, and your brain fires electrical signals at 250 mph! Ready to test YOUR reaction speed?\"", "bigIdea": "Your 4-chamber heart pumps blood to lungs & body. Measure your real human reflexes with d = \u00bdgt\u00b2!", "quiz": {"q": "Which muscle pulls downward to draw fresh air into your lungs?", "opts": ["The diaphragm", "The kneecap", "The eardrum", "The collarbone"], "ans": 0, "explain": "Awesome! Your diaphragm pulls down so air rushes into your lungs."}}];
+    const CHAPTERS = [{"id": 1, "wing": "Chapter 1", "title": "Stars & the Brass Astrolabe", "tag": "Navigation", "art": "./art/stage_observatory.jpg", "audio": "./audio/wing_01_astrolabe.mp3", "lab": "astrolabe", "story": "High in the Starlight Observatory, Captain Octavius hands Jaxsun and Kylie a gleaming brass astrolabe. \"Sailors crossed entire oceans without GPS,\" he says, sighting Polaris through the alidade. \"The angle of the North Star above the horizon equals your exact Latitude on Earth!\"", "bigIdea": "Latitude (North) equals the Altitude angle of Polaris above the horizon \u2014 0\u00b0 at the Equator, 90\u00b0 at the North Pole.", "quiz": {"q": "If Polaris sits 45\u00b0 above the northern horizon, what is your approximate latitude?", "opts": ["45\u00b0 North", "90\u00b0 North", "0\u00b0 Equator", "180\u00b0 South"], "ans": 0, "explain": "Spot on! The altitude of Polaris directly equals your Northern Latitude."}}, {"id": 2, "wing": "Chapter 2", "title": "Optics: Mirrors, Prisms & Blue Sky", "tag": "Optics", "art": "./art/stage_pavilion.jpg", "audio": "./audio/wing_02_optics.mp3", "lab": "optics", "story": "In the Prism Pavilion, Kylie and Jaxsun step up to twin brass swivel mirrors beside a glowing crystal lantern. \"Tilt Mirror 1 and Mirror 2 so the golden beam bounces straight into the crystal receiver!\" Glim calls out. \"Remember: Angle In always equals Angle Out \u2014 and a crystal prism splits white sunlight into a full rainbow!\"", "bigIdea": "Mirrors obey Angle In = Angle Out. Prisms bend shorter wavelengths (Violet/Blue) more sharply than Red. Rayleigh scattering paints our daytime sky blue.", "quiz": {"q": "When a light beam hits a flat mirror at a 35\u00b0 angle, at what angle does it bounce off?", "opts": ["35\u00b0 on the opposite side (Angle In = Angle Out)", "90\u00b0 straight up", "0\u00b0 straight back into the lantern", "70\u00b0 downward"], "ans": 0, "explain": "Exactly! Reflection always obeys the Law of Reflection: Angle In = Angle Out."}}, {"id": 3, "wing": "Chapter 3", "title": "Gears, Pulleys & Clockwork", "tag": "Mechanics", "art": "./art/ch3_a.jpg", "audio": "./audio/wing_03_gears.mp3", "lab": "gears", "story": "Inside the Clockwork Vault, Balthazar turns a brass crank. A small 12-tooth gear meshes with a 24-tooth gear, turning it at half speed with double the twisting torque! \"Meshing gears always spin in opposite directions,\" Balthazar grins.", "bigIdea": "Gear Ratio = Driven Teeth \u00f7 Driver Teeth. Meshing gears spin in opposite directions, trading speed (RPM) for twisting force (Torque).", "quiz": {"q": "If a 12-tooth driver gear turns a 36-tooth driven gear, what happens to the output?", "opts": ["It spins 3x slower with 3x more torque", "It spins 3x faster with 3x more torque", "It spins in the same direction", "It stops moving"], "ans": 0, "explain": "Right! A 36 \u00f7 12 = 3:1 reduction triples twisting power."}}, {"id": 4, "wing": "Chapter 4", "title": "Sound Waves & Acoustics", "tag": "Acoustics", "art": "./art/ch4_a.jpg", "audio": "./audio/wing_04_sound.mp3", "lab": "sound", "story": "Clink taps a giant crystal tuning fork and ripples shimmer across the Sound Hall. \"Sound is a vibration traveling through air molecules!\" Faster vibrations (higher frequency in Hertz) make higher pitches, while taller waves (higher amplitude) make louder volume.", "bigIdea": "Frequency (Hz) controls Pitch; Amplitude controls Volume. Sound travels ~343 m/s in air \u2014 about 1 mile every 5 seconds.", "quiz": {"q": "What changes when you increase the frequency (Hz) of a sound wave?", "opts": ["The pitch gets higher", "The pitch gets lower", "Sound turns into light", "The wave stops vibrating"], "ans": 0, "explain": "Correct! More vibrations per second always produce a higher musical pitch."}}, {"id": 5, "wing": "Chapter 5", "title": "Electric, 4-Stroke & 2-Stroke Motors", "tag": "Engines", "art": "./art/ch5_b.jpg", "audio": "./audio/wing_05_motors.mp3", "lab": "motors", "story": "In the Thunder Workshop, Balthazar and Vexel unveil cutaway engines side-by-side: a clean Electric DC Motor, a car's 4-Stroke engine, and a zippy dirt-bike 2-Stroke engine! \"A 2-stroke fires on EVERY revolution using wall ports and an oil+gas mix,\" Vexel cheers.", "bigIdea": "Electric motors spin via magnets & coils. 4-Stroke engines fire once every 2 revolutions (valves). 2-Stroke engines fire every single revolution using side ports!", "quiz": {"q": "How often does the spark plug fire in a 2-stroke engine compared to a 4-stroke?", "opts": ["Every revolution (twice as often as a 4-stroke)", "Every four revolutions", "Only when the battery is off", "2-strokes have no spark plug"], "ans": 0, "explain": "Nailed it! A 2-stroke fires once every crankshaft revolution."}}, {"id": 6, "wing": "Chapter 6", "title": "Magnetism & Electromagnets", "tag": "Magnetism", "art": "./art/ch6_a.jpg", "audio": "./audio/wing_06_magnets.mp3", "lab": "magnets", "story": "Barnaby coils copper wire tightly around an iron nail and touches a battery. SNAP! A chain of steel paperclips leaps into the air. \"Electricity creates magnetism!\" Glim explains. \"More wire turns or more voltage makes your electromagnet stronger!\"", "bigIdea": "Opposite poles (N-S) attract; like poles repel. Current-carrying wire coiled around iron creates a switchable electromagnet.", "quiz": {"q": "Which change makes an electromagnet STRONGER?", "opts": ["Adding more tightly wound turns of copper wire", "Replacing iron with plastic", "Turning off the battery", "Using string instead of wire"], "ans": 0, "explain": "Yes! More wire turns concentrate and multiply the magnetic field."}}, {"id": 7, "wing": "Chapter 7", "title": "Aerodynamics & Flight", "tag": "Aerodynamics", "art": "./art/ch7_a.jpg", "audio": "./audio/wing_07_flight.mp3", "lab": "flight", "story": "High on the Origami Balcony, Kiri glides through a shimmering wind tunnel. \"Four forces rule every flight: Lift fights Weight, and Thrust fights Drag!\" Tilt the wing slightly up to climb \u2014 tilt past 18\u00b0 and airflow breaks away into a Stall!", "bigIdea": "Lift comes from airfoil pressure differences and downward air deflection. Exceeding ~18\u00b0 Angle of Attack causes airflow separation (Stall).", "quiz": {"q": "What happens if an airplane wing tilts past ~18\u00b0 Angle of Attack?", "opts": ["Smooth airflow breaks away and the wing stalls, losing lift", "Lift grows forever", "Gravity turns off", "Drag drops to zero"], "ans": 0, "explain": "Correct! Beyond the critical angle, airflow separates and lift suddenly drops."}}, {"id": 8, "wing": "Chapter 8", "title": "Kitchen Chemistry & Density", "tag": "Chemistry", "art": "./art/ch8_a.jpg", "audio": "./audio/wing_08_chemistry.mp3", "lab": "chemistry", "story": "In the Teapot Lab, Oolong pours honey, soap, water, and oil into a crystal cylinder \u2014 and they stack like colored glass! \"Density is mass packed into volume,\" Oolong says gently. Then Jaxsun mixes baking soda and vinegar for a fizzy CO\u2082 reaction!", "bigIdea": "Density = Mass \u00f7 Volume (g/cm\u00b3). Denser liquids sink; lighter ones float. Vinegar + Baking Soda releases Carbon Dioxide (CO\u2082) gas.", "quiz": {"q": "Water has a density of 1.0 g/cm\u00b3. Where will a 0.6 g/cm\u00b3 object go?", "opts": ["It floats on top of the water", "It sinks to the bottom", "It evaporates instantly", "It turns into honey"], "ans": 0, "explain": "Spot on! Objects less dense than water float."}}, {"id": 9, "wing": "Chapter 9", "title": "Programming, Binary & Logic Gates", "tag": "Computing", "art": "./art/ch9_a.jpg", "audio": "./audio/wing_09_coding.mp3", "lab": "coding", "story": "Lumia illuminates five glowing crystal switches labeled 16, 8, 4, 2, and 1. \"Every video game, song, and photo inside a computer is built from ON (1) and OFF (0) switches called Bits,\" Lumia explains. \"Combine them with AND, OR, and XOR gates!\"", "bigIdea": "Binary uses base-2 place values (16, 8, 4, 2, 1). Logic gates (AND, OR, XOR, NOT) combine 1s and 0s to make decisions inside a CPU.", "quiz": {"q": "What decimal number does 5-bit binary 01011 equal (16-8-4-2-1)?", "opts": ["11 (8 + 2 + 1)", "7 (4 + 2 + 1)", "19 (16 + 2 + 1)", "15 (8 + 4 + 2 + 1)"], "ans": 0, "explain": "Awesome! 0\u00d716 + 1\u00d78 + 0\u00d74 + 1\u00d72 + 1\u00d71 = 11."}}, {"id": 10, "wing": "Chapter 10", "title": "Weather, Clouds & Water Cycle", "tag": "Meteorology", "art": "./art/ch10_a.jpg", "audio": "./audio/wing_10_weather.mp3", "lab": "weather", "story": "Atop the Sky Deck, Nimbus watches wispy Cirrus clouds drift above fluffy Cumulus puffs. \"High air pressure brings clear sunny skies; dropping Low pressure pulls warm moist air upward into towering Cumulonimbus thunderheads!\"", "bigIdea": "The Sun powers Evaporation \u2192 Condensation (clouds) \u2192 Precipitation. High pressure = fair weather; falling Low pressure = storms.", "quiz": {"q": "Which towering anvil-shaped cloud brings thunderstorms and lightning?", "opts": ["Cumulonimbus", "Cirrus", "Stratus", "Fog"], "ans": 0, "explain": "Exactly! Cumulonimbus clouds tower high and power thunderstorms."}}, {"id": 11, "wing": "Chapter 11", "title": "Plants & Photosynthesis", "tag": "Botany", "art": "./art/ch11_a.jpg", "audio": "./audio/wing_11_plants.mp3", "lab": "plants", "story": "In the Sunlit Greenhouse, Tumble shows Jaxsun and Kylie a leaf sparkling with tiny oxygen bubbles. \"Plants are solar-powered sugar factories!\" Tumble beams. \"Chlorophyll traps sunlight to turn CO\u2082 and Water into Glucose \u2014 releasing fresh Oxygen!\"", "bigIdea": "6 CO\u2082 + 6 H\u2082O + Sunlight \u2192 Glucose (Sugar) + 6 O\u2082. Xylem carries water UP from roots; Phloem carries sugar to the whole plant.", "quiz": {"q": "Which gas do green leaves release during photosynthesis?", "opts": ["Oxygen (O\u2082)", "Helium (He)", "Neon (Ne)", "Argon (Ar)"], "ans": 0, "explain": "Right! Photosynthesis releases fresh Oxygen into the air."}}, {"id": 12, "wing": "Chapter 12", "title": "Electricity, Circuits & Batteries", "tag": "Electronics", "art": "./art/ch12_a.jpg", "audio": "./audio/wing_12_circuits.mp3", "lab": "circuits", "story": "Lumina-Drift pulses softly beside two glowing circuit boards. \"In a Series circuit, electricity has only ONE loop \u2014 unscrew one bulb and both go dark! In a Parallel circuit, every bulb has its own direct lane back to the battery!\"", "bigIdea": "Ohm's Law: Current (I) = Voltage (V) \u00f7 Resistance (R). Parallel circuits keep other bulbs lit if one burns out.", "quiz": {"q": "In a PARALLEL circuit with two bulbs, what happens to Bulb 2 if Bulb 1 burns out?", "opts": ["Bulb 2 stays brightly lit on its own separate path", "Bulb 2 goes out too", "The battery freezes", "Resistance becomes zero"], "ans": 0, "explain": "You got it! Every branch in Parallel has its own loop to the battery."}}, {"id": 13, "wing": "Chapter 13", "title": "Space, Gravity, Orbits & Rockets", "tag": "Astronomy", "art": "./art/ch13_a.jpg", "audio": "./audio/wing_13_space.mp3", "lab": "space", "story": "Beneath the Celestial Planetarium, Chronos-Pip launches a miniature rocket. \"Astronauts float in orbit NOT because gravity vanished \u2014 they fly sideways at 17,500 mph, continuously falling around Earth's curve!\"", "bigIdea": "Newton's 3rd Law powers rockets in vacuum. Orbit = High Forward Speed + Gravity pulling inward.", "quiz": {"q": "Why do astronauts float aboard the International Space Station?", "opts": ["They are in continuous free-fall around Earth's curve at high sideways speed", "There is zero gravity in low Earth orbit", "The station is filled with helium", "The Moon cancels Earth's gravity"], "ans": 0, "explain": "Brilliant! Earth's gravity is still ~90% as strong \u2014 astronauts are falling in orbit!"}}, {"id": 14, "wing": "Chapter 14", "title": "Volcanoes, Rocks & Fossils", "tag": "Geology", "art": "./art/ch14_a.jpg", "audio": "./audio/wing_14_geology.mp3", "lab": "geology", "story": "Inside the Geology Hall, a glowing cutaway volcano pulses with magma. \"Underground it's MAGMA; once it erupts onto the surface it's LAVA!\" Barnaby explains. \"Earth recycles stone between Igneous, Sedimentary, and Metamorphic rocks!\"", "bigIdea": "Igneous = cooled magma; Sedimentary = pressed layers (holds fossils!); Metamorphic = heat & pressure.", "quiz": {"q": "Which rock type is most likely to contain preserved fossils?", "opts": ["Sedimentary rock", "Igneous magma rock", "Liquid outer core iron", "Pure volcanic glass"], "ans": 0, "explain": "Spot on! Sedimentary layers gently bury shells and bones without melting them."}}, {"id": 15, "wing": "Chapter 15", "title": "Bridges, Arches & Engineering", "tag": "Engineering", "art": "./art/ch15_a.jpg", "audio": "./audio/wing_15_bridges.mp3", "lab": "bridges", "story": "Across the Architectural Gallery, Kiri tests four bridges under heavy trucks and an earthquake shaker. \"Every bridge fights COMPRESSION (squashing) and TENSION (pulling) \u2014 and triangles are the secret superpower!\"", "bigIdea": "Compression squashes; Tension pulls. Triangles (Trusses) and Arches channel heavy loads safely into the ground.", "quiz": {"q": "Why do engineers build truss bridges out of triangles?", "opts": ["A triangle is the only polygon that stays rigid without bending out of shape", "Triangles are lighter than air", "Squares cannot hold nails", "Triangles eliminate gravity"], "ans": 0, "explain": "Correct! Triangles lock side lengths so forces distribute cleanly."}}, {"id": 16, "wing": "Chapter 16", "title": "How Your Body & Brain Work", "tag": "Human Biology", "art": "./art/ch16_a.jpg", "audio": "./audio/wing_16_body.mp3", "lab": "body", "story": "In the Bio-Observatory, Lumia reveals a glowing 4-chamber heart beside a sparkling neural network. \"Your heart beats ~100,000 times a day, and your brain fires electrical signals at 250 mph! Ready to test YOUR reaction speed?\"", "bigIdea": "Your 4-chamber heart pumps blood to lungs & body. Measure your real human reflexes with d = \u00bdgt\u00b2!", "quiz": {"q": "Which muscle pulls downward to draw fresh air into your lungs?", "opts": ["The diaphragm", "The kneecap", "The eardrum", "The collarbone"], "ans": 0, "explain": "Awesome! Your diaphragm pulls down so air rushes into your lungs."}}];
     const LITTLE_GAMES = [
-      { id: 'rainbow', title: "Everly's Missing Rainbow", tag: 'Colors', art: './art/ch2_a.jpg', voice: './audio/voice_everly.mp3',
+      { id: 'rainbow', title: "Everly's Missing Rainbow", tag: 'Colors', art: './art/stage_pavilion.jpg', voice: './audio/little_01_rainbow.mp3',
         story: "Everly gazes up at the crystal skylight. The rainbow's colors have drifted off the page! Tap each bright color in order on the right page to paint the rainbow back across the sky.",
         note: "Red, Orange, Yellow, Green, Blue, Purple — every color works together!" },
-      { id: 'counting', title: "Skyler's Crystal Pond", tag: 'Counting 1–10', art: './art/ch10_a.jpg', voice: './audio/voice_skyler.mp3',
+      { id: 'counting', title: "Skyler's Crystal Pond", tag: 'Counting 1–10', art: './art/ch10_a.jpg', voice: './audio/little_02_counting.mp3',
         story: "Skyler glides beside the shimmering Crystal Pond where glowing lantern gems are bobbing gently on the water. Count each glowing crystal carefully and tap the matching number!",
         note: "Point to each glowing crystal one by one as you count aloud!" },
-      { id: 'shapes', title: "Hazel's Musical Shapes", tag: 'Shapes', art: './art/ch4_a.jpg', voice: './audio/voice_hazel.mp3',
+      { id: 'shapes', title: "Hazel's Musical Shapes", tag: 'Shapes', art: './art/ch4_a.jpg', voice: './audio/little_03_shapes.mp3',
         story: "Hazel giggles as musical chimes ring out from floating crystal shapes. Look at the glowing shape on the right page and tap its name to make the whole cast dance!",
         note: "Circles are round, squares have 4 equal sides, and triangles have 3 corners!" },
-      { id: 'patterns', title: "Grace Lynn's Sunbeam Pattern", tag: 'Patterns', art: './art/ch2_b.jpg', voice: './audio/voice_grace_lynn.mp3',
+      { id: 'patterns', title: "Grace Lynn's Sunbeam Pattern", tag: 'Patterns', art: './art/stage_pavilion.jpg', voice: './audio/little_04_patterns.mp3',
         story: "Grace Lynn arranges sparkling sunbeams in a repeating rhythm: Cyan, Gold, Cyan, Gold... Which glowing gem finishes her pattern on the right page?",
         note: "Say the pattern out loud like a song to hear what comes next!" },
-      { id: 'letters', title: 'Glass Labyrinth Letter Safari', tag: 'A–Z Letters', art: './art/prologue.jpg', voice: './audio/voice_everly.mp3',
+      { id: 'letters', title: 'Glass Labyrinth Letter Safari', tag: 'A–Z Letters', art: './art/prologue.jpg', voice: './audio/little_05_letters.mp3',
         story: "All our friends are hiding behind golden storybook letters! Tap any letter on the right page to discover which friend or treasure begins with that letter!",
         note: "Every story begins with the letters of the alphabet!" }
     ];
 
     const app = { view: 'cover', mode: 'older', wingIdx: 0, littleIdx: 0, sfx: true, badges: {} };
     const lab = {
-      lat: 44, opticsMode: 'prism', prismAng: 35, mirrorAng: 45, sunAlt: 65,
+      lat: 44,
+      opticsMode: 'mirror', prismAng: 32, m1Ang: -16, m2Ang: 16, mirrorLocked: false, sunAlt: 62,
       t1: 12, t2: 24, rpm: 40, freq: 440, amp: 0.7, toneOn: false,
       engineMode: '2stroke', throttle: 55, coils: 30, magV: 6, magOn: true,
       wind: 70, aoa: 9, fizz: 0,
@@ -328,13 +289,30 @@
       rbStep: 0, cntTarget: 4, shapeTarget: 'Circle'
     };
 
+    // Preload backdrops + alpha-matted Pixar transparent PNG props
     const imgCache = {};
     function getImg(src) {
       if (!imgCache[src]) { const im = new Image(); im.src = src; imgCache[src] = im; }
       return imgCache[src];
     }
+    const PROP = {
+      mirror: getImg('./props/prop_mirror.png'),
+      prism: getImg('./props/prop_prism.png'),
+      astrolabe: getImg('./props/prop_astrolabe.png'),
+      lantern: getImg('./props/prop_lantern.png'),
+      target: getImg('./props/prop_target.png')
+    };
 
-    // Audio & gentle paper-turn sound
+    // Floating dust motes & twinkling stars for cinematic atmosphere
+    const MOTES = Array.from({length: 55}, () => ({
+      x: Math.random(), y: Math.random(), r: 1.0 + Math.random()*2.2,
+      vx: (Math.random()-0.5)*0.015, vy: -0.008 - Math.random()*0.018, ph: Math.random()*Math.PI*2
+    }));
+    const STARS = Array.from({length: 90}, () => ({
+      x: Math.random(), y: Math.random()*0.72, r: 0.7 + Math.random()*1.8, ph: Math.random()*Math.PI*2
+    }));
+
+    // Audio
     let actx = null, osc = null, gainNode = null;
     const castAudio = new Audio(), greetAudio = new Audio();
     let isSpeaking = false;
@@ -351,12 +329,12 @@
       const len = Math.floor(actx.sampleRate * 0.12);
       const buf = actx.createBuffer(1, len, actx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.18;
+      for (let i = 0; i < len; i++) data[i] = (Math.random()*2 - 1) * Math.sin((i/len)*Math.PI) * 0.16;
       const src = actx.createBufferSource(); src.buffer = buf;
       const filt = actx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1400;
       src.connect(filt); filt.connect(actx.destination); src.start();
     }
-    function fanfare() { [523,659,784,1046].forEach((f,i) => setTimeout(() => chime(f, 0.2), i*85)); }
+    function fanfare() { [523,659,784,1046].forEach((f,i) => setTimeout(() => chime(f, 0.22), i*85)); }
     function stopTone() { lab.toneOn = false; if (osc) { try { osc.stop(); } catch(e){} osc.disconnect(); osc = null; } }
     function syncTone() {
       if (!lab.toneOn) { stopTone(); return; }
@@ -368,7 +346,7 @@
     function stopVoice() {
       castAudio.pause(); castAudio.currentTime = 0; isSpeaking = false;
       document.getElementById('listenTopBtn').textContent = '🔊 Read Aloud';
-      document.getElementById('stageListenBtn').textContent = '▶ Read Page';
+      document.getElementById('stageListenBtn').textContent = '▶ Read This Page Aloud';
       setCastAnim('Idle');
     }
     function toggleVoice() {
@@ -380,27 +358,27 @@
       castAudio.play().then(() => {
         isSpeaking = true;
         document.getElementById('listenTopBtn').textContent = '⏹ Stop Reading';
-        document.getElementById('stageListenBtn').textContent = '⏹ Stop';
+        document.getElementById('stageListenBtn').textContent = '⏹ Stop Reading';
         setCastAnim('Talk');
       }).catch(() => {});
     }
     castAudio.addEventListener('ended', stopVoice);
 
-    // --- TRANSPARENT WEBGL STAGE FOR REAL R08/R09/R06 .GLB CHARACTERS ---
+    // --- LAYER 2: TRANSPARENT WEBGL STAGE FOR REAL .GLB CHARACTERS INSIDE THE EXPERIMENT ---
     const castCanvas = document.getElementById('castCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas: castCanvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, 2.0, 0.1, 50);
-    camera.position.set(0, 1.32, 5.5);
-    camera.lookAt(0, 1.02, 0);
+    const camera = new THREE.PerspectiveCamera(36, 1.6, 0.1, 50);
+    camera.position.set(0, 1.38, 5.7);
+    camera.lookAt(0, 0.98, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfff5e4, 0x2a1f16, 1.2));
-    const dirLight = new THREE.DirectionalLight(0xfff4dd, 1.35);
+    scene.add(new THREE.HemisphereLight(0xfff5e4, 0x2a1f16, 1.25));
+    const dirLight = new THREE.DirectionalLight(0xfff4dd, 1.4);
     dirLight.position.set(3, 6, 5); scene.add(dirLight);
-    const rimLight = new THREE.PointLight(0xfbbf24, 0.9, 14);
-    rimLight.position.set(-4, 3, 2); scene.add(rimLight);
+    const rimLight = new THREE.PointLight(0xfbbf24, 1.2, 16);
+    rimLight.position.set(-3, 3, 2); scene.add(rimLight);
 
     const gltfLoader = new window.GLTFLoader();
     const glbCache = {};
@@ -412,22 +390,50 @@
       if (!c.mixer || !c.actions) return;
       const a = c.actions[name] || c.actions['Idle'] || Object.values(c.actions)[0];
       if (!a) return;
-      if (c.cur && c.cur !== a) c.cur.fadeOut(0.2);
+      if (c.cur && c.cur !== a) c.cur.fadeOut(0.18);
       a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
-      a.fadeIn(0.2).play(); c.cur = a;
+      a.fadeIn(0.18).play(); c.cur = a;
     }
     function setCastAnim(name) { activeCast.forEach(c => playClip(c, name, false)); }
     function cheerCast(msg) {
       if (msg) document.getElementById('dialogueLine').textContent = msg;
       activeCast.forEach((c, i) => setTimeout(() => {
-        c.jumpVel = 0.11; playClip(c, 'Jump', true);
+        c.jumpVel = 0.115; playClip(c, 'Jump', true);
         setTimeout(() => playClip(c, isSpeaking ? 'Talk' : 'Idle', false), 1100);
-      }, i * 80));
+      }, i * 85));
     }
-    function waveCast(msg) {
+    function directCharacter(id, anim, msg, targetX) {
       if (msg) document.getElementById('dialogueLine').textContent = msg;
-      const c = activeCast[Math.floor(Math.random() * activeCast.length)];
-      if (c) { playClip(c, 'Wave', true); setTimeout(() => playClip(c, isSpeaking ? 'Talk' : 'Idle', false), 1100); }
+      const c = activeCast.find(x => x.id === id) || activeCast[0];
+      if (!c) return;
+      document.getElementById('speakerLabel').textContent = `${c.name} is working on the experiment!`;
+      c.busyUntil = performance.now() + 1800;
+      if (typeof targetX === 'number') {
+        c.targetX = targetX; c.state = 'walk'; playClip(c, 'Walk', false);
+      } else {
+        playClip(c, anim || 'Wave', true);
+        setTimeout(() => { if (c.state !== 'walk') playClip(c, isSpeaking ? 'Talk' : 'Idle', false); }, 1000);
+      }
+    }
+
+    function positionCastForScene() {
+      if (app.mode !== 'older' || !activeCast.length) return;
+      const ch = CHAPTERS[app.wingIdx];
+      const byId = {}; activeCast.forEach(c => { byId[c.id] = c; });
+      if (ch.lab === 'optics' && lab.opticsMode === 'mirror') {
+        // Place Kylie right behind Mirror 1 (left-center), Jaxsun right behind Mirror 2 (right-center), Glim cheering in back!
+        if (byId.kylie) { byId.kylie.homeX = -0.95; byId.kylie.targetX = -0.95; byId.kylie.homeZ = -0.25; byId.kylie.targetZ = -0.25; byId.kylie.state = 'walk'; playClip(byId.kylie, 'Walk'); }
+        if (byId.jaxsun) { byId.jaxsun.homeX = 0.95; byId.jaxsun.targetX = 0.95; byId.jaxsun.homeZ = -0.25; byId.jaxsun.targetZ = -0.25; byId.jaxsun.state = 'walk'; playClip(byId.jaxsun, 'Walk'); }
+        if (byId.glim) { byId.glim.homeX = 0.0; byId.glim.targetX = 0.0; byId.glim.homeZ = -1.15; byId.glim.targetZ = -1.15; byId.glim.state = 'walk'; playClip(byId.glim, 'Walk'); }
+      } else if (ch.lab === 'optics' && lab.opticsMode === 'prism') {
+        if (byId.kylie) { byId.kylie.homeX = -1.55; byId.kylie.targetX = -1.55; byId.kylie.homeZ = -0.35; byId.kylie.targetZ = -0.35; byId.kylie.state = 'walk'; playClip(byId.kylie, 'Walk'); }
+        if (byId.jaxsun) { byId.jaxsun.homeX = 1.55; byId.jaxsun.targetX = 1.55; byId.jaxsun.homeZ = -0.35; byId.jaxsun.targetZ = -0.35; byId.jaxsun.state = 'walk'; playClip(byId.jaxsun, 'Walk'); }
+        if (byId.glim) { byId.glim.homeX = 0.0; byId.glim.targetX = 0.0; byId.glim.homeZ = -1.25; byId.glim.targetZ = -1.25; byId.glim.state = 'walk'; playClip(byId.glim, 'Walk'); }
+      } else if (ch.lab === 'astrolabe') {
+        if (byId.glim) { byId.glim.homeX = -1.75; byId.glim.targetX = -1.75; byId.glim.homeZ = -0.3; byId.glim.targetZ = -0.3; byId.glim.state = 'walk'; playClip(byId.glim, 'Walk'); }
+        if (byId.jaxsun) { byId.jaxsun.homeX = 1.2; byId.jaxsun.targetX = 1.2; byId.jaxsun.homeZ = -0.2; byId.jaxsun.targetZ = -0.2; byId.jaxsun.state = 'walk'; playClip(byId.jaxsun, 'Walk'); }
+        if (byId.kylie) { byId.kylie.homeX = 1.95; byId.kylie.targetX = 1.95; byId.kylie.homeZ = -0.35; byId.kylie.targetZ = -0.35; byId.kylie.state = 'walk'; playClip(byId.kylie, 'Walk'); }
+      }
     }
 
     async function loadCastForMode() {
@@ -435,16 +441,16 @@
       activeCast = [];
       const specs = app.mode === 'older'
         ? [
-            { id: 'glim', name: 'Glim', h: 1.95, x: -1.9, z: 0, voice: null },
-            { id: 'jaxsun', name: 'Jaxsun', h: 1.55, x: 1.15, z: 0.15, voice: './audio/voice_jaxsun.mp3' },
-            { id: 'kylie', name: 'Kylie', h: 1.58, x: 2.05, z: -0.15, voice: './audio/voice_kylie.mp3' }
+            { id: 'glim', name: 'Glim', h: 1.95, x: -1.75, z: -0.4, voice: './audio/voice_glim.mp3' },
+            { id: 'kylie', name: 'Kylie', h: 1.58, x: -0.85, z: -0.2, voice: './audio/voice_kylie.mp3' },
+            { id: 'jaxsun', name: 'Jaxsun', h: 1.55, x: 1.1, z: -0.2, voice: './audio/voice_jaxsun.mp3' }
           ]
         : [
-            { id: 'glim', name: 'Glim', h: 1.95, x: -2.2, z: -0.1, voice: null },
-            { id: 'skyler', name: 'Skyler', h: 1.48, x: -1.0, z: 0.1, voice: './audio/voice_skyler.mp3' },
-            { id: 'grace_lynn', name: 'Grace Lynn', h: 1.38, x: 0.9, z: 0.1, voice: './audio/voice_grace_lynn.mp3' },
-            { id: 'hazel', name: 'Hazel', h: 1.12, x: 1.75, z: 0.25, voice: './audio/voice_hazel.mp3' },
-            { id: 'everly', name: 'Everly', h: 1.02, x: 2.4, z: 0.1, voice: './audio/voice_everly.mp3' }
+            { id: 'glim', name: 'Glim', h: 1.95, x: -2.1, z: -0.3, voice: './audio/voice_glim.mp3' },
+            { id: 'skyler', name: 'Skyler', h: 1.48, x: -1.0, z: -0.1, voice: './audio/voice_skyler.mp3' },
+            { id: 'grace_lynn', name: 'Grace Lynn', h: 1.38, x: 0.7, z: -0.1, voice: './audio/voice_grace_lynn.mp3' },
+            { id: 'hazel', name: 'Hazel', h: 1.12, x: 1.55, z: 0.1, voice: './audio/voice_hazel.mp3' },
+            { id: 'everly', name: 'Everly', h: 1.02, x: 2.2, z: 0.0, voice: './audio/voice_everly.mp3' }
           ];
 
       await Promise.all(specs.map(sp => new Promise(res => {
@@ -460,12 +466,17 @@
           const wrap = new THREE.Group();
           wrap.userData = { id: sp.id, name: sp.name };
           wrap.add(m);
-          wrap.position.set(sp.x, 0.05, sp.z);
-          wrap.lookAt(0, 0.05, 4.5);
+          wrap.position.set(sp.x, 0.02, sp.z);
+          wrap.lookAt(0, 0.02, 5.0);
           const mixer = new THREE.AnimationMixer(m);
           const actions = {};
           (gltf.animations || []).forEach(cl => { actions[cl.name] = mixer.clipAction(cl); });
-          const obj = { id: sp.id, name: sp.name, voice: sp.voice, root: wrap, mixer, actions, cur: null, jumpY: 0, jumpVel: 0 };
+          const obj = {
+            id: sp.id, name: sp.name, voice: sp.voice, root: wrap, mixer, actions, cur: null,
+            jumpY: 0, jumpVel: 0,
+            homeX: sp.x, homeZ: sp.z, targetX: sp.x, targetZ: sp.z,
+            state: 'idle', waitTimer: 2.5 + Math.random()*3.5, speed: 0.85, busyUntil: 0
+          };
           playClip(obj, 'Idle');
           activeCast.push(obj); castGroup.add(wrap);
           res();
@@ -473,9 +484,10 @@
         if (glbCache[sp.id]) done(glbCache[sp.id]);
         else gltfLoader.load(`./models/${sp.id}.glb`, g => { glbCache[sp.id] = g; done(g); }, undefined, () => res());
       })));
+      positionCastForScene();
     }
 
-    // Tap 3D character right on the book illustration!
+    // Tap character to greet, or tap scene to walk nearest character there
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     castCanvas.addEventListener('pointerdown', e => {
       const r = castCanvas.getBoundingClientRect();
@@ -488,26 +500,127 @@
         const c = activeCast.find(x => x.id === o.userData.id);
         if (c) {
           c.jumpVel = 0.11; playClip(c, 'Wave', true);
-          setTimeout(() => playClip(c, isSpeaking ? 'Talk' : 'Idle'), 1300);
+          c.state = 'idle'; c.targetX = c.root.position.x; c.targetZ = c.root.position.z; c.busyUntil = performance.now() + 2000;
+          setTimeout(() => playClip(c, isSpeaking ? 'Talk' : 'Idle'), 1200);
           chime(620, 0.14);
-          document.getElementById('speakerLabel').textContent = `${c.name} waves from the page!`;
+          document.getElementById('speakerLabel').textContent = `${c.name} says hello!`;
           document.getElementById('dialogueLine').textContent = app.mode === 'older'
             ? CHAPTERS[app.wingIdx].bigIdea
-            : `Hi! I'm ${c.name}! Let's play ${LITTLE_GAMES[app.littleIdx].title} on the right page!`;
+            : `Hi! I'm ${c.name}! Let's play ${LITTLE_GAMES[app.littleIdx].title}!`;
           if (c.voice && !isSpeaking) { greetAudio.pause(); greetAudio.src = c.voice; greetAudio.play().catch(() => {}); }
         }
+      } else if (activeCast.length) {
+        const wx = Math.max(-2.35, Math.min(2.35, ptr.x * 2.45));
+        const wz = Math.max(-0.9, Math.min(0.3, -ptr.y * 0.45));
+        let best = activeCast[0], bestD = 99;
+        activeCast.forEach(c => { const d = Math.hypot(c.root.position.x - wx, c.root.position.z - wz); if (d < bestD) { bestD = d; best = c; } });
+        best.targetX = wx; best.targetZ = wz; best.state = 'walk'; best.busyUntil = performance.now() + 2600;
+        playClip(best, 'Walk', false);
+        document.getElementById('speakerLabel').textContent = `${best.name} is moving across the scene!`;
       }
     });
 
-    function resizeCastCanvas() {
+    // --- CANVASES & VOLUMETRIC OPTICAL RENDERING HELPERS ---
+    const bgCanvas = document.getElementById('bgCanvas'), bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
+
+    function resizeAllCanvases() {
       const r = castCanvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
       camera.aspect = r.width / r.height;
       camera.updateProjectionMatrix();
       renderer.setSize(r.width, r.height, false);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [bgCanvas, fxCanvas].forEach((cv, i) => {
+        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+        (i === 0 ? bgCtx : fxCtx).setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
     }
 
-    // --- BOOK NAVIGATION & TABLE OF CONTENTS ---
+    function drawCoverImg(c, im, w, h, alpha = 1) {
+      if (!im || !im.complete || !im.naturalWidth) return;
+      const ir = im.naturalWidth / im.naturalHeight, cr = w / h;
+      let dw = w, dh = h, dx = 0, dy = 0;
+      if (ir > cr) { dw = h * ir; dx = (w - dw) / 2; } else { dh = w / ir; dy = (h - dh) / 2; }
+      c.save(); c.globalAlpha = alpha; c.drawImage(im, dx, dy, dw, dh); c.restore();
+    }
+
+    // 4-Pass Cinematic Volumetric Light Beam with Animated Dust Motes!
+    function drawVolumetricBeam(c, x1, y1, x2, y2, t, coreColor = '#fffdf0', glowColor = 'rgba(255,210,115,', widthScale = 1) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.lineCap = 'round';
+      // Pass 1: Wide atmospheric light scatter
+      c.strokeStyle = glowColor + '0.13)'; c.lineWidth = 44 * widthScale;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      // Pass 2: Warm mid-bloom cone
+      c.strokeStyle = glowColor + '0.32)'; c.lineWidth = 18 * widthScale;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      // Pass 3: Tight hot golden sheath
+      c.strokeStyle = glowColor + '0.68)'; c.lineWidth = 7 * widthScale;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      // Pass 4: Incandescent white-gold core
+      c.strokeStyle = coreColor; c.lineWidth = 2.6 * widthScale;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+
+      // Animated shimmering dust motes streaming inside the beam path
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const count = Math.max(8, Math.floor(len / 24));
+      for (let i = 0; i < count; i++) {
+        const u = ((i / count) + t * 0.28) % 1;
+        const spread = Math.sin(t * 2.5 + i * 3.1) * 7 * widthScale;
+        const nx = -dy / (len || 1), ny = dx / (len || 1);
+        const px = x1 + dx * u + nx * spread, py = y1 + dy * u + ny * spread;
+        const sz = 1.2 + (i % 3) * 0.9;
+        const g = c.createRadialGradient(px, py, 0, px, py, sz * 3.5);
+        g.addColorStop(0, 'rgba(255,255,240,0.9)'); g.addColorStop(1, 'transparent');
+        c.fillStyle = g; c.beginPath(); c.arc(px, py, sz * 3.5, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+
+    // Anamorphic Specular Star Lens Flare at Mirror Bounce / Crystal Impact
+    function drawLensFlare(c, x, y, radius, t, color = 'rgba(255,220,130,') {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const pulse = 0.88 + 0.14 * Math.sin(t * 6);
+      const R = radius * pulse;
+      const g = c.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.22, color + '0.88)');
+      g.addColorStop(0.55, color + '0.28)');
+      g.addColorStop(1, 'transparent');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fill();
+      // 4-point star flare streaks
+      c.strokeStyle = 'rgba(255,252,230,0.75)'; c.lineWidth = 1.8;
+      for (let a = 0; a < 4; a++) {
+        const ang = (a * Math.PI / 4) + t * 0.15;
+        const len = (a % 2 === 0 ? R * 1.15 : R * 0.65);
+        c.beginPath(); c.moveTo(x - Math.cos(ang)*len, y - Math.sin(ang)*len); c.lineTo(x + Math.cos(ang)*len, y + Math.sin(ang)*len); c.stroke();
+      }
+      c.restore();
+    }
+
+    // Draw real Pixar Brass Swivel Mirror rotated smoothly on its brass pedestal!
+    function drawRotatingMirror(c, x, y, deg, hSize) {
+      // Subtle brass pedestal legs anchored on the workbench
+      c.save();
+      c.strokeStyle = '#926829'; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x, y + hSize*0.28); c.lineTo(x, y + hSize*0.64); c.stroke();
+      c.lineWidth = 4;
+      c.beginPath(); c.moveTo(x - 24, y + hSize*0.68); c.lineTo(x, y + hSize*0.56); c.lineTo(x + 24, y + hSize*0.68); c.stroke();
+      // Rotate the real alpha-matted Pixar mirror PNG!
+      c.translate(x, y);
+      c.rotate((deg * Math.PI) / 180);
+      if (PROP.mirror.complete && PROP.mirror.naturalWidth) {
+        const wSize = hSize * (PROP.mirror.naturalWidth / PROP.mirror.naturalHeight);
+        // Perspective foreshortening as mirror turns
+        c.drawImage(PROP.mirror, -wSize/2, -hSize/2, wSize, hSize);
+      }
+      c.restore();
+    }
+
+    // --- BOOK NAVIGATION ---
     function syncModeButtons() {
       document.getElementById('modeOlderBtn').className = app.mode === 'older'
         ? 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 shadow transition'
@@ -516,27 +629,20 @@
         ? 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 shadow transition'
         : 'px-3 py-1 rounded-lg text-xs font-semibold text-amber-200 hover:bg-amber-900/40 transition';
     }
-
     function openBook(mode) {
-      app.mode = mode;
-      app.view = 'book';
-      syncModeButtons();
+      app.mode = mode; app.view = 'book'; syncModeButtons();
       document.getElementById('coverView').classList.add('hidden');
       document.getElementById('bookView').classList.remove('hidden');
       pageFlipSound();
-      loadCastForMode();
-      loadCurrent();
-      setTimeout(() => { resizeCastCanvas(); resizeLabCanvas(); }, 40);
+      loadCastForMode(); loadCurrent();
+      setTimeout(resizeAllCanvases, 40);
     }
-
     function showCover() {
-      stopVoice(); stopTone();
-      app.view = 'cover';
+      stopVoice(); stopTone(); app.view = 'cover';
       document.getElementById('bookView').classList.add('hidden');
       document.getElementById('coverView').classList.remove('hidden');
       pageFlipSound();
     }
-
     function renderToc() {
       const items = app.mode === 'older' ? CHAPTERS : LITTLE_GAMES;
       const idxNow = app.mode === 'older' ? app.wingIdx : app.littleIdx;
@@ -555,23 +661,17 @@
         const idx = +b.getAttribute('data-i');
         if (app.mode === 'older') app.wingIdx = idx; else app.littleIdx = idx;
         document.getElementById('tocDrawer').classList.add('hidden');
-        if (app.view === 'cover') openBook(app.mode);
-        else turnToCurrent();
+        if (app.view === 'cover') openBook(app.mode); else turnToCurrent();
       }));
       const done = Object.keys(app.badges).length;
       document.getElementById('badgeCount').textContent = String(done);
       document.getElementById('certCount').textContent = `${done} / 16`;
       document.getElementById('tocProgress').textContent = `${done} / 16`;
     }
-
     function turnToCurrent() {
       pageFlipSound();
-      const spread = document.getElementById('bookSpread');
-      spread.classList.add('turning');
-      setTimeout(() => {
-        loadCurrent();
-        spread.classList.remove('turning');
-      }, 140);
+      const spread = document.getElementById('bookSpread'); spread.classList.add('turning');
+      setTimeout(() => { loadCurrent(); positionCastForScene(); spread.classList.remove('turning'); }, 140);
     }
 
     function slider(id, label, min, max, step, val, unit = '') {
@@ -583,16 +683,14 @@
       box.innerHTML = '';
       if (app.mode === 'younger') {
         const g = LITTLE_GAMES[app.littleIdx];
-        document.getElementById('rightPlateTag').textContent = 'PLAY ON THE PAGE';
-        document.getElementById('labTitle').textContent = g.title;
-        document.getElementById('labSub').textContent = 'Tap the big storybook buttons below — watch our friends on the left page cheer!';
+        document.getElementById('rightPlateTag').textContent = `PLAY WITH THE CAST · ${g.title.toUpperCase()}`;
         if (g.id === 'rainbow') {
           const cols = ['Red','Orange','Yellow','Green','Blue','Purple'];
           const bgs = ['bg-red-500 text-white','bg-orange-500 text-white','bg-yellow-400 text-stone-950','bg-green-600 text-white','bg-blue-600 text-white','bg-purple-600 text-white'];
           box.innerHTML = `<div class="sm:col-span-3 grid grid-cols-3 sm:grid-cols-6 gap-2">${cols.map((c,i)=>`<button data-c="${i}" class="rb py-3 rounded-xl font-display font-bold text-sm shadow ${bgs[i]}">${c}</button>`).join('')}</div>`;
           box.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => {
             const i = +b.getAttribute('data-c');
-            if (i === lab.rbStep % 6) { lab.rbStep++; fanfare(); cheerCast(`Yay! You painted ${cols[i]} onto the rainbow!`); }
+            if (i === lab.rbStep % 6) { lab.rbStep++; fanfare(); cheerCast(`Yay! You painted ${cols[i]} across the skylight!`); }
             else { chime(210, 0.14, 'sawtooth'); document.getElementById('dialogueLine').textContent = `Try tapping ${cols[lab.rbStep % 6]} next!`; }
           }));
         } else if (g.id === 'counting') {
@@ -610,7 +708,7 @@
           }));
         } else if (g.id === 'patterns') {
           box.innerHTML = `<button id="pC" class="py-3 rounded-xl bg-cyan-500 text-stone-950 font-display font-bold shadow">💎 Cyan</button><button id="pG" class="py-3 rounded-xl bg-amber-400 text-stone-950 font-display font-bold shadow">⭐ Gold</button><button id="pP" class="py-3 rounded-xl bg-pink-400 text-stone-950 font-display font-bold shadow">🌸 Pink</button>`;
-          document.getElementById('pC').addEventListener('click', () => { fanfare(); cheerCast('YES! Cyan completes Grace Lynn\'s pattern!'); });
+          document.getElementById('pC').addEventListener('click', () => { fanfare(); cheerCast("YES! Cyan completes Grace Lynn's pattern!"); });
           document.getElementById('pG').addEventListener('click', () => chime(210, 0.14, 'sawtooth'));
           document.getElementById('pP').addEventListener('click', () => chime(210, 0.14, 'sawtooth'));
         } else {
@@ -622,26 +720,40 @@
       }
 
       const ch = CHAPTERS[app.wingIdx];
-      document.getElementById('rightPlateTag').textContent = 'TRY IT ON THE PAGE';
-      document.getElementById('labTitle').textContent = `Interactive Plate · ${ch.tag}`;
-      document.getElementById('labSub').textContent = 'Adjust the controls below to test the idea from the story!';
+      document.getElementById('rightPlateTag').textContent = `LIVING ANIMATED SCENE · ${ch.tag.toUpperCase()}`;
       const btnBase = 'py-2 px-2.5 rounded-lg text-xs font-bold border transition shadow-sm';
       const btnWarm = `${btnBase} bg-amber-500 hover:bg-amber-400 text-stone-950 border-amber-700/40`;
       const btnParch = `${btnBase} bg-[#fbf5e6] hover:bg-amber-100 text-amber-950 border-amber-800/30`;
 
       if (ch.lab === 'astrolabe') {
-        box.innerHTML = slider('sLat','Explorer Latitude',0,90,1,lab.lat,'°N') + `<button id="bMI" class="${btnWarm}">Michigan (44°N)</button><button id="bNP" class="${btnParch}">North Pole (90°N)</button>`;
+        box.innerHTML = slider('sLat','Sight Polaris (Latitude)',0,90,1,lab.lat,'°N') + `<button id="bMI" class="${btnWarm}">Michigan (44°N)</button><button id="bNP" class="${btnParch}">North Pole (90°N)</button>`;
         const setL = v => { lab.lat = v; document.getElementById('sLat').value = v; document.getElementById('sLat_v').textContent = v + '°N'; };
-        document.getElementById('sLat').addEventListener('input', e => setL(+e.target.value));
-        document.getElementById('bMI').addEventListener('click', () => { setL(44); waveCast('44°N — right over Michigan! Polaris sits 44° above the horizon.'); });
-        document.getElementById('bNP').addEventListener('click', () => { setL(90); waveCast('90°N — Polaris is straight overhead at the North Pole!'); });
+        document.getElementById('sLat').addEventListener('input', e => { setL(+e.target.value); directCharacter('jaxsun','Talk',`Sighting Polaris at ${e.target.value}° above the horizon!`); });
+        document.getElementById('bMI').addEventListener('click', () => { setL(44); cheerCast('44°N — Michigan! Polaris shines 44° above the northern horizon.'); });
+        document.getElementById('bNP').addEventListener('click', () => { setL(90); directCharacter('kylie','Wave','90°N — Polaris sits straight overhead at the North Pole!'); });
       } else if (ch.lab === 'optics') {
-        box.innerHTML = `<div class="sm:col-span-3 flex gap-1.5">${[['prism','🌈 Prism'],['mirror','🪞 Mirror'],['sky','🌅 Blue Sky']].map(([k,l])=>`<button data-om="${k}" class="om flex-1 ${lab.opticsMode===k?btnWarm:btnParch}">${l}</button>`).join('')}</div>` +
-          (lab.opticsMode==='prism' ? slider('sPA','Beam Angle',15,55,1,lab.prismAng,'°') : lab.opticsMode==='mirror' ? slider('sMA','Mirror Angle',15,70,1,lab.mirrorAng,'°') : slider('sSun','Sun Altitude',4,85,1,lab.sunAlt,'°'));
-        box.querySelectorAll('.om').forEach(b => b.addEventListener('click', () => { lab.opticsMode = b.getAttribute('data-om'); waveCast('Watch how the light bends across the page!'); buildControls(); }));
-        if (document.getElementById('sPA')) document.getElementById('sPA').addEventListener('input', e => { lab.prismAng = +e.target.value; document.getElementById('sPA_v').textContent = e.target.value + '°'; });
-        if (document.getElementById('sMA')) document.getElementById('sMA').addEventListener('input', e => { lab.mirrorAng = +e.target.value; document.getElementById('sMA_v').textContent = e.target.value + '°'; });
-        if (document.getElementById('sSun')) document.getElementById('sSun').addEventListener('input', e => { lab.sunAlt = +e.target.value; document.getElementById('sSun_v').textContent = e.target.value + '°'; });
+        box.innerHTML = `<div class="sm:col-span-3 flex gap-1.5">${[['mirror','🪞 Twin Mirrors (Kylie & Jaxsun)'],['prism','🌈 Crystal Prism'],['sky','🌅 Blue Sky & Sunset']].map(([k,l])=>`<button data-om="${k}" class="om flex-1 ${lab.opticsMode===k?btnWarm:btnParch}">${l}</button>`).join('')}</div>` +
+          (lab.opticsMode==='mirror'
+            ? slider('sM1',"Kylie's Mirror 1",-40,40,1,lab.m1Ang,'°') + slider('sM2',"Jaxsun's Mirror 2",-40,40,1,lab.m2Ang,'°') + `<button id="bAlign" class="${btnWarm}">✨ Auto-Align Mirrors</button>`
+            : lab.opticsMode==='prism'
+            ? slider('sPA','Sunlight Beam Angle',15,55,1,lab.prismAng,'°') + `<div class="sm:col-span-2 flex items-center text-xs text-amber-950 font-semibold px-2">Drag the beam angle to sweep the volumetric rainbow across the Pavilion!</div>`
+            : slider('sSun','Sun Altitude',4,85,1,lab.sunAlt,'°') + `<button id="bNoon" class="${btnParch}">☀️ Midday (70°)</button><button id="bSun" class="${btnWarm}">🌅 Golden Sunset (9°)</button>`);
+
+        box.querySelectorAll('.om').forEach(b => b.addEventListener('click', () => {
+          lab.opticsMode = b.getAttribute('data-om'); lab.mirrorLocked = false;
+          positionCastForScene(); buildControls();
+        }));
+        if (document.getElementById('sM1')) {
+          document.getElementById('sM1').addEventListener('input', e => { lab.m1Ang = +e.target.value; document.getElementById('sM1_v').textContent = e.target.value + '°'; directCharacter('kylie','Wave',`Kylie tilts Mirror 1 to ${e.target.value}°!`); });
+          document.getElementById('sM2').addEventListener('input', e => { lab.m2Ang = +e.target.value; document.getElementById('sM2_v').textContent = e.target.value + '°'; directCharacter('jaxsun','Wave',`Jaxsun tilts Mirror 2 to ${e.target.value}°!`); });
+          document.getElementById('bAlign').addEventListener('click', () => { lab.m1Ang = -14; lab.m2Ang = 14; buildControls(); cheerCast('BULLSEYE! Kylie & Jaxsun locked the beam right into the Amber Crystal!'); fanfare(); });
+        }
+        if (document.getElementById('sPA')) document.getElementById('sPA').addEventListener('input', e => { lab.prismAng = +e.target.value; document.getElementById('sPA_v').textContent = e.target.value + '°'; directCharacter('kylie','Talk','Watch the crystal prism fan out a glowing rainbow!'); });
+        if (document.getElementById('sSun')) {
+          document.getElementById('sSun').addEventListener('input', e => { lab.sunAlt = +e.target.value; document.getElementById('sSun_v').textContent = e.target.value + '°'; });
+          document.getElementById('bNoon').addEventListener('click', () => { lab.sunAlt = 70; buildControls(); directCharacter('glim','Wave','High sun — short blue waves scatter across the whole sky!'); });
+          document.getElementById('bSun').addEventListener('click', () => { lab.sunAlt = 9; buildControls(); directCharacter('glim','Wave','Low sun — light travels through thicker air, leaving warm red-gold!'); });
+        }
       } else if (ch.lab === 'gears') {
         box.innerHTML = slider('sT1','Driver Teeth',8,24,2,lab.t1,' T') + slider('sT2','Driven Teeth',8,32,2,lab.t2,' T') + slider('sRpm','Speed',10,90,5,lab.rpm,' RPM');
         ['sT1','sT2','sRpm'].forEach((id,i) => document.getElementById(id).addEventListener('input', e => { const v = +e.target.value; if(i===0) lab.t1=v; if(i===1) lab.t2=v; if(i===2) lab.rpm=v; document.getElementById(id+'_v').textContent = v + (i===2?' RPM':' T'); }));
@@ -652,18 +764,18 @@
         document.getElementById('bTn').addEventListener('click', () => { lab.toneOn = !lab.toneOn; syncTone(); buildControls(); });
       } else if (ch.lab === 'motors') {
         box.innerHTML = `<div class="sm:col-span-2 flex gap-1.5">${[['electric','⚡ Electric'],['4stroke','🚗 4-Stroke'],['2stroke','🏍️ 2-Stroke']].map(([k,l])=>`<button data-em="${k}" class="em flex-1 ${lab.engineMode===k?btnWarm:btnParch}">${l}</button>`).join('')}</div>` + slider('sTh','Throttle',15,100,5,lab.throttle,'%');
-        box.querySelectorAll('.em').forEach(b => b.addEventListener('click', () => { lab.engineMode = b.getAttribute('data-em'); chime(500,0.1); waveCast(`Testing the ${lab.engineMode} engine!`); buildControls(); }));
+        box.querySelectorAll('.em').forEach(b => b.addEventListener('click', () => { lab.engineMode = b.getAttribute('data-em'); chime(500,0.1); directCharacter('jaxsun','Wave',`Revving the ${lab.engineMode} cutaway engine!`); buildControls(); }));
         document.getElementById('sTh').addEventListener('input', e => { lab.throttle = +e.target.value; document.getElementById('sTh_v').textContent = e.target.value + '%'; });
       } else if (ch.lab === 'magnets') {
         box.innerHTML = slider('sCo','Coil Turns',5,60,5,lab.coils,' turns') + slider('sMv','Voltage',1.5,12,1.5,lab.magV,' V') + `<button id="bMp" class="${lab.magOn?`${btnBase} bg-emerald-600 text-white border-emerald-800`:btnParch}">${lab.magOn?'⚡ Power ON':'Power OFF'}</button>`;
         document.getElementById('sCo').addEventListener('input', e => { lab.coils = +e.target.value; document.getElementById('sCo_v').textContent = e.target.value + ' turns'; });
         document.getElementById('sMv').addEventListener('input', e => { lab.magV = +e.target.value; document.getElementById('sMv_v').textContent = e.target.value + ' V'; });
-        document.getElementById('bMp').addEventListener('click', () => { lab.magOn = !lab.magOn; waveCast(lab.magOn ? 'SNAP! The electromagnet is pulling!' : 'Power off — magnetic field dropped!'); buildControls(); });
+        document.getElementById('bMp').addEventListener('click', () => { lab.magOn = !lab.magOn; directCharacter('glim','Wave',lab.magOn?'Electromagnet energized!':'Power OFF!'); buildControls(); });
       } else if (ch.lab === 'flight') {
         box.innerHTML = slider('sWi','Wind Speed',20,120,5,lab.wind,' mph') + slider('sAo','Wing Angle',-4,25,1,lab.aoa,'°') + `<button id="bFl" class="${btnWarm}">Smooth Cruise (9°)</button>`;
         document.getElementById('sWi').addEventListener('input', e => { lab.wind = +e.target.value; document.getElementById('sWi_v').textContent = e.target.value + ' mph'; });
         document.getElementById('sAo').addEventListener('input', e => { lab.aoa = +e.target.value; document.getElementById('sAo_v').textContent = e.target.value + '°'; });
-        document.getElementById('bFl').addEventListener('click', () => { lab.wind = 80; lab.aoa = 9; waveCast('Smooth cruise lift at 9°!'); buildControls(); });
+        document.getElementById('bFl').addEventListener('click', () => { lab.wind = 80; lab.aoa = 9; directCharacter('kylie','Wave','Smooth airflow and lift at 9°!'); buildControls(); });
       } else if (ch.lab === 'chemistry') {
         box.innerHTML = `<button id="bFz" class="sm:col-span-3 ${btnBase} bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-800 py-2.5">🧪 Mix Vinegar + Baking Soda (CO₂ Fizz!)</button>`;
         document.getElementById('bFz').addEventListener('click', () => { lab.fizz = 1.0; fanfare(); cheerCast('FIZZ! Carbon Dioxide bubbles are rising!'); });
@@ -676,7 +788,7 @@
         box.innerHTML = slider('sPr','Pressure',980,1035,1,lab.press,' mb') + slider('sHu','Humidity',15,100,5,lab.hum,'%') + `<button id="bSt" class="${btnWarm}">⛈️ Build Storm</button>`;
         document.getElementById('sPr').addEventListener('input', e => { lab.press = +e.target.value; document.getElementById('sPr_v').textContent = e.target.value + ' mb'; });
         document.getElementById('sHu').addEventListener('input', e => { lab.hum = +e.target.value; document.getElementById('sHu_v').textContent = e.target.value + '%'; });
-        document.getElementById('bSt').addEventListener('click', () => { lab.press = 986; lab.hum = 95; waveCast('Dropping pressure! Watch the thunderhead build!'); buildControls(); });
+        document.getElementById('bSt').addEventListener('click', () => { lab.press = 986; lab.hum = 95; directCharacter('glim','Wave','Low pressure building a storm!'); buildControls(); });
       } else if (ch.lab === 'plants') {
         box.innerHTML = slider('sSp','Sunlight',0,100,5,lab.sunP,'%') + slider('sWp','Water',0,100,5,lab.watP,'%') + slider('sCp','CO₂',0,100,5,lab.co2P,'%');
         document.getElementById('sSp').addEventListener('input', e => { lab.sunP = +e.target.value; document.getElementById('sSp_v').textContent = e.target.value + '%'; });
@@ -684,14 +796,14 @@
         document.getElementById('sCp').addEventListener('input', e => { lab.co2P = +e.target.value; document.getElementById('sCp_v').textContent = e.target.value + '%'; });
       } else if (ch.lab === 'circuits') {
         box.innerHTML = `<button id="bCm" class="${btnWarm}">${lab.cMode.toUpperCase()}</button><button id="bB1" class="${lab.b1Out?`${btnBase} bg-rose-600 text-white border-rose-800`:btnParch}">${lab.b1Out?'Bulb 1: OUT':'Bulb 1: IN'}</button>` + slider('sCv','Voltage',3,18,1.5,lab.cV,' V');
-        document.getElementById('bCm').addEventListener('click', () => { lab.cMode = lab.cMode==='parallel'?'series':'parallel'; waveCast(`Switched to ${lab.cMode} circuit!`); buildControls(); });
+        document.getElementById('bCm').addEventListener('click', () => { lab.cMode = lab.cMode==='parallel'?'series':'parallel'; buildControls(); });
         document.getElementById('bB1').addEventListener('click', () => { lab.b1Out = !lab.b1Out; buildControls(); });
         document.getElementById('sCv').addEventListener('input', e => { lab.cV = +e.target.value; document.getElementById('sCv_v').textContent = e.target.value + ' V'; });
       } else if (ch.lab === 'space') {
         box.innerHTML = slider('sLv','Launch Speed',5.0,12.0,0.1,lab.launchV,' km/s') + `<button id="bOr" class="${btnParch}">Orbit (7.9)</button><button id="bEs" class="${btnWarm}">Escape (11.5)</button>`;
         document.getElementById('sLv').addEventListener('input', e => { lab.launchV = +e.target.value; document.getElementById('sLv_v').textContent = e.target.value + ' km/s'; });
-        document.getElementById('bOr').addEventListener('click', () => { lab.launchV = 7.9; waveCast('7.9 km/s — locked into smooth Earth orbit!'); buildControls(); });
-        document.getElementById('bEs').addEventListener('click', () => { lab.launchV = 11.5; cheerCast('11.5 km/s — ESCAPE VELOCITY achieved!'); buildControls(); });
+        document.getElementById('bOr').addEventListener('click', () => { lab.launchV = 7.9; buildControls(); });
+        document.getElementById('bEs').addEventListener('click', () => { lab.launchV = 11.5; cheerCast('11.5 km/s — ESCAPE VELOCITY!'); buildControls(); });
       } else if (ch.lab === 'geology') {
         box.innerHTML = slider('sMg','Magma Pressure',10,100,5,lab.magma,'%') + `<button id="bEr" class="sm:col-span-2 ${btnBase} bg-rose-600 hover:bg-rose-500 text-white border-rose-800">🌋 Erupt Volcano (100%)</button>`;
         document.getElementById('sMg').addEventListener('input', e => { lab.magma = +e.target.value; document.getElementById('sMg_v').textContent = e.target.value + '%'; });
@@ -719,13 +831,12 @@
       stopVoice(); stopTone();
       if (app.mode === 'older') {
         const ch = CHAPTERS[app.wingIdx];
-        document.getElementById('stageBackdrop').src = ch.art;
         document.getElementById('wingPill').textContent = ch.wing.toUpperCase();
         document.getElementById('tagPill').textContent = ch.tag;
         document.getElementById('chapterTitle').textContent = ch.title;
         document.getElementById('storyBody').textContent = ch.story;
         document.getElementById('bigIdeaBody').textContent = ch.bigIdea;
-        document.getElementById('dialogueLine').textContent = 'Tap Glim, Jaxsun, or Kylie — or try the experiment on the right page!';
+        document.getElementById('dialogueLine').textContent = 'Adjust the controls below to direct Kylie & Jaxsun right inside the scene!';
         document.getElementById('leftPageNum').textContent = `Page ${app.wingIdx * 2 + 1}`;
         document.getElementById('rightPageNum').textContent = `Page ${app.wingIdx * 2 + 2}`;
         document.getElementById('rightFooterTitle').textContent = ch.title;
@@ -733,7 +844,6 @@
         document.getElementById('riddleBox').classList.remove('hidden');
         document.getElementById('pageSeal').classList.toggle('hidden', !app.badges[ch.id]);
 
-        // Riddle
         document.getElementById('quizQ').textContent = ch.quiz.q;
         document.getElementById('quizFb').classList.add('hidden');
         const qo = document.getElementById('quizOpts');
@@ -743,23 +853,21 @@
           if (+b.getAttribute('data-o') === ch.quiz.ans) {
             fb.className = 'rounded-lg p-2.5 text-xs sm:text-sm font-ui font-semibold bg-emerald-100 border border-emerald-600/50 text-emerald-950';
             fb.textContent = '★ ' + ch.quiz.explain;
-            app.badges[ch.id] = true;
-            document.getElementById('pageSeal').classList.remove('hidden');
+            app.badges[ch.id] = true; document.getElementById('pageSeal').classList.remove('hidden');
             fanfare(); cheerCast('Crystal Seal stamped! Ready to turn the page!'); renderToc();
           } else {
             fb.className = 'rounded-lg p-2.5 text-xs sm:text-sm font-ui font-semibold bg-rose-100 border border-rose-500/50 text-rose-950';
-            fb.textContent = 'Good try! Test the plate above and try again!'; chime(210,0.14,'sawtooth');
+            fb.textContent = 'Good try! Test the animated scene and try again!'; chime(210,0.14,'sawtooth');
           }
         }));
       } else {
         const g = LITTLE_GAMES[app.littleIdx];
-        document.getElementById('stageBackdrop').src = g.art;
         document.getElementById('wingPill').textContent = `STORY ${app.littleIdx + 1}`;
         document.getElementById('tagPill').textContent = g.tag;
         document.getElementById('chapterTitle').textContent = g.title;
         document.getElementById('storyBody').textContent = g.story;
         document.getElementById('bigIdeaBody').textContent = g.note;
-        document.getElementById('dialogueLine').textContent = `Tap any friend on the picture or play on the right page!`;
+        document.getElementById('dialogueLine').textContent = `Tap any friend or play ${g.title} below!`;
         document.getElementById('leftPageNum').textContent = `Page ${app.littleIdx * 2 + 1}`;
         document.getElementById('rightPageNum').textContent = `Page ${app.littleIdx * 2 + 2}`;
         document.getElementById('rightFooterTitle').textContent = g.title;
@@ -767,157 +875,275 @@
         document.getElementById('riddleBox').classList.add('hidden');
         document.getElementById('pageSeal').classList.add('hidden');
       }
-      renderToc(); buildControls(); resizeLabCanvas();
+      renderToc(); buildControls(); resizeAllCanvases();
     }
 
-    // --- REAL-ARTWORK + LIVE PIXEL/LIGHTING INTERACTIVE PLATE CANVAS ---
-    const labCanvas = document.getElementById('labCanvas');
-    const ctx = labCanvas.getContext('2d');
-    function resizeLabCanvas() {
-      const r = labCanvas.getBoundingClientRect();
-      if (!r.width) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      labCanvas.width = Math.round(r.width * dpr); labCanvas.height = Math.round(r.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawCoverImg(im, w, h, alpha = 0.5) {
-      if (!im || !im.complete || !im.naturalWidth) return;
-      const ir = im.naturalWidth / im.naturalHeight, cr = w / h;
-      let dw = w, dh = h, dx = 0, dy = 0;
-      if (ir > cr) { dw = h * ir; dx = (w - dw) / 2; } else { dh = w / ir; dy = (h - dh) / 2; }
-      ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(im, dx, dy, dw, dh); ctx.restore();
-    }
-
+    // --- MAIN 60FPS CINEMATIC LOOP ---
     const clock = new THREE.Clock();
     function tick() {
       requestAnimationFrame(tick);
       if (app.view !== 'book') return;
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      const nowMs = performance.now();
 
-      // Update REAL 3D .glb characters on transparent book stage
+      // 1. Update REAL 3D .glb characters inside the scene
       activeCast.forEach(c => {
         if (c.mixer) c.mixer.update(dt);
         if (c.jumpVel !== 0 || c.jumpY > 0) {
           c.jumpY += c.jumpVel; c.jumpVel -= 0.01;
           if (c.jumpY <= 0) { c.jumpY = 0; c.jumpVel = 0; }
         }
-        c.root.position.y = 0.05 + c.jumpY;
+        if (c.state === 'walk') {
+          const dx = c.targetX - c.root.position.x, dz = c.targetZ - c.root.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.05) {
+            const step = Math.min(dist, c.speed * dt);
+            c.root.position.x += (dx / dist) * step;
+            c.root.position.z += (dz / dist) * step;
+            const wantYaw = Math.atan2(dx, dz);
+            let diff = wantYaw - c.root.rotation.y;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            c.root.rotation.y += diff * Math.min(1, dt * 8);
+          } else {
+            c.state = 'idle'; c.waitTimer = 3.5 + Math.random()*4.0;
+            playClip(c, isSpeaking ? 'Talk' : 'Idle', false);
+          }
+        } else {
+          const faceYaw = Math.atan2(-c.root.position.x * 0.18, 5.0 - c.root.position.z);
+          let diff = faceYaw - c.root.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          c.root.rotation.y += diff * Math.min(1, dt * 4.5);
+          if (!isSpeaking && nowMs > c.busyUntil) {
+            c.waitTimer -= dt;
+            if (c.waitTimer <= 0) {
+              c.waitTimer = 3.8 + Math.random()*4.0;
+              if (Math.random() < 0.55) {
+                const minX = Math.max(-2.2, c.homeX - 0.35), maxX = Math.min(2.2, c.homeX + 0.35);
+                c.targetX = minX + Math.random()*(maxX - minX);
+                c.targetZ = c.homeZ + (Math.random()-0.5)*0.2;
+                c.state = 'walk'; playClip(c, 'Walk', false);
+              } else {
+                playClip(c, 'Wave', true);
+                setTimeout(() => { if (c.state !== 'walk') playClip(c, isSpeaking ? 'Talk' : 'Idle', false); }, 1100);
+              }
+            }
+          }
+        }
+        c.root.position.y = 0.02 + c.jumpY;
       });
       renderer.render(scene, camera);
 
-      const w = labCanvas.clientWidth || 560, h = labCanvas.clientHeight || 270;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#0d1526'; ctx.fillRect(0, 0, w, h);
+      // 2. Render Layer 1 (Clean Pixar Studio Backdrop) & Layer 3 (Real Props + Volumetric Optical FX)
+      const w = bgCanvas.clientWidth || 700, h = bgCanvas.clientHeight || 420;
+      bgCtx.clearRect(0, 0, w, h); fxCtx.clearRect(0, 0, w, h);
       const rd = document.getElementById('labReadout');
+
+      const curArt = app.mode === 'older' ? CHAPTERS[app.wingIdx].art : LITTLE_GAMES[app.littleIdx].art;
+      drawCoverImg(bgCtx, getImg(curArt), w, h, 1.0);
+
+      // Subtle cinematic drifting dust motes in background
+      bgCtx.save(); bgCtx.globalCompositeOperation = 'lighter';
+      MOTES.forEach(m => {
+        m.x = (m.x + m.vx * dt + 1) % 1; m.y = (m.y + m.vy * dt + 1) % 1;
+        const a = 0.16 + 0.18 * Math.sin(t * 2 + m.ph);
+        bgCtx.fillStyle = `rgba(255,232,175,${a.toFixed(2)})`;
+        bgCtx.beginPath(); bgCtx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2); bgCtx.fill();
+      });
+      bgCtx.restore();
 
       if (app.mode === 'younger') {
         const g = LITTLE_GAMES[app.littleIdx];
-        drawCoverImg(getImg(g.art), w, h, 0.58);
         if (g.id === 'rainbow') {
           const cols = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'];
-          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          fxCtx.save(); fxCtx.globalCompositeOperation = 'lighter';
           cols.forEach((col, i) => {
-            ctx.strokeStyle = col; ctx.lineWidth = 13; ctx.globalAlpha = i < (lab.rbStep % 7) ? 0.95 : 0.18;
-            ctx.beginPath(); ctx.arc(w/2, h + 10, 95 + i * 21, Math.PI, 0); ctx.stroke();
+            fxCtx.strokeStyle = col; fxCtx.lineWidth = 18; fxCtx.globalAlpha = i < (lab.rbStep % 7) ? 0.85 : 0.12;
+            fxCtx.beginPath(); fxCtx.arc(w/2, h*0.88, 130 + i*22, Math.PI, 0); fxCtx.stroke();
           });
-          ctx.restore();
+          fxCtx.restore();
           rd.textContent = `Rainbow: ${lab.rbStep % 7} / 6 Colors`;
         } else if (g.id === 'counting') {
           for (let i = 0; i < lab.cntTarget; i++) {
-            const cx = (w / (lab.cntTarget + 1)) * (i + 1), cy = h/2 + Math.sin(t*3 + i)*12;
-            const gr = ctx.createRadialGradient(cx, cy, 4, cx, cy, 30);
-            gr.addColorStop(0, '#fff'); gr.addColorStop(0.4, '#22d3ee'); gr.addColorStop(1, 'transparent');
-            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI*2); ctx.fill();
+            const cx = (w / (lab.cntTarget + 1)) * (i + 1), cy = h*0.26 + Math.sin(t*3 + i)*10;
+            drawLensFlare(fxCtx, cx, cy, 34, t + i, 'rgba(56,189,248,');
           }
           rd.textContent = 'Count the Glowing Crystals!';
         } else if (g.id === 'shapes') {
-          ctx.save(); ctx.translate(w/2, h/2); ctx.rotate(Math.sin(t)*0.15);
-          ctx.fillStyle = 'rgba(244,114,182,0.88)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
-          if (lab.shapeTarget==='Circle') { ctx.beginPath(); ctx.arc(0,0,62,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
-          if (lab.shapeTarget==='Square') { ctx.fillRect(-55,-55,110,110); ctx.strokeRect(-55,-55,110,110); }
-          if (lab.shapeTarget==='Triangle') { ctx.beginPath(); ctx.moveTo(0,-64); ctx.lineTo(66,54); ctx.lineTo(-66,54); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-          if (lab.shapeTarget==='Star') { ctx.beginPath(); for(let i=0;i<10;i++){ const r=i%2?30:68, a=i*Math.PI/5-Math.PI/2; if(i===0) ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
-          ctx.restore();
+          fxCtx.save(); fxCtx.translate(w/2, h*0.28); fxCtx.rotate(Math.sin(t)*0.15);
+          fxCtx.fillStyle = 'rgba(244,114,182,0.78)'; fxCtx.strokeStyle = '#fff'; fxCtx.lineWidth = 4;
+          if (lab.shapeTarget==='Circle') { fxCtx.beginPath(); fxCtx.arc(0,0,48,0,Math.PI*2); fxCtx.fill(); fxCtx.stroke(); }
+          if (lab.shapeTarget==='Square') { fxCtx.fillRect(-44,-44,88,88); fxCtx.strokeRect(-44,-44,88,88); }
+          if (lab.shapeTarget==='Triangle') { fxCtx.beginPath(); fxCtx.moveTo(0,-52); fxCtx.lineTo(54,42); fxCtx.lineTo(-54,42); fxCtx.closePath(); fxCtx.fill(); fxCtx.stroke(); }
+          if (lab.shapeTarget==='Star') { fxCtx.beginPath(); for(let i=0;i<10;i++){ const r=i%2?24:54, a=i*Math.PI/5-Math.PI/2; if(i===0) fxCtx.moveTo(Math.cos(a)*r,Math.sin(a)*r); else fxCtx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } fxCtx.closePath(); fxCtx.fill(); fxCtx.stroke(); }
+          fxCtx.restore();
           rd.textContent = 'Match the Glowing Shape!';
         } else if (g.id === 'patterns') {
           ['#22d3ee','#facc15','#22d3ee','#facc15'].forEach((c,i) => {
-            ctx.fillStyle = c; ctx.beginPath(); ctx.arc(w*0.18 + i*(w*0.16), h/2, 24, 0, Math.PI*2); ctx.fill();
+            drawLensFlare(fxCtx, w*0.2 + i*(w*0.15), h*0.24, 28, t+i, c==='#22d3ee'?'rgba(34,211,238,':'rgba(250,204,21,');
           });
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.setLineDash([6,6]);
-          ctx.beginPath(); ctx.arc(w*0.82, h/2, 24, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Fredoka'; ctx.fillText('?', w*0.82 - 7, h/2 + 8);
+          fxCtx.strokeStyle = '#fff'; fxCtx.lineWidth = 3; fxCtx.setLineDash([6,6]);
+          fxCtx.beginPath(); fxCtx.arc(w*0.8, h*0.24, 22, 0, Math.PI*2); fxCtx.stroke(); fxCtx.setLineDash([]);
           rd.textContent = 'What Comes Next?';
         } else {
-          ctx.fillStyle = '#fde047'; ctx.font = 'bold 34px Fredoka'; ctx.textAlign = 'center';
-          ctx.fillText('✨ Tap a Letter Below! ✨', w/2, h/2 + 10); ctx.textAlign = 'left';
           rd.textContent = 'Alphabet Safari';
         }
         return;
       }
 
       const ch = CHAPTERS[app.wingIdx];
-      const bgSrc = (ch.lab === 'optics' && lab.opticsMode === 'mirror') ? ch.artAlt : ch.art;
-      drawCoverImg(getImg(bgSrc), w, h, ch.lab === 'motors' ? 0.84 : 0.52);
-
       if (ch.lab === 'astrolabe') {
-        const cx = w*0.24, cy = h - 32, rad = Math.min(w*0.56, h - 52);
-        const ang = (lab.lat * Math.PI) / 180;
-        const px = cx + Math.cos(ang)*rad, py = cy - Math.sin(ang)*rad;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
-        const pg = ctx.createRadialGradient(px, py, 2, px, py, 26);
-        pg.addColorStop(0,'#fff'); pg.addColorStop(0.4,'#38bdf8'); pg.addColorStop(1,'transparent');
-        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, 26, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px monospace'; ctx.fillText(`★ POLARIS (${lab.lat}°N)`, Math.min(px+12, w-148), Math.max(py-6, 20));
-        rd.textContent = `Polaris Alt: ${lab.lat}° ⇒ Latitude ${lab.lat}°N`;
-      } else if (ch.lab === 'optics') {
-        ctx.save();
-        if (lab.opticsMode === 'sky') {
-          const k = (lab.sunAlt - 4) / 81;
-          ctx.fillStyle = k < 0.25 ? 'rgba(234,88,12,0.52)' : 'rgba(14,165,233,0.42)';
-          ctx.fillRect(0, 0, w, h);
-          const sx = 70 + k*(w-140), sy = h - 34 - k*(h-80);
-          const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 58);
-          sg.addColorStop(0,'#fff'); sg.addColorStop(0.4, k<0.25?'#fb923c':'#fef08a'); sg.addColorStop(1,'transparent');
-          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 58, 0, Math.PI*2); ctx.fill();
-          rd.textContent = k < 0.25 ? `Sun ${lab.sunAlt}° · Sunset Scattering` : `Sun ${lab.sunAlt}° · Blue Sky Scattering`;
-        } else if (lab.opticsMode === 'mirror') {
-          ctx.globalCompositeOperation = 'lighter';
-          const rad = (lab.mirrorAng * Math.PI)/180, mx = w/2, my = h*0.76;
-          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(mx - Math.sin(rad)*160, my - Math.cos(rad)*160); ctx.lineTo(mx, my); ctx.lineTo(mx + Math.sin(rad)*160, my - Math.cos(rad)*160); ctx.stroke();
-          rd.textContent = `Angle In (${lab.mirrorAng}°) = Angle Out (${lab.mirrorAng}°)`;
-        } else {
-          ctx.globalCompositeOperation = 'lighter';
-          const hx = w*0.44, hy = h*0.5;
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, hy + (lab.prismAng-35)*2.2); ctx.lineTo(hx, hy); ctx.stroke();
-          ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#6366f1','#a855f7'].forEach((c,i) => {
-            ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(w, hy - 32 + i*18 + (lab.prismAng-35)*1.6); ctx.stroke();
-          });
-          rd.textContent = `Prism Angle: ${lab.prismAng}° · ROYGBIV`;
+        // Twinkling live night sky stars in Observatory dome
+        bgCtx.save(); bgCtx.globalCompositeOperation = 'lighter';
+        STARS.forEach(s => {
+          const tw = 0.45 + 0.55 * Math.sin(t * 2.5 + s.ph);
+          bgCtx.fillStyle = `rgba(224,242,254,${tw.toFixed(2)})`;
+          bgCtx.beginPath(); bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); bgCtx.fill();
+        });
+        bgCtx.restore();
+
+        // Real Pixar Brass Astrolabe PNG + rotating gleaming brass sighting alidade aimed at volumetric Polaris!
+        const ax = w * 0.28, ay = h * 0.62, aSize = Math.min(w * 0.34, h * 0.56);
+        const rad = (lab.lat * Math.PI) / 180;
+        const pDist = Math.min(w * 0.54, h * 0.54);
+        const px = ax + Math.cos(rad) * pDist, py = ay - Math.sin(rad) * pDist;
+
+        // Volumetric sighting ray to Polaris
+        drawVolumetricBeam(fxCtx, ax, ay, px, py, t, '#ffffff', 'rgba(125,211,252,', 0.72);
+        drawLensFlare(fxCtx, px, py, 42, t, 'rgba(125,211,252,');
+
+        // Draw real Pixar ornate brass astrolabe
+        if (PROP.astrolabe.complete && PROP.astrolabe.naturalWidth) {
+          fxCtx.drawImage(PROP.astrolabe, ax - aSize/2, ay - aSize/2, aSize, aSize);
         }
-        ctx.restore();
+        // Rotating brass alidade pointer arm across the astrolabe face
+        fxCtx.save(); fxCtx.translate(ax, ay); fxCtx.rotate(-rad);
+        const armGrad = fxCtx.createLinearGradient(-aSize*0.46, 0, aSize*0.46, 0);
+        armGrad.addColorStop(0, '#92400e'); armGrad.addColorStop(0.5, '#fde68a'); armGrad.addColorStop(1, '#b45309');
+        fxCtx.strokeStyle = armGrad; fxCtx.lineWidth = 6; fxCtx.lineCap = 'round';
+        fxCtx.beginPath(); fxCtx.moveTo(-aSize*0.42, 0); fxCtx.lineTo(aSize*0.46, 0); fxCtx.stroke();
+        fxCtx.fillStyle = '#fef3c7'; fxCtx.beginPath(); fxCtx.arc(0, 0, 7, 0, Math.PI*2); fxCtx.fill();
+        fxCtx.restore();
+
+        fxCtx.fillStyle = '#fef08a'; fxCtx.font = 'bold 13px Inter, sans-serif';
+        fxCtx.fillText(`★ POLARIS · ${lab.lat}°N`, Math.min(px + 18, w - 135), Math.max(py - 8, 22));
+        rd.textContent = `Polaris Alt: ${lab.lat}° ⇒ Latitude ${lab.lat}°N`;
+
+      } else if (ch.lab === 'optics') {
+        if (lab.opticsMode === 'mirror') {
+          // STUDIO-GRADE TWIN ROTATING BRASS MIRRORS + VOLUMETRIC BOUNCE BEAM + CRYSTAL TARGET!
+          const lx = w * 0.09, ly = h * 0.72;
+          const m1x = w * 0.34, m1y = h * 0.62;
+          const m2x = w * 0.66, m2y = h * 0.62;
+          const tx = w * 0.90, ty = h * 0.42;
+
+          // Real Pixar Lantern Projector on Left
+          if (PROP.lantern.complete && PROP.lantern.naturalWidth) {
+            const lh = h * 0.28, lw = lh * (PROP.lantern.naturalWidth / PROP.lantern.naturalHeight);
+            fxCtx.drawImage(PROP.lantern, lx - lw*0.58, ly - lh*0.55, lw, lh);
+          }
+          // Real Pixar Amber Crystal Receiver Plaque on Right
+          if (PROP.target.complete && PROP.target.naturalWidth) {
+            const th = h * 0.28, tw = th * (PROP.target.naturalWidth / PROP.target.naturalHeight);
+            fxCtx.drawImage(PROP.target, tx - tw/2, ty - th/2, tw, th);
+          }
+
+          // Physically rotating Pixar Brass Mirrors (Kylie's Mirror 1 & Jaxsun's Mirror 2)
+          const mSize = h * 0.30;
+          drawRotatingMirror(fxCtx, m1x, m1y, lab.m1Ang, mSize);
+          drawRotatingMirror(fxCtx, m2x, m2y, lab.m2Ang, mSize);
+
+          // Exact reflection physics: Beam 1 (Lantern -> Mirror 1)
+          drawVolumetricBeam(fxCtx, lx + 22, ly - 8, m1x, m1y, t, '#fffef5', 'rgba(255,212,110,', 1.0);
+          drawLensFlare(fxCtx, m1x, m1y, 34, t, 'rgba(255,220,120,');
+
+          // Reflected Beam 2 from Mirror 1 (controlled by Kylie's m1Ang)
+          const a1 = ((lab.m1Ang + 14) * 2.2) * Math.PI / 180;
+          const b2EndX = m2x, b2EndY = m1y + Math.tan(a1) * (m2x - m1x);
+          const hitsM2 = Math.abs(b2EndY - m2y) < mSize * 0.44;
+          const r2x = hitsM2 ? m2x : w * 0.98;
+          const r2y = hitsM2 ? b2EndY : m1y + Math.tan(a1) * (w * 0.98 - m1x);
+          drawVolumetricBeam(fxCtx, m1x, m1y, r2x, r2y, t, '#fffef5', 'rgba(255,212,110,', 0.92);
+
+          let locked = false;
+          if (hitsM2) {
+            drawLensFlare(fxCtx, m2x, b2EndY, 34, t + 1, 'rgba(255,220,120,');
+            // Reflected Beam 3 from Mirror 2 (controlled by Jaxsun's m2Ang)
+            const a2 = ((-24 + (lab.m2Ang - 14) * 2.2)) * Math.PI / 180;
+            const r3y = b2EndY + Math.tan(a2) * (tx - m2x);
+            drawVolumetricBeam(fxCtx, m2x, b2EndY, tx, r3y, t, '#ffffff', 'rgba(255,225,130,', 0.95);
+            if (Math.abs(r3y - ty) < h * 0.13) {
+              locked = true;
+              drawLensFlare(fxCtx, tx, ty, 68, t * 1.5, 'rgba(255,210,80,');
+              if (!lab.mirrorLocked) {
+                lab.mirrorLocked = true; fanfare();
+                cheerCast('BULLSEYE! Kylie & Jaxsun lit up the Amber Crystal Receiver!');
+              }
+            } else {
+              lab.mirrorLocked = false;
+            }
+          } else {
+            lab.mirrorLocked = false;
+          }
+          rd.textContent = locked ? '✨ CRYSTAL LOCKED! Angle In = Angle Out!' : `Mirror 1: ${lab.m1Ang}° · Mirror 2: ${lab.m2Ang}°`;
+
+        } else if (lab.opticsMode === 'prism') {
+          // Real Pixar Crystal Prism on the wooden workbench + Volumetric Sunlight Shaft + Atmospheric Rainbow Fan!
+          const px = w * 0.48, py = h * 0.64, pSize = h * 0.34;
+          const sx = w * 0.14, sy = h * 0.16 + (lab.prismAng - 32) * 2.2;
+          drawVolumetricBeam(fxCtx, sx, sy, px - 12, py - 10, t, '#ffffff', 'rgba(255,250,225,', 1.15);
+          if (PROP.prism.complete && PROP.prism.naturalWidth) {
+            fxCtx.drawImage(PROP.prism, px - pSize/2, py - pSize/2, pSize, pSize);
+          }
+          drawLensFlare(fxCtx, px, py - 8, 36, t, 'rgba(255,255,255,');
+          // Soft multi-layered volumetric rainbow dispersion cone (NO flat MS-Paint lines!)
+          const rainbow = [
+            'rgba(239,68,68,', 'rgba(249,115,22,', 'rgba(250,204,21,',
+            'rgba(34,197,94,', 'rgba(56,189,248,', 'rgba(129,140,248,', 'rgba(192,132,252,'
+          ];
+          rainbow.forEach((col, i) => {
+            const spreadY = py - 55 + i * 24 + (lab.prismAng - 32) * 1.4;
+            drawVolumetricBeam(fxCtx, px + 14, py - 8, w, spreadY, t + i*0.15, col + '0.95)', col, 0.55);
+          });
+          rd.textContent = `Prism Refraction · Beam ${lab.prismAng}° · ROYGBIV Spectrum`;
+
+        } else {
+          // Atmospheric Rayleigh Sky Tint + Solar Corona
+          const k = (lab.sunAlt - 4) / 81;
+          fxCtx.save();
+          const skyG = fxCtx.createLinearGradient(0, 0, 0, h);
+          if (k < 0.28) {
+            skyG.addColorStop(0, 'rgba(194,65,12,0.45)'); skyG.addColorStop(0.6, 'rgba(251,146,60,0.32)'); skyG.addColorStop(1, 'transparent');
+          } else {
+            skyG.addColorStop(0, 'rgba(14,165,233,0.42)'); skyG.addColorStop(0.6, 'rgba(56,189,248,0.20)'); skyG.addColorStop(1, 'transparent');
+          }
+          fxCtx.fillStyle = skyG; fxCtx.fillRect(0, 0, w, h);
+          const sunX = w * (0.18 + k * 0.64), sunY = h * (0.72 - k * 0.54);
+          drawLensFlare(fxCtx, sunX, sunY, 72, t, k < 0.28 ? 'rgba(251,146,60,' : 'rgba(254,240,138,');
+          fxCtx.restore();
+          rd.textContent = k < 0.28 ? `Sun ${lab.sunAlt}° · Sunset Rayleigh Scattering` : `Sun ${lab.sunAlt}° · Blue Sky Scattering`;
+        }
+
       } else if (ch.lab === 'motors') {
         const freq = lab.throttle * 0.22;
         const fire = Math.sin(t * freq * (lab.engineMode==='2stroke'?2:1)) > 0.72;
         if (fire && lab.engineMode !== 'electric') {
-          ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          const fx = lab.engineMode==='2stroke' ? w*0.32 : w*0.68, fy = h*0.36;
-          const fg = ctx.createRadialGradient(fx, fy, 4, fx, fy, 68);
-          fg.addColorStop(0,'#fff'); fg.addColorStop(0.35,'#fb923c'); fg.addColorStop(1,'transparent');
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 68, 0, Math.PI*2); ctx.fill();
-          ctx.restore();
+          drawLensFlare(fxCtx, lab.engineMode==='2stroke' ? w*0.32 : w*0.68, h*0.36, 65, t, 'rgba(251,146,60,');
         }
         rd.textContent = `${lab.engineMode.toUpperCase()} · ${lab.throttle * 65} RPM ${fire && lab.engineMode!=='electric'?'🔥 SPARK!':''}`;
+
       } else if (ch.lab === 'sound') {
-        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3.5; ctx.beginPath();
-        for (let x=0; x<=w; x+=2) { const y = h/2 + Math.sin((x/w)*(lab.freq/110)*Math.PI*2 - t*9)*lab.amp*(h*0.34); if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
-        ctx.stroke();
+        fxCtx.save(); fxCtx.globalCompositeOperation = 'lighter';
+        fxCtx.strokeStyle = 'rgba(34,211,238,0.35)'; fxCtx.lineWidth = 14;
+        fxCtx.beginPath();
+        for (let x=0; x<=w; x+=3) { const y = h*0.3 + Math.sin((x/w)*(lab.freq/110)*Math.PI*2 - t*9)*lab.amp*(h*0.18); if(x===0) fxCtx.moveTo(x,y); else fxCtx.lineTo(x,y); }
+        fxCtx.stroke();
+        fxCtx.strokeStyle = '#e0f2fe'; fxCtx.lineWidth = 3; fxCtx.stroke();
+        fxCtx.restore();
         rd.textContent = `${lab.freq} Hz · Volume ${Math.round(lab.amp*100)}%`;
+
       } else {
         const textMap = {
           gears: `Ratio ${(lab.t2/lab.t1).toFixed(2)}:1 · ${(lab.rpm*lab.t1/lab.t2).toFixed(1)} RPM`,
@@ -935,8 +1161,8 @@
         };
         if (lab.fizz > 0.01) {
           lab.fizz *= 0.985;
-          ctx.fillStyle = `rgba(255,255,255,${lab.fizz.toFixed(2)})`;
-          for (let i=0;i<22;i++) { ctx.beginPath(); ctx.arc(w*0.25+((i*31)%240), h-((t*160+i*25)%h), 6, 0, Math.PI*2); ctx.fill(); }
+          fxCtx.fillStyle = `rgba(255,255,255,${lab.fizz.toFixed(2)})`;
+          for (let i=0;i<28;i++) { fxCtx.beginPath(); fxCtx.arc(w*0.2+((i*37)%340), h-((t*180+i*25)%h), 6, 0, Math.PI*2); fxCtx.fill(); }
         }
         rd.textContent = textMap[ch.lab] || 'Active';
       }
@@ -960,7 +1186,7 @@
     document.getElementById('closeCertBtn').addEventListener('click', () => document.getElementById('certModal').classList.add('hidden'));
     document.getElementById('printCertBtn').addEventListener('click', () => window.print());
 
-    window.addEventListener('resize', () => { if (app.view === 'book') { resizeCastCanvas(); resizeLabCanvas(); } });
+    window.addEventListener('resize', () => { if (app.view === 'book') resizeAllCanvases(); });
     window.addEventListener('load', () => { renderToc(); tick(); });
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
   </script>
