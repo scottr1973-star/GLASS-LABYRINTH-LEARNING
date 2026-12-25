@@ -1,4 +1,4 @@
-const CACHE = 'gl-learning-v5-6';
+const CACHE = 'gl-learning-v5-7';
 const ASSETS = [
   './',
   './index.html',

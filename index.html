@@ -614,19 +614,29 @@
     function fanfare() { [523,659,784,1046].forEach((f,i) => setTimeout(() => chime(f, 0.22), i*85)); }
     function stopVoice() {
       castAudio.pause(); castAudio.currentTime = 0; isSpeaking = false;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       document.getElementById('listenTopBtn').textContent = '🔊 Read Aloud';
       document.getElementById('stageListenBtn').textContent = '▶ Read This Page Aloud';
     }
     function toggleVoice() {
       if (app.view === 'cover') openBook(app.mode);
       if (isSpeaking) { stopVoice(); return; }
-      const src = app.mode === 'older' ? CHAPTERS[app.wingIdx].audio : LITTLE_GAMES[app.littleIdx].voice;
-      castAudio.src = src;
-      castAudio.play().then(() => {
-        isSpeaking = true;
-        document.getElementById('listenTopBtn').textContent = '⏹ Stop Reading';
-        document.getElementById('stageListenBtn').textContent = '⏹ Stop Reading';
-      }).catch(() => {});
+      const item = app.mode === 'older' ? CHAPTERS[app.wingIdx] : LITTLE_GAMES[app.littleIdx];
+      const storyText = `${item.title}. ${item.story || ''} ${item.bigIdea || item.note || ''} Tap Step Inside the 3D Room to explore!`;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(storyText);
+          u.rate = 0.96; u.pitch = 1.05; u.volume = 0.96;
+          u.onend = stopVoice;
+          u.onerror = stopVoice;
+          isSpeaking = true;
+          document.getElementById('listenTopBtn').textContent = '⏹ Stop Reading';
+          document.getElementById('stageListenBtn').textContent = '⏹ Stop Reading';
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (e) {}
+      }
     }
     castAudio.addEventListener('ended', stopVoice);
 
@@ -3082,107 +3092,145 @@
         // Steel mounting backboard
         bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.12), MAT.steel).translateY(2.1).translateZ(-0.28));
 
-        // True Tapered Involute-Profile Gear Generator!
+        // True Symmetric Tapered Involute-Profile Gear Generator (tooth #0 centered at angle 0!)
         function createInvoluteGear(teeth, mod, depth, mat) {
           const pitchR = (teeth * mod) / 2;
-          const addendum = mod * 0.95;
-          const dedendum = mod * 1.15;
+          const addendum = mod * 0.92;
+          const dedendum = mod * 1.12;
           const rootR = Math.max(0.14, pitchR - dedendum);
           const outerR = pitchR + addendum;
           const shape = new THREE.Shape();
           const step = (Math.PI * 2) / teeth;
+          // Symmetric offsets around tooth center so tooth #0 is dead-on angle 0 and valley #0 is dead-on step/2!
           for (let i = 0; i < teeth; i++) {
-            const a0 = i * step;
-            const aRoot1 = a0 + step * 0.08;
-            const aPitch1 = a0 + step * 0.21;
-            const aTip1 = a0 + step * 0.32; // tapered narrower tip!
-            const aTip2 = a0 + step * 0.50;
-            const aPitch2 = a0 + step * 0.61;
-            const aRoot2 = a0 + step * 0.74;
+            const c = i * step;
             const pts = [
-              [Math.cos(aRoot1) * rootR, Math.sin(aRoot1) * rootR],
-              [Math.cos(aPitch1) * pitchR, Math.sin(aPitch1) * pitchR],
-              [Math.cos(aTip1) * outerR, Math.sin(aTip1) * outerR],
-              [Math.cos(aTip2) * outerR, Math.sin(aTip2) * outerR],
-              [Math.cos(aPitch2) * pitchR, Math.sin(aPitch2) * pitchR],
-              [Math.cos(aRoot2) * rootR, Math.sin(aRoot2) * rootR]
-            ];
+              [c - step * 0.34, rootR],
+              [c - step * 0.24, pitchR],
+              [c - step * 0.13, outerR],
+              [c + step * 0.13, outerR],
+              [c + step * 0.24, pitchR],
+              [c + step * 0.34, rootR]
+            ].map(([ang, rad]) => [Math.cos(ang) * rad, Math.sin(ang) * rad]);
             if (i === 0) shape.moveTo(pts[0][0], pts[0][1]);
             else shape.lineTo(pts[0][0], pts[0][1]);
             for (let k = 1; k < pts.length; k++) shape.lineTo(pts[k][0], pts[k][1]);
           }
           shape.closePath();
-          // Central shaft bore hole
           const bore = new THREE.Path(); bore.absarc(0, 0, Math.min(0.11, rootR * 0.35), 0, Math.PI * 2, true);
           shape.holes.push(bore);
-          // Spoked lightening holes on larger gears
           if (rootR > 0.52) {
             for (let h = 0; h < 6; h++) {
               const ha = (h / 6) * Math.PI * 2;
               const hole = new THREE.Path();
-              hole.absarc(Math.cos(ha) * rootR * 0.56, Math.sin(ha) * rootR * 0.56, rootR * 0.16, 0, Math.PI * 2, true);
+              hole.absarc(Math.cos(ha) * rootR * 0.56, Math.sin(ha) * rootR * 0.56, rootR * 0.15, 0, Math.PI * 2, true);
               shape.holes.push(hole);
             }
           }
-          const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2 });
+          const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2 });
           geo.translate(0, 0, -depth / 2);
           const grp = new THREE.Group();
           const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; grp.add(mesh);
-          // Raised hub collar + brass axle pin
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(0.22, rootR * 0.5), Math.min(0.22, rootR * 0.5), depth + 0.09, 18), MAT.darkBrass);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(0.22, rootR * 0.48), Math.min(0.22, rootR * 0.48), depth + 0.09, 18), MAT.darkBrass);
           hub.rotation.x = Math.PI / 2; grp.add(hub);
           const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, depth + 0.24, 14), MAT.steel);
           pin.rotation.x = Math.PI / 2; grp.add(pin);
-          return { grp, pitchR };
+          return { grp, pitchR, addendum, dedendum };
         }
 
         const gm = game.gearMode || '2to1';
         if (gm === 'rack') {
-          // RACK & PINION (Rotary -> Linear Motion!)
+          // PRECISION MESHING RACK & PINION (Rotary -> Linear Motion!)
           const mod = 0.095, z1 = 14;
           const p = createInvoluteGear(z1, mod, 0.24, MAT.brass);
-          p.grp.position.set(0, 2.38, 0.02);
+          const pinY = 2.42;
+          p.grp.position.set(0, pinY, 0.04);
           bench.add(p.grp);
-          // Linear toothed brass rack bar meshing right beneath the pinion!
-          const rackGrp = new THREE.Group(); rackGrp.position.set(0, 2.38 - p.pitchR - 0.16, 0.02);
-          rackGrp.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 0.24), MAT.copper));
+          // Linear toothed rack positioned at exact pitch-line tangency below the pinion!
           const pitch = Math.PI * mod;
-          for (let i = -5; i <= 5; i++) {
-            const tooth = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.095, 0.18, 4), MAT.copper);
-            tooth.rotation.y = Math.PI / 4;
-            tooth.position.set(i * pitch, 0.17, 0);
+          const rackGrp = new THREE.Group();
+          // Pitch line of pinion is at y = pinY - p.pitchR; rack teeth rise from root (-dedendum) to tip (+addendum) around pitch line
+          const pitchLineY = pinY - p.pitchR;
+          rackGrp.position.set(0, pitchLineY, 0.04);
+          // Solid base bar sitting below the root line
+          const barH = 0.22;
+          const barMesh = new THREE.Mesh(new THREE.BoxGeometry(3.6, barH, 0.24), MAT.copper);
+          barMesh.position.y = -p.dedendum - barH / 2;
+          rackGrp.add(barMesh);
+          // Tapered involute rack teeth spaced at exact pitch, offset by half-pitch so pinion tooth at -PI/2 drops right into a valley!
+          const toothH = p.addendum + p.dedendum;
+          for (let i = -6; i <= 5; i++) {
+            const tx = (i + 0.5) * pitch;
+            const tShape = new THREE.Shape();
+            const wBase = pitch * 0.34, wTip = pitch * 0.16;
+            tShape.moveTo(-wBase, -p.dedendum);
+            tShape.lineTo(-wTip, p.addendum);
+            tShape.lineTo(wTip, p.addendum);
+            tShape.lineTo(wBase, -p.dedendum);
+            tShape.closePath();
+            const tGeo = new THREE.ExtrudeGeometry(tShape, { depth: 0.22, bevelEnabled: false });
+            tGeo.translate(0, 0, -0.11);
+            const tooth = new THREE.Mesh(tGeo, MAT.copper);
+            tooth.position.x = tx;
             rackGrp.add(tooth);
           }
           bench.add(rackGrp);
           game.refs.g1 = p.grp; game.refs.rackGrp = rackGrp; game.refs.rackPitchR = p.pitchR; game.refs.g2 = null; game.refs.wormScrew = null;
         } else if (gm === 'worm') {
-          // WORM & WORM WHEEL (90° Axis, 24:1 High Torque, Self-Locking!)
+          // TRUE CONTINUOUS 3D HELICAL SPIRAL WORM & WORM WHEEL (24:1 High Torque, Self-Locking!)
           const mod = 0.085, zW = 24;
           const wheel = createInvoluteGear(zW, mod, 0.22, MAT.copper);
-          wheel.grp.position.set(0, 1.85, 0.02);
+          const wheelY = 1.82;
+          wheel.grp.position.set(0, wheelY, 0.04);
           bench.add(wheel.grp);
-          // Helical Brass Worm Screw sitting horizontally above the wheel!
-          const wormGrp = new THREE.Group(); wormGrp.position.set(0, 1.85 + wheel.pitchR + 0.22, 0.02);
-          const wShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 16), MAT.steel);
-          wShaft.rotation.z = Math.PI / 2; wormGrp.add(wShaft);
-          for (let tIdx = -4; tIdx <= 4; tIdx++) {
-            const thread = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.052, 10, 22), MAT.brass);
-            thread.rotation.y = Math.PI / 2; thread.rotation.x = 0.18;
-            thread.position.x = tIdx * 0.16;
-            wormGrp.add(thread);
+
+          // True Helical Spiral Worm Screw sitting tangentially right above the worm wheel!
+          const pitch = Math.PI * mod; // exact axial lead per revolution = wheel tooth circular pitch!
+          const wormPitchR = 0.19;
+          const wormGrp = new THREE.Group();
+          wormGrp.position.set(0, wheelY + wheel.pitchR + wormPitchR - mod * 0.15, 0.04);
+          const wShaft = new THREE.Mesh(new THREE.CylinderGeometry(wormPitchR - mod * 0.65, wormPitchR - mod * 0.65, 2.35, 20), MAT.steel);
+          wShaft.rotation.z = Math.PI / 2;
+          wormGrp.add(wShaft);
+
+          // Continuous 3D Helical Spiral Curve (6 full smooth turns!)
+          const turns = 6;
+          const totalLen = turns * pitch;
+          const helixPts = [];
+          const segs = 240;
+          for (let i = 0; i <= segs; i++) {
+            const u = i / segs;
+            const ang = u * turns * Math.PI * 2;
+            const x = -totalLen / 2 + u * totalLen;
+            const y = Math.cos(ang) * wormPitchR;
+            const z = Math.sin(ang) * wormPitchR;
+            helixPts.push(new THREE.Vector3(x, y, z));
           }
+          const helixCurve = new THREE.CatmullRomCurve3(helixPts);
+          const threadGeo = new THREE.TubeGeometry(helixCurve, 220, mod * 0.56, 12, false);
+          const threadMesh = new THREE.Mesh(threadGeo, MAT.brass);
+          threadMesh.castShadow = true;
+          wormGrp.add(threadMesh);
+
+          // Bearing blocks holding the worm shaft ends
+          [-1.12, 1.12].forEach(bx => {
+            const brg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.34), MAT.darkBrass);
+            brg.position.set(bx, wheelY + wheel.pitchR + wormPitchR - mod * 0.15, 0.04);
+            bench.add(brg);
+          });
+
           bench.add(wormGrp);
           game.refs.g1 = null; game.refs.g2 = wheel.grp; game.refs.wormScrew = wormGrp; game.refs.rackGrp = null;
         } else {
-          // PRECISION MESHING SPUR GEARS (2:1, 3:1, or 1:2 Overdrive!)
+          // PRECISION TANGENTIAL MESHING SPUR GEARS (2:1, 3:1, or 1:2 Overdrive!)
           const cfg = gm === '3to1' ? { z1: 10, z2: 30, mod: 0.068 }
                     : gm === '1to2' ? { z1: 24, z2: 12, mod: 0.078 }
                     : { z1: 12, z2: 24, mod: 0.082 };
           const g1 = createInvoluteGear(cfg.z1, cfg.mod, 0.22, MAT.brass);
           const g2 = createInvoluteGear(cfg.z2, cfg.mod, 0.22, MAT.copper);
-          const centerDist = cfg.mod * (cfg.z1 + cfg.z2) / 2;
-          g1.grp.position.set(-centerDist * 0.45, 2.02, 0.02);
-          g2.grp.position.set(centerDist * 0.55, 2.02, 0.02);
+          const centerDist = g1.pitchR + g2.pitchR; // exact tangential pitch-circle distance!
+          g1.grp.position.set(-centerDist * 0.5, 2.02, 0.04);
+          g2.grp.position.set(centerDist * 0.5, 2.02, 0.04);
           bench.add(g1.grp); bench.add(g2.grp);
           game.refs.g1 = g1.grp; game.refs.g2 = g2.grp; game.refs.gearCfg = cfg;
           game.refs.rackGrp = null; game.refs.wormScrew = null;
@@ -4171,9 +4219,21 @@
           });
         }
         if (game.refs.colorOrbs) {
-          game.refs.colorOrbs.forEach((o, i) => { o.position.y = 1.15 + Math.sin(t * 2.4 + i * 1.4) * 0.12; });
+          game.refs.colorOrbs.forEach((o, i) => {
+            const m = o.mesh || o;
+            m.position.y = 1.22 + Math.sin(t * 2.4 + i * 1.4) * 0.11;
+            o.cool = Math.max(0, (o.cool || 0) - dt);
+            if (o.def && o.cool <= 0 && Math.hypot(game.pos.x - o.def.x, game.pos.z - o.def.z) < 1.15) {
+              o.cool = 1.35;
+              triggerPrimaryMix(o.def.id);
+            }
+          });
         }
-        rd.textContent = litCount === 7 ? '🌈 FULL RAINBOW!' : `${litCount}/7 Colors`;
+        if (game.refs.mixOrb) {
+          game.refs.mixOrb.rotation.y += dt * 1.4;
+          game.refs.mixOrb.position.y = 1.25 + Math.sin(t * 3.0) * 0.08;
+        }
+        rd.textContent = game.mixResultName || (litCount === 7 ? '🌈 FULL RAINBOW!' : `${litCount}/7 Colors`);
 
       } else if (game.roomType === 'little_pond') {
         ban.classList.add('hidden');
@@ -4192,7 +4252,14 @@
             }
           });
         }
-        rd.textContent = `Fireflies: ${game.pondCount} · ${game.pondToy === 'duck' ? 'Duck Floats!' : 'Pebble Sinks!'}`;
+        if (game.refs.pondCrystals) {
+          game.refs.pondCrystals.forEach((c) => {
+            const lit = c.idx < game.pondCount;
+            c.mesh.position.y = 0.56 + (lit ? Math.sin(t * 4 + c.idx) * 0.09 : 0);
+            c.mat.emissiveIntensity = lit ? 1.35 : 0.22;
+          });
+        }
+        rd.textContent = `Crystals: ${game.pondCount}/${game.pondTarget} · ${game.pondToy === 'duck' ? 'Duck Floats!' : 'Pebble Sinks!'}`;
 
       } else if (game.roomType === 'little_music') {
         ban.classList.add('hidden');
@@ -4301,19 +4368,19 @@
         game.gearAngle += rps * dt;
         const gm = game.gearMode || '2to1';
         if (gm === 'rack' && game.refs.g1 && game.refs.rackGrp) {
-          const osc = Math.sin(game.gearAngle * 0.45) * 1.35;
-          game.refs.g1.rotation.z = -osc / (game.refs.rackPitchR || 0.66);
+          const osc = Math.sin(game.gearAngle * 0.45) * 1.15;
+          game.refs.g1.rotation.z = -Math.PI / 2 - osc / (game.refs.rackPitchR || 0.665);
           game.refs.rackGrp.position.x = osc;
           rd.textContent = `Rack & Pinion · Rotary ⇒ Linear`;
         } else if (gm === 'worm' && game.refs.wormScrew && game.refs.g2) {
-          game.refs.wormScrew.rotation.x = game.gearAngle * 2.4;
-          game.refs.g2.rotation.z = -game.gearAngle * (2.4 / 24);
-          rd.textContent = `Worm 24:1 · Self-Locking High Torque`;
+          game.refs.wormScrew.rotation.x = game.gearAngle * 3.0;
+          game.refs.g2.rotation.z = (Math.PI / 24) - game.gearAngle * (3.0 / 24);
+          rd.textContent = `Helical Worm 24:1 · Self-Locking High Torque`;
         } else if (game.refs.g1 && game.refs.g2) {
           const cfg = game.refs.gearCfg || { z1: 12, z2: 24 };
           const ratio = cfg.z1 / cfg.z2;
           game.refs.g1.rotation.z = game.gearAngle;
-          game.refs.g2.rotation.z = -game.gearAngle * ratio + (Math.PI / cfg.z2);
+          game.refs.g2.rotation.z = Math.PI + (Math.PI / cfg.z2) - game.gearAngle * ratio;
           rd.textContent = `${cfg.z1}T → ${cfg.z2}T · Out: ${(game.gearRpm * ratio).toFixed(1)} RPM`;
         }
       }
