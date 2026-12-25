@@ -943,10 +943,10 @@
     const CANON_CHARACTERS = {
       octavius:   { name: 'Captain Octavius', icon: '🐙', height: 1.45, audio: './audio/octavius_astrolabe.mp3', role: 'Master Navigator' },
       glim:       { name: 'Glim',             icon: '✨', height: 1.95, audio: './audio/voice_glim.mp3',         role: 'Labyrinth Lantern Guide' },
-      balthazar:  { name: 'Balthazar',        icon: '🦉', height: 1.50, audio: './audio/voice_balthazar.mp3',    role: 'Clockwork Master' },
-      vexel:      { name: 'Vexel',            icon: '⚡', height: 1.42, audio: './audio/voice_vexel.mp3',        role: 'Spark & Circuit Trickster' },
-      lumia:      { name: 'Lumia',            icon: '💡', height: 1.38, audio: './audio/voice_lumia.mp3',        role: 'Logic & Signal Keeper' },
-      tumble:     { name: 'Tumble',           icon: '🌿', height: 1.28, audio: './audio/voice_tumble.mp3',       role: 'Botanical Explorer' },
+      balthazar:  { name: 'Balthazar',        icon: '🐸', height: 1.50, audio: './audio/voice_balthazar.mp3',    role: 'Clockwork Master' },
+      vexel:      { name: 'Vexel',            icon: '🐱', height: 1.42, audio: './audio/voice_vexel.mp3',        role: 'Spark & Circuit Trickster' },
+      lumia:      { name: 'Lumia',            icon: '🦋', height: 1.38, audio: './audio/voice_lumia.mp3',        role: 'Logic & Signal Keeper' },
+      tumble:     { name: 'Tumble',           icon: '🍄', height: 1.28, audio: './audio/voice_tumble.mp3',       role: 'Botanical Explorer' },
       everly:     { name: 'Everly',           icon: '🦩', height: 1.02, audio: './audio/voice_everly.mp3',       role: 'Emu Trailblazer' },
       skyler:     { name: 'Skyler',           icon: '🦢', height: 1.48, audio: './audio/voice_skyler.mp3',       role: 'Swan Star Navigator' },
       hazel:      { name: 'Hazel',            icon: '🦔', height: 1.12, audio: './audio/voice_hazel.mp3',        role: 'Hedgehog Clockwork Seeker' },
@@ -1199,56 +1199,84 @@
       a.fadeIn(0.16).play(); obj.cur = a;
     }
 
-    // True Articulated 8-Tentacle Brass-Compass Captain Octavius (Moonskai biorig — ZERO old V5 humanoid frame!)
+    // =========================================================================
+    // TRUE ARTICULATED 3D CREATURE RIGS (v5.6 — ZERO old V5 humanoid frames!)
+    // Replaces old humanoid V5_LOD1_Mesh frames for Octavius, Balthazar, Lumia,
+    // Tumble, and Vexel while keeping all 7 high-res R08/R09/R10 sculpt GLBs.
+    // =========================================================================
+
     function buildCaptainOctaviusRig(targetH = 1.45) {
       const root = new THREE.Group();
       const bodyGrp = new THREE.Group();
       bodyGrp.position.y = 0.72;
       root.add(bodyGrp);
 
-      const skinMat = new THREE.MeshPhysicalMaterial({ color: 0x9f2b4e, roughness: 0.34, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.22 });
-      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xe8a598, roughness: 0.45 });
-      const coatMat = new THREE.MeshPhysicalMaterial({ color: 0x16324f, roughness: 0.52, metalness: 0.12 });
-      const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.12 });
-      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.05 });
+      // Canon luminous teal-turquoise octopus skin + glowing bioluminescent spots
+      const skinMat = new THREE.MeshPhysicalMaterial({ color: 0x16a8bc, emissive: 0x063d4a, emissiveIntensity: 0.45, roughness: 0.24, metalness: 0.06, clearcoat: 0.75, clearcoatRoughness: 0.16 });
+      const spotMat = new THREE.MeshStandardMaterial({ color: 0x7ef9ff, emissive: 0x22d3ee, emissiveIntensity: 0.75, roughness: 0.2 });
+      const coatMat = new THREE.MeshPhysicalMaterial({ color: 0x142c4c, roughness: 0.48, metalness: 0.14 });
+      const eyeGold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.35, roughness: 0.15 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0b1020, roughness: 0.04 });
 
-      // Rounded Octopus Mantle Head + Torso
-      const mantle = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 20), skinMat);
-      mantle.scale.set(1.0, 1.18, 1.05); mantle.position.set(0, 0.36, -0.02); mantle.castShadow = true;
+      // Rounded Octopus Mantle Head
+      const mantle = new THREE.Mesh(new THREE.SphereGeometry(0.33, 28, 22), skinMat);
+      mantle.scale.set(1.02, 1.22, 1.06); mantle.position.set(0, 0.38, -0.02); mantle.castShadow = true;
       bodyGrp.add(mantle);
 
-      // Navy Brass-Buttoned Navigator Vest Collar
-      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 0.34, 20), coatMat);
-      vest.position.y = 0.02; vest.castShadow = true; bodyGrp.add(vest);
-      const compassBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 18), MAT.brass);
-      compassBadge.rotation.x = Math.PI / 2; compassBadge.position.set(0, 0.04, 0.27); bodyGrp.add(compassBadge);
-
-      // Expressive Eyes + Brass Monocle
-      [-0.13, 0.13].forEach((ex, i) => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 14), eyeWhite);
-        eye.position.set(ex, 0.32, 0.26); bodyGrp.add(eye);
-        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), pupilMat);
-        pup.position.set(ex, 0.32, 0.325); bodyGrp.add(pup);
-        if (i === 1) {
-          const mono = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.014, 10, 24), MAT.brass);
-          mono.position.set(ex, 0.32, 0.32); bodyGrp.add(mono);
-        }
+      // Glowing bioluminescent freckles on mantle
+      [[-0.22, 0.48, 0.14], [0.22, 0.48, 0.14], [-0.16, 0.58, 0.18], [0.16, 0.58, 0.18], [0, 0.62, 0.22]].forEach(([x,y,z]) => {
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), spotMat);
+        sp.position.set(x, y, z); bodyGrp.add(sp);
       });
 
-      // Captain's Brass-Trimmed Tricorn Hat + Glowing Compass Crest
-      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.06, 3), coatMat);
-      hatBrim.position.set(0, 0.68, 0); hatBrim.rotation.y = Math.PI; hatBrim.castShadow = true; bodyGrp.add(hatBrim);
-      const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.22, 16), coatMat);
-      hatCrown.position.set(0, 0.78, 0); bodyGrp.add(hatCrown);
-      const hatCrest = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.018, 8, 20), MAT.brass);
-      hatCrest.position.set(0, 0.78, 0.24); bodyGrp.add(hatCrest);
+      // Navy Brass-Buttoned Captain's Jacket & Gold Epaulettes
+      const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.36, 22), coatMat);
+      coat.position.y = 0.02; coat.castShadow = true; bodyGrp.add(coat);
+      [-0.27, 0.27].forEach(ex => {
+        const ep = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.12), MAT.brass);
+        ep.position.set(ex, 0.18, 0); bodyGrp.add(ep);
+      });
+      [-0.08, 0.08].forEach(bx => {
+        [0.09, -0.02].forEach(by => {
+          const btn = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), MAT.brass);
+          btn.position.set(bx, by, 0.28); bodyGrp.add(btn);
+        });
+      });
 
-      // 8 Multi-Segment Articulated Tentacles (animated live at 60 FPS!)
+      // Large Expressive Amber Octopus Eyes + Brass Rim
+      [-0.135, 0.135].forEach((ex) => {
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 16), eyeGold);
+        iris.position.set(ex, 0.32, 0.27); bodyGrp.add(iris);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), pupilMat);
+        pup.position.set(ex, 0.32, 0.335); bodyGrp.add(pup);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        glint.position.set(ex + 0.022, 0.345, 0.375); bodyGrp.add(glint);
+      });
+
+      // Signature Brass Astrolabe / Armillary Hat
+      const hatGrp = new THREE.Group();
+      hatGrp.position.set(0, 0.72, 0);
+      bodyGrp.add(hatGrp);
+      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.40, 0.045, 28), MAT.brass);
+      hatGrp.add(hatBrim);
+      const domeRings = new THREE.Group();
+      domeRings.position.y = 0.16;
+      hatGrp.add(domeRings);
+      [0, Math.PI / 3, (2 * Math.PI) / 3].forEach(ry => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 28), MAT.brass);
+        ring.rotation.y = ry; domeRings.add(ring);
+      });
+      const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.016, 10, 28), MAT.brass);
+      eqRing.rotation.x = Math.PI / 2; domeRings.add(eqRing);
+      const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.065), spotMat);
+      domeRings.add(starCore);
+
+      // 8 Multi-Segment Curling Octopus Tentacles (ZERO human legs!)
       const tentacles = [];
       for (let i = 0; i < 8; i++) {
         const ang = (i / 8) * Math.PI * 2;
         const basePivot = new THREE.Group();
-        basePivot.position.set(Math.cos(ang) * 0.22, -0.10, Math.sin(ang) * 0.22);
+        basePivot.position.set(Math.cos(ang) * 0.22, -0.14, Math.sin(ang) * 0.22);
         basePivot.rotation.y = -ang;
         bodyGrp.add(basePivot);
 
@@ -1256,39 +1284,37 @@
         let parent = basePivot;
         for (let s = 0; s < 4; s++) {
           const piv = new THREE.Group();
-          if (s > 0) piv.position.set(0.16, -0.12, 0);
-          const rTop = 0.068 * (1 - s * 0.18);
-          const rBot = 0.052 * (1 - s * 0.18);
-          const segMesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.22, 10), skinMat);
-          segMesh.position.set(0.08, -0.06, 0);
-          segMesh.rotation.z = Math.PI * 0.32;
+          if (s > 0) piv.position.set(0.15, -0.13, 0);
+          const rTop = 0.066 * (1 - s * 0.19);
+          const rBot = 0.050 * (1 - s * 0.19);
+          const segMesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.22, 12), skinMat);
+          segMesh.position.set(0.075, -0.065, 0);
+          segMesh.rotation.z = Math.PI * 0.28;
           segMesh.castShadow = true;
           piv.add(segMesh);
-          const sucker = new THREE.Mesh(new THREE.SphereGeometry(rBot * 0.48, 8, 8), bellyMat);
-          sucker.position.set(0.08, -0.10, 0);
+          const sucker = new THREE.Mesh(new THREE.SphereGeometry(rBot * 0.45, 8, 8), spotMat);
+          sucker.position.set(0.075, -0.105, 0);
           piv.add(sucker);
           parent.add(piv);
           segs.push(piv);
           parent = piv;
         }
-        tentacles.push({ base: basePivot, segs, phase: i * 0.8 });
+        tentacles.push({ base: basePivot, segs, phase: i * 0.78 });
       }
 
-      // Scale cleanly to targetH
-      const sc = targetH / 1.65;
+      const sc = targetH / 1.72;
       root.scale.setScalar(sc);
 
-      // Custom AnimationMixer-compatible procedural updater!
       let elapsed = 0;
       const mixer = {
         update(dt) {
           elapsed += dt;
-          bodyGrp.position.y = 0.74 + Math.sin(elapsed * 2.4) * 0.05;
-          mantle.rotation.z = Math.sin(elapsed * 1.6) * 0.05;
-          tentacles.forEach((tc, idx) => {
+          bodyGrp.position.y = 0.74 + Math.sin(elapsed * 2.3) * 0.045;
+          domeRings.rotation.y = elapsed * 0.9;
+          tentacles.forEach((tc) => {
             tc.segs.forEach((seg, s) => {
-              seg.rotation.z = Math.sin(elapsed * 3.2 + tc.phase - s * 0.65) * (0.18 + s * 0.08);
-              seg.rotation.y = Math.cos(elapsed * 2.2 + tc.phase - s * 0.5) * 0.14;
+              seg.rotation.z = Math.sin(elapsed * 3.0 + tc.phase - s * 0.6) * (0.16 + s * 0.08);
+              seg.rotation.y = Math.cos(elapsed * 2.1 + tc.phase - s * 0.45) * 0.13;
             });
           });
         }
@@ -1296,8 +1322,345 @@
       return { id: 'octavius', root, mixer, actions: {}, cur: null };
     }
 
+    function buildBalthazarRig(targetH = 1.50) {
+      // Balthazar the Clockwork-Glass Frog Baron (plump frog silhouette, brass gears, NO humanoid frame!)
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.56;
+      root.add(bodyGrp);
+
+      const frogMat = new THREE.MeshPhysicalMaterial({ color: 0x1b8a5a, roughness: 0.22, metalness: 0.08, clearcoat: 0.85, clearcoatRoughness: 0.14 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.38 });
+      const vestMat = new THREE.MeshStandardMaterial({ color: 0x581c4a, roughness: 0.55, metalness: 0.12 });
+      const eyeGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.3, roughness: 0.12 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0b1020, roughness: 0.05 });
+
+      // Wide Plump Frog Body + Breathing Throat Pouch
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.42, 26, 20), frogMat);
+      torso.scale.set(1.12, 0.92, 1.05); torso.castShadow = true; bodyGrp.add(torso);
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 18), bellyMat);
+      belly.scale.set(0.95, 0.85, 0.65); belly.position.set(0, -0.05, 0.24); bodyGrp.add(belly);
+      const throat = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), bellyMat);
+      throat.position.set(0, 0.18, 0.30); bodyGrp.add(throat);
+
+      // Baron Velvet Waistcoat Collar & Brass Pocket Watch
+      const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.43, 0.26, 22, 1, true, Math.PI * 0.22, Math.PI * 1.56), vestMat);
+      vest.position.set(0, -0.02, 0); bodyGrp.add(vest);
+      const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 18), MAT.brass);
+      watch.rotation.x = Math.PI / 2; watch.position.set(0.20, -0.04, 0.36); bodyGrp.add(watch);
+
+      // Wide Frog Head + Iconic Bulging Top Frog Eyes + Brass Monocle
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), frogMat);
+      head.scale.set(1.22, 0.72, 1.05); head.position.set(0, 0.36, 0.08); head.castShadow = true; bodyGrp.add(head);
+      [-0.22, 0.22].forEach((ex, idx) => {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 16), frogMat);
+        dome.position.set(ex, 0.56, 0.18); bodyGrp.add(dome);
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), eyeGold);
+        iris.position.set(ex, 0.56, 0.25); bodyGrp.add(iris);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), pupilMat);
+        pup.position.set(ex, 0.56, 0.32); bodyGrp.add(pup);
+        if (idx === 1) {
+          const mono = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 10, 24), MAT.brass);
+          mono.position.set(ex, 0.56, 0.31); bodyGrp.add(mono);
+        }
+      });
+
+      // Baron Brass Clockwork Top-Hat + Spinning Back Gear
+      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.035, 22), vestMat);
+      hatBrim.position.set(0, 0.64, 0.04); bodyGrp.add(hatBrim);
+      const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.26, 20), vestMat);
+      hatTop.position.set(0, 0.77, 0.04); bodyGrp.add(hatTop);
+      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.212, 0.215, 0.05, 20), MAT.brass);
+      hatBand.position.set(0, 0.68, 0.04); bodyGrp.add(hatBand);
+
+      const backGear = new THREE.Group();
+      backGear.position.set(0, 0.15, -0.46);
+      bodyGrp.add(backGear);
+      backGear.add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 10, 24), MAT.brass));
+      for (let t = 0; t < 10; t++) {
+        const a = (t / 10) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.08, 0.045), MAT.brass);
+        tooth.position.set(Math.cos(a) * 0.26, Math.sin(a) * 0.26, 0);
+        tooth.rotation.z = a;
+        backGear.add(tooth);
+      }
+
+      // Bent Frog Hind Legs & Webbed Feet + Short Front Frog Arms
+      [-1, 1].forEach(s => {
+        const thigh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), frogMat);
+        thigh.scale.set(0.85, 0.72, 1.35); thigh.position.set(s * 0.38, -0.26, -0.05); bodyGrp.add(thigh);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.06, 6), frogMat);
+        foot.position.set(s * 0.42, -0.50, 0.14); bodyGrp.add(foot);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.32, 10), frogMat);
+        arm.position.set(s * 0.42, 0.02, 0.18); arm.rotation.z = s * 0.45; arm.rotation.x = 0.35; bodyGrp.add(arm);
+      });
+
+      const sc = targetH / 1.48;
+      root.scale.setScalar(sc);
+
+      let elapsed = 0;
+      const mixer = {
+        update(dt) {
+          elapsed += dt;
+          throat.scale.setScalar(1 + Math.sin(elapsed * 2.8) * 0.12);
+          backGear.rotation.z = elapsed * 1.1;
+          bodyGrp.position.y = 0.56 + Math.abs(Math.sin(elapsed * 1.8)) * 0.04;
+        }
+      };
+      return { id: 'balthazar', root, mixer, actions: {}, cur: null };
+    }
+
+    function buildLumiaRig(targetH = 1.38) {
+      // Lumia the Stained-Glass Moth Oracle (hovering moth with 4 flapping stained-glass wings — ZERO humanoid legs!)
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.88;
+      root.add(bodyGrp);
+
+      const furMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0x78350f, emissiveIntensity: 0.25, roughness: 0.6 });
+      const abdMat = new THREE.MeshPhysicalMaterial({ color: 0x3b0764, emissive: 0x6d28d9, emissiveIntensity: 0.45, roughness: 0.35 });
+      const wingCyan = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, transparent: true, opacity: 0.82, roughness: 0.12, side: THREE.DoubleSide });
+      const wingViolet = new THREE.MeshPhysicalMaterial({ color: 0xc084fc, emissive: 0x7c3aed, emissiveIntensity: 0.55, transparent: true, opacity: 0.82, roughness: 0.12, side: THREE.DoubleSide });
+      const wingGold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.65, roughness: 0.2, side: THREE.DoubleSide });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.05 });
+
+      // Fluffy Moth Thorax, Tapered Glowing Abdomen & Cute Head
+      const thorax = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), furMat);
+      thorax.scale.set(1.0, 1.12, 0.95); bodyGrp.add(thorax);
+      const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 16), abdMat);
+      abdomen.scale.set(0.85, 1.45, 0.85); abdomen.position.set(0, -0.32, -0.04); bodyGrp.add(abdomen);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 16), furMat);
+      head.position.set(0, 0.28, 0.05); bodyGrp.add(head);
+
+      [-0.08, 0.08].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), eyeMat);
+        eye.position.set(ex, 0.29, 0.18); bodyGrp.add(eye);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        glint.position.set(ex + 0.018, 0.31, 0.225); bodyGrp.add(glint);
+        // Feathery Golden Moth Antennae
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 0.34, 8), MAT.brass);
+        ant.position.set(ex * 1.4, 0.50, 0.06); ant.rotation.z = -ex * 3.8; bodyGrp.add(ant);
+        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 8), wingGold);
+        plume.position.set(ex * 2.1, 0.64, 0.06); plume.rotation.z = -ex * 3.8; bodyGrp.add(plume);
+      });
+
+      // 4 Large Articulated Stained-Glass Moth Wings
+      const wings = [];
+      [-1, 1].forEach(side => {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 0.14, 0.08, -0.06);
+        bodyGrp.add(pivot);
+
+        const upperWing = new THREE.Mesh(new THREE.CircleGeometry(0.46, 20), wingViolet);
+        upperWing.scale.set(1.25, 0.82, 1);
+        upperWing.position.set(side * 0.44, 0.16, 0);
+        upperWing.rotation.z = side * 0.22;
+        pivot.add(upperWing);
+
+        const upperRim = new THREE.Mesh(new THREE.RingGeometry(0.43, 0.47, 20), MAT.brass);
+        upperRim.scale.copy(upperWing.scale); upperRim.position.copy(upperWing.position); upperRim.rotation.copy(upperWing.rotation);
+        pivot.add(upperRim);
+
+        const eyeSpot = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), wingGold);
+        eyeSpot.position.set(side * 0.52, 0.20, 0.015);
+        pivot.add(eyeSpot);
+
+        const lowerWing = new THREE.Mesh(new THREE.CircleGeometry(0.32, 18), wingCyan);
+        lowerWing.scale.set(1.05, 0.92, 1);
+        lowerWing.position.set(side * 0.32, -0.22, -0.01);
+        lowerWing.rotation.z = -side * 0.25;
+        pivot.add(lowerWing);
+
+        wings.push({ pivot, side });
+      });
+
+      // Glowing Constellation Halo Behind Head
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.014, 10, 28), wingGold);
+      halo.position.set(0, 0.34, -0.14); bodyGrp.add(halo);
+
+      const sc = targetH / 1.55;
+      root.scale.setScalar(sc);
+
+      let elapsed = 0;
+      const mixer = {
+        update(dt) {
+          elapsed += dt;
+          bodyGrp.position.y = 0.88 + Math.sin(elapsed * 2.6) * 0.09;
+          halo.rotation.z = elapsed * 0.8;
+          wings.forEach(w => {
+            w.pivot.rotation.y = w.side * (0.28 + Math.sin(elapsed * 5.2) * 0.38);
+          });
+        }
+      };
+      return { id: 'lumia', root, mixer, actions: {}, cur: null };
+    }
+
+    function buildTumbleRig(targetH = 1.28) {
+      // Tumble the Mirror-Faced Mushroom Nomad (wide mushroom cap, mirror face, mossy satchel — ZERO humanoid frame!)
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.45;
+      root.add(bodyGrp);
+
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0xf5ecd8, roughness: 0.62 });
+      const capMat = new THREE.MeshPhysicalMaterial({ color: 0xc2410c, roughness: 0.34, clearcoat: 0.45 });
+      const spotMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.25 });
+      const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, metalness: 0.88, roughness: 0.08, clearcoat: 1.0 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.05 });
+
+      // Cozy Tapered Mushroom Stem Body
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.34, 0.66, 22), stemMat);
+      stem.castShadow = true; bodyGrp.add(stem);
+
+      // Shimmering Mirror-Glass Face Plate + Friendly Eyes
+      const facePlate = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), mirrorMat);
+      facePlate.position.set(0, 0.08, 0.295); bodyGrp.add(facePlate);
+      const faceRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 24), MAT.brass);
+      faceRim.position.set(0, 0.08, 0.298); bodyGrp.add(faceRim);
+      [-0.075, 0.075].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), eyeMat);
+        eye.position.set(ex, 0.11, 0.31); bodyGrp.add(eye);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        glint.position.set(ex + 0.012, 0.125, 0.34); bodyGrp.add(glint);
+      });
+
+      // Wide Domed Toadstool Cap with Luminous Spots & Sprouting Leaves
+      const capGrp = new THREE.Group();
+      capGrp.position.y = 0.36;
+      bodyGrp.add(capGrp);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.58, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
+      cap.scale.set(1.08, 0.82, 1.08); cap.castShadow = true; capGrp.add(cap);
+      const gills = new THREE.Mesh(new THREE.CircleGeometry(0.60, 24), stemMat);
+      gills.rotation.x = Math.PI / 2; gills.position.y = 0.01; capGrp.add(gills);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), spotMat);
+        sp.scale.set(1, 0.45, 1);
+        sp.position.set(Math.cos(a) * 0.36, 0.30 + (i % 2) * 0.08, Math.sin(a) * 0.36);
+        capGrp.add(sp);
+      }
+      // Cute Sprouting Botanical Leaf on Cap Top
+      const sprout = new THREE.Group();
+      sprout.position.set(0, 0.46, 0);
+      capGrp.add(sprout);
+      [-0.35, 0.35].forEach(rz => {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), leafMat);
+        leaf.scale.set(1.4, 0.35, 0.75); leaf.position.set(rz * 0.35, 0.08, 0); leaf.rotation.z = rz;
+        sprout.add(leaf);
+      });
+
+      // Stubby Root-Feet & Tiny Leafy Arms
+      [-0.18, 0.18].forEach(fx => {
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), stemMat);
+        foot.scale.set(1, 0.65, 1.3); foot.position.set(fx, -0.36, 0.05); bodyGrp.add(foot);
+      });
+
+      const sc = targetH / 1.32;
+      root.scale.setScalar(sc);
+
+      let elapsed = 0;
+      const mixer = {
+        update(dt) {
+          elapsed += dt;
+          bodyGrp.position.y = 0.45 + Math.abs(Math.sin(elapsed * 2.8)) * 0.055;
+          capGrp.rotation.z = Math.sin(elapsed * 2.1) * 0.06;
+          sprout.rotation.y = Math.sin(elapsed * 3.0) * 0.25;
+        }
+      };
+      return { id: 'tumble', root, mixer, actions: {}, cur: null };
+    }
+
+    function buildVexelRig(targetH = 1.42) {
+      // Vexel the Kaleidoscope Jester-Cat (feline body, pointed ears, jester collar, curling prism tail — ZERO humanoid frame!)
+      const root = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      bodyGrp.position.y = 0.56;
+      root.add(bodyGrp);
+
+      const furViolet = new THREE.MeshPhysicalMaterial({ color: 0x6d28d9, emissive: 0x2e1065, emissiveIntensity: 0.35, roughness: 0.28, clearcoat: 0.65 });
+      const furCyan = new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, emissive: 0x0e7490, emissiveIntensity: 0.4, roughness: 0.22 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.22 });
+      const eyeGreen = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.6, roughness: 0.1 });
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.04 });
+
+      // Sleek Sitting/Crouching Feline Torso
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.30, 22, 18), furViolet);
+      torso.scale.set(0.92, 1.18, 1.05); torso.castShadow = true; bodyGrp.add(torso);
+      const chestDiamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), furCyan);
+      chestDiamond.position.set(0, 0.04, 0.27); bodyGrp.add(chestDiamond);
+
+      // Colorful Kaleidoscope Jester Collar with Golden Bells
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const flap = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 4), i % 2 === 0 ? furCyan : goldMat);
+        flap.position.set(Math.cos(a) * 0.24, 0.28, Math.sin(a) * 0.24);
+        flap.rotation.z = -Math.cos(a) * 1.1; flap.rotation.x = Math.sin(a) * 1.1;
+        bodyGrp.add(flap);
+      }
+
+      // Expressive Cat Head, Pointed Ears & Glowing Emerald Cat Eyes
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 22, 18), furViolet);
+      head.scale.set(1.08, 0.94, 0.98); head.position.set(0, 0.50, 0.04); head.castShadow = true; bodyGrp.add(head);
+      [-1, 1].forEach(s => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.26, 4), furViolet);
+        ear.position.set(s * 0.16, 0.74, 0.02); ear.rotation.z = -s * 0.24; bodyGrp.add(ear);
+        const bell = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), goldMat);
+        bell.position.set(s * 0.20, 0.87, 0.02); bodyGrp.add(bell);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 14), eyeGreen);
+        eye.position.set(s * 0.105, 0.52, 0.22); bodyGrp.add(eye);
+        const pup = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), pupilMat);
+        pup.scale.set(0.55, 1.2, 1); pup.position.set(s * 0.105, 0.52, 0.27); bodyGrp.add(pup);
+      });
+
+      // Feline Paws
+      [-0.17, 0.17].forEach(px => {
+        const paw = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), furCyan);
+        paw.scale.set(0.95, 0.65, 1.35); paw.position.set(px, -0.44, 0.14); bodyGrp.add(paw);
+        const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), furViolet);
+        haunch.position.set(px * 1.45, -0.26, -0.06); bodyGrp.add(haunch);
+      });
+
+      // Animated Curling Kaleidoscope Cat Tail
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, -0.18, -0.26);
+      bodyGrp.add(tailPivot);
+      for (let s = 0; s < 5; s++) {
+        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.062 - s * 0.006, 10, 10), s % 2 === 0 ? furViolet : furCyan);
+        seg.position.set(0, s * 0.11, -0.08 - s * 0.075);
+        tailPivot.add(seg);
+      }
+      const tailPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), goldMat);
+      tailPrism.position.set(0, 0.58, -0.46); tailPivot.add(tailPrism);
+
+      const sc = targetH / 1.48;
+      root.scale.setScalar(sc);
+
+      let elapsed = 0;
+      const mixer = {
+        update(dt) {
+          elapsed += dt;
+          bodyGrp.position.y = 0.56 + Math.sin(elapsed * 3.1) * 0.04;
+          tailPivot.rotation.y = Math.sin(elapsed * 3.8) * 0.45;
+          tailPrism.rotation.y = elapsed * 2.5;
+        }
+      };
+      return { id: 'vexel', root, mixer, actions: {}, cur: null };
+    }
+
+    const CUSTOM_CREATURE_BUILDERS = {
+      octavius: buildCaptainOctaviusRig,
+      balthazar: buildBalthazarRig,
+      lumia: buildLumiaRig,
+      tumble: buildTumbleRig,
+      vexel: buildVexelRig
+    };
+
     function loadGLB(id, targetH) {
-      // Captain Octavius now loads his real canonical ./models/octavius.glb!
+      // Use true articulated non-humanoid 3D creature rigs for all 5 creature mentors (ZERO old V5 humanoid frames!)
+      if (CUSTOM_CREATURE_BUILDERS[id]) {
+        return Promise.resolve(CUSTOM_CREATURE_BUILDERS[id](targetH));
+      }
       return new Promise(res => {
         // NEVER use gltf.scene.clone(true) on a SkinnedMesh! Always load intact skeleton instance (browser HTTP-caches the bytes).
         gltfLoader.load(`./models/${id}.glb`, gltf => {
