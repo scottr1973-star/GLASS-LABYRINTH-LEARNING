@@ -102,8 +102,10 @@
     .hud-btn:active { transform: scale(0.95); }
     .joy-base {
       position: relative;
-      width: 118px;
-      height: 118px;
+      width: 92px;
+      height: 92px;
+      opacity: 0.62;
+      transition: opacity 0.18s ease;
       border-radius: 9999px;
       background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.10), rgba(10, 10, 14, 0.62) 72%);
       border: 2px solid rgba(245, 185, 82, 0.46);
@@ -113,6 +115,7 @@
       touch-action: none;
       user-select: none;
     }
+    .joy-base:hover, .joy-base:active { opacity: 0.96; }
     .joy-ring {
       position: absolute;
       inset: 14px;
@@ -273,6 +276,15 @@
             <div class="plate-frame relative group">
               <img id="pageArtImg" src="./art/ch1_a.jpg" alt="Chapter Scene" class="w-full h-[230px] sm:h-[265px] object-cover group-hover:scale-[1.02] transition duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#120b07]/90 via-[#120b07]/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
+              <div id="littleCharPicker" class="hidden mb-2.5 p-2 rounded-xl bg-amber-100/80 border border-amber-600/35">
+                <div class="text-[11px] font-ui font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">🎄 Choose Your Little Explorer:</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-lchar="everly" class="lchar-btn px-2.5 py-1 rounded-full text-xs font-extrabold border border-amber-700/40 bg-white text-amber-950">🎀 Everly</button>
+                  <button type="button" data-lchar="skyler" class="lchar-btn px-2.5 py-1 rounded-full text-xs font-extrabold border border-amber-700/40 bg-white text-amber-950">🦋 Skyler</button>
+                  <button type="button" data-lchar="hazel" class="lchar-btn px-2.5 py-1 rounded-full text-xs font-extrabold border border-amber-700/40 bg-white text-amber-950">🌿 Hazel</button>
+                  <button type="button" data-lchar="grace_lynn" class="lchar-btn px-2.5 py-1 rounded-full text-xs font-extrabold border border-amber-700/40 bg-white text-amber-950">☀️ Grace Lynn</button>
+                </div>
+              </div>
                 <p id="roomGoalText" class="font-ui text-xs sm:text-sm text-amber-100/95 mb-3 leading-snug"></p>
                 <button id="enter3DBtn" class="font-ui w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-105 text-stone-950 font-extrabold text-sm sm:text-base shadow-xl border border-amber-100 flex items-center justify-center gap-2 transition cursor-pointer">
                   🎮 Enter 3D Room &amp; Try It! (1st / 3rd Person)
@@ -319,63 +331,60 @@
       </div>
     </div>
 
-    <!-- Sleek Top HUD Bar -->
-    <div class="fixed top-3 left-3 right-3 z-[55] flex items-start justify-between gap-2 pointer-events-none">
-      <!-- Left: Back to Book + Room Badge & Live Compass -->
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <button id="exit3DBtn" class="hud-btn px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide flex items-center gap-1.5 shadow-xl">
+    <!-- Ultra-Clean Non-Blocking Top HUD Bar (v4.7) -->
+    <div class="fixed top-2.5 left-2.5 right-2.5 z-[55] flex items-center justify-between gap-2 pointer-events-none">
+      <!-- Left: Compact Book Button + 1-Line Room Pill -->
+      <div class="flex items-center gap-1.5 pointer-events-auto min-w-0">
+        <button id="exit3DBtn" title="Back to Book" class="hud-btn px-2.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 shadow-lg shrink-0">
           <span>📖</span><span class="hidden sm:inline">Book</span>
         </button>
-        <div class="hud-glass rounded-xl px-3 py-1.5 flex items-center gap-2.5">
-          <div>
-            <div id="hudRoomTitle" class="text-[11px] sm:text-xs font-extrabold text-amber-300 leading-tight">Prism Pavilion</div>
-            <div id="hudRoomStatus" class="text-[10px] text-amber-100/80 leading-tight max-w-[170px] sm:max-w-[260px] truncate">Walk up to explore</div>
-          </div>
-          <div class="hidden md:flex flex-col items-center pl-2.5 border-l border-amber-400/25">
-            <span class="text-[9px] uppercase tracking-widest text-amber-300/60 font-bold">HDG</span>
-            <span id="hudCompass" class="font-mono text-xs font-extrabold text-cyan-300">N 0°</span>
-          </div>
+        <div class="hud-glass rounded-full px-3 py-1 flex items-center gap-2 min-w-0">
+          <span id="hudPulseDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="hudRoomTitle" class="text-[11px] sm:text-xs font-extrabold text-amber-200 truncate max-w-[140px] sm:max-w-[230px]">Prism Pavilion</span>
+          <span id="hudRoomStatus" class="hidden"></span>
+          <span id="hudCompass" class="hidden">N 0°</span>
         </div>
       </div>
 
-      <!-- Center: Live Telemetry / Discovery Objective Pill -->
-      <div class="hidden lg:flex items-center gap-2 hud-glass rounded-full px-4 py-1.5 pointer-events-auto">
-        <span id="hudPulseDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="dockReadout" class="font-mono text-xs font-bold text-cyan-200 tracking-wide">ACTIVE</span>
-      </div>
+      <!-- Right: Minimal 4-Pill Action Cluster + Settings Popover -->
+      <div class="relative flex items-center gap-1.5 pointer-events-auto shrink-0">
+        <button id="octaviusBtn" title="Ask Room Guide (O)" class="px-2.5 py-1.5 rounded-full bg-gradient-to-b from-cyan-400 to-sky-500 hover:brightness-110 border border-cyan-200 text-stone-950 text-[11px] font-extrabold shadow-lg transition">💬 Guide</button>
+        <button id="factBtn" title="Useful Engineering & Science Facts" class="hud-btn px-2.5 py-1.5 rounded-full text-[11px] font-extrabold shadow-lg border-amber-300/60 text-amber-200">💡 Why?</button>
+        <button id="camToggleBtn" title="Switch 1st / 3rd Person (V)" class="hud-btn px-2.5 py-1.5 rounded-full text-[11px] font-bold shadow-lg border-cyan-400/50 text-cyan-100">👁️ 3rd</button>
+        <button id="charSwapBtn" title="Switch Explorer (C)" class="px-2.5 py-1.5 rounded-full bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 border border-amber-200 text-stone-950 text-[11px] font-extrabold shadow-lg transition">🐾 Kylie</button>
+        <button id="hudMenuBtn" title="Audio, Cinema & Fullscreen" class="hud-btn w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">⚙️</button>
 
-      <!-- Right: Compact Action Pills -->
-      <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap justify-end">
-        <button id="octaviusBtn" title="Ask the Room Guide how these objects work (O)" class="px-2.5 py-2 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 hover:brightness-110 border border-cyan-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">💬 Ask Guide</button>
-        <button id="hudVoiceBtn" title="Read Chapter Story" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-bold shadow-lg">🔊</button>
-        <button id="gradeToggleBtn" title="Moonskai Cinematic Grade" class="hud-btn px-2.5 py-2 rounded-xl text-[11px] font-bold shadow-lg hidden sm:inline-flex">🎬 Cinema</button>
-        <button id="camToggleBtn" class="hud-btn px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold shadow-lg border-cyan-400/50 text-cyan-100">👁️ 3rd (V)</button>
-        <button id="charSwapBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 border border-amber-200 text-stone-950 text-[11px] sm:text-xs font-extrabold shadow-lg transition">🐾 Kylie (C)</button>
-        <button id="fsToggleBtn" title="Toggle Fullscreen (F)" class="hud-btn px-2.5 py-2 rounded-xl text-xs font-extrabold shadow-lg border-amber-300/60">⛶</button>
-      </div>
-    </div>
-
-    <!-- Proximity Interaction Prompt (auto-surfaces near apparatus or NPCs) -->
-    <div id="interactBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[56] hud-glass border-amber-400/80 rounded-2xl px-4 py-2 text-center shadow-2xl pointer-events-auto max-w-[90vw]">
-      <div id="interactTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Nearby Object</div>
-      <div id="interactControls" class="mt-1.5 flex flex-wrap items-center justify-center gap-2"></div>
-    </div>
-
-    <!-- Captain Octavius & Companion Live Speech Caption Card -->
-    <div id="npcSpeechCard" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-[57] hud-glass border-cyan-400/75 rounded-2xl px-4 py-2.5 shadow-2xl pointer-events-auto max-w-lg w-[90vw]">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div id="npcSpeechSpeaker" class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">🐙 Captain Octavius</div>
-          <div id="npcSpeechText" class="text-xs sm:text-sm text-amber-50 leading-snug mt-0.5"></div>
+        <!-- Compact Collapsible Settings Popover (hidden by default!) -->
+        <div id="hudMenuPop" class="hidden absolute right-0 top-10 hud-glass rounded-2xl p-2 flex flex-col gap-1.5 min-w-[148px] shadow-2xl">
+          <button id="hudVoiceBtn" class="hud-btn w-full px-3 py-1.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">🔊 Read Story</button>
+          <button id="gradeToggleBtn" class="hud-btn w-full px-3 py-1.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">🎬 Cinema</button>
+          <button id="fsToggleBtn" class="hud-btn w-full px-3 py-1.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">⛶ Fullscreen</button>
+          <button id="toggleDockMenuBtn" class="hud-btn w-full px-3 py-1.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">🎛️ Toggle Controls</button>
         </div>
-        <button id="closeNpcSpeechBtn" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-100 shrink-0">✕</button>
       </div>
     </div>
 
-    <!-- Bottom Layer: Dual Analog Joysticks + Sleek Collapsible Experiment Bar -->
-    <div class="fixed bottom-5 left-4 right-4 z-[55] flex items-end justify-between gap-3 pointer-events-none">
-      <!-- LEFT ANALOG JOYSTICK: Move / Strafe / Sprint -->
-      <div class="pointer-events-auto flex flex-col items-center pb-2">
+    <!-- Slim Non-Blocking Guide Subtitle Toast (top-center, auto-dismisses, never covers center scene) -->
+    <div id="npcSpeechCard" class="hidden fixed top-12 left-1/2 -translate-x-1/2 z-[57] hud-glass border-cyan-400/70 rounded-2xl px-3.5 py-2 shadow-xl pointer-events-auto max-w-md w-[88vw]">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div id="npcSpeechSpeaker" class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 leading-tight">Guide</div>
+          <div id="npcSpeechText" class="text-xs text-amber-50/95 leading-snug mt-0.5"></div>
+        </div>
+        <button id="closeNpcSpeechBtn" class="px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-100 shrink-0">✕</button>
+      </div>
+    </div>
+
+    <!-- Tiny Floating Proximity Pill (tucked cleanly above bottom controls, never blocking center) -->
+    <div id="interactBanner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[56] hud-glass border-amber-400/75 rounded-full px-3 py-1 flex items-center gap-2 shadow-xl pointer-events-auto max-w-[88vw]">
+      <span id="interactTitle" class="text-[11px] font-bold text-amber-200 truncate">Nearby</span>
+      <span id="interactControls" class="flex items-center gap-1.5 shrink-0"></span>
+    </div>
+
+    <!-- Bottom Layer: Compact Translucent Joysticks + Ultra-Slim Collapsible Activity Pill -->
+    <div class="fixed bottom-2.5 left-3 right-3 z-[55] flex items-end justify-between gap-2 pointer-events-none">
+      <!-- LEFT ANALOG JOYSTICK -->
+      <div class="pointer-events-auto flex flex-col items-center">
         <div id="joyMove" class="joy-base">
           <div class="joy-ring"></div>
           <div id="joyMoveKnob" class="joy-knob"></div>
@@ -383,23 +392,19 @@
         </div>
       </div>
 
-      <!-- CENTER: Compact Context-Sensitive Experiment Controls -->
-      <div id="roomControlDock" class="pointer-events-auto flex-1 max-w-xl mx-auto mb-1 hud-glass rounded-2xl px-3 py-2 text-amber-50 shadow-2xl">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span id="dockHint" class="text-[10px] sm:text-[11px] text-amber-200/85 truncate">Left Stick / WASD Walk · Right Stick / Drag Look</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="dockReadoutMob" class="lg:hidden font-mono text-[10px] font-bold text-cyan-300">ACTIVE</span>
-            <button id="toggleDockBtn" class="px-2 py-0.5 rounded-md bg-amber-400/15 hover:bg-amber-400/30 border border-amber-400/35 text-[10px] font-bold text-amber-200">Hide</button>
-          </div>
-        </div>
-        <div id="dockButtons" class="flex flex-wrap items-center justify-center gap-2"></div>
+      <!-- CENTER: Slim Single-Strip Activity Controls (1-tap collapsible!) -->
+      <div id="roomControlDock" class="pointer-events-auto max-w-2xl mx-auto hud-glass rounded-full px-3 py-1.5 text-amber-50 shadow-xl flex items-center gap-2 flex-wrap justify-center">
+        <button id="toggleDockBtn" title="Hide / Show Controls" class="px-2 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/40 text-[10px] font-extrabold text-amber-200 shrink-0">🎛️ ▾</button>
+        <div id="dockButtons" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        <span id="dockReadout" class="hidden sm:inline font-mono text-[10px] font-bold text-cyan-300/90 pl-1 border-l border-amber-400/25"></span>
+        <span id="dockReadoutMob" class="hidden"></span>
       </div>
 
-      <!-- RIGHT ANALOG JOYSTICK + THUMB ACTION ARC: Look / Aim + Jump -->
-      <div class="pointer-events-auto flex items-end gap-2 pb-2">
-        <div class="flex flex-col gap-2 mb-1">
-          <button id="thumbJumpBtn" title="Jump (Space)" class="hud-btn w-11 h-11 rounded-full flex items-center justify-center text-base font-extrabold border-amber-300/60 shadow-xl">⤊</button>
-          <button id="thumbResetBtn" title="Center Camera" class="hud-btn w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold border-cyan-300/50 text-cyan-200 shadow-xl">⌖</button>
+      <!-- RIGHT ANALOG JOYSTICK + MINI JUMP/RESET -->
+      <div class="pointer-events-auto flex items-end gap-1.5">
+        <div class="flex flex-col gap-1.5">
+          <button id="thumbJumpBtn" title="Jump (Space)" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-extrabold border-amber-300/60 shadow-lg opacity-75 hover:opacity-100">⤊</button>
+          <button id="thumbResetBtn" title="Center Camera" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold border-cyan-300/50 text-cyan-200 shadow-lg opacity-75 hover:opacity-100">⌖</button>
         </div>
         <div id="joyLook" class="joy-base">
           <div class="joy-ring"></div>
@@ -425,26 +430,38 @@
   <script>
     const CHAPTERS = [{"id": 1, "wing": "Chapter 1", "title": "Stars & the Brass Astrolabe", "tag": "Navigation", "art": "./art/ch1_a.jpg", "audio": "./audio/wing_01_astrolabe.mp3", "room": "astrolabe", "story": "High in the Starlight Observatory, Captain Octavius hands Jaxsun and Kylie a gleaming brass astrolabe. \"Sailors crossed entire oceans without GPS,\" he says, sighting Polaris through the alidade. \"The angle of the North Star above the horizon equals your exact Latitude on Earth!\"", "bigIdea": "Latitude (North) equals the Altitude angle of Polaris above the horizon — 0° at the Equator, 90° at the North Pole.", "roomGoal": "Walk up to the 3D Brass Astrolabe in the Observatory, inspect it in 1st or 3rd person, and sight Polaris across different latitudes!", "quiz": {"q": "If Polaris sits 45° above the northern horizon, what is your approximate latitude?", "opts": ["45° North", "90° North", "0° Equator", "180° South"], "ans": 0, "explain": "Spot on! The altitude of Polaris directly equals your Northern Latitude."}}, {"id": 2, "wing": "Chapter 2", "title": "Optics: Mirrors, Prisms & Light", "tag": "Optics", "art": "./art/ch2_b.jpg", "audio": "./audio/wing_02_optics.mp3", "room": "optics", "story": "In the Prism Pavilion, Kylie and Jaxsun step up to twin brass swivel mirrors beside a glowing crystal lantern. \"Walk up to each mirror and turn it so the beam bounces straight into the amber crystal receiver!\" Glim calls out. \"Remember: Angle In always equals Angle Out!\"", "bigIdea": "Mirrors obey Angle In = Angle Out. Prisms refract shorter wavelengths (Violet/Blue) more sharply than Red to reveal a full rainbow.", "roomGoal": "Walk around the 3D Prism Pavilion, step up to Mirror 1 and Mirror 2 to physically rotate them, and lock the 3D light beam onto the Amber Crystal!", "quiz": {"q": "When a light beam hits a flat mirror at a 35° angle, at what angle does it bounce off?", "opts": ["35° on the opposite side (Angle In = Angle Out)", "90° straight up", "0° straight back into the lantern", "70° downward"], "ans": 0, "explain": "Exactly! Reflection always obeys the Law of Reflection: Angle In = Angle Out."}}, {"id": 3, "wing": "Chapter 3", "title": "Gears, Pulleys & Clockwork", "tag": "Mechanics", "art": "./art/ch3_a.jpg", "audio": "./audio/wing_03_gears.mp3", "room": "gears", "story": "Inside the Clockwork Vault, Balthazar turns a brass crank. A small 12-tooth gear meshes with a 24-tooth gear, turning it at half speed with double the twisting torque! \"Meshing gears always spin in opposite directions,\" Balthazar grins.", "bigIdea": "Gear Ratio = Driven Teeth ÷ Driver Teeth. Meshing gears spin in opposite directions, trading speed (RPM) for twisting force (Torque).", "roomGoal": "Walk around the 3D Clockwork Gear Train, inspect the meshing brass teeth up close, and test speed vs. torque!", "quiz": {"q": "If a 12-tooth driver gear turns a 36-tooth driven gear, what happens to the output?", "opts": ["It spins 3x slower with 3x more torque", "It spins 3x faster with 3x more torque", "It spins in the same direction", "It stops moving"], "ans": 0, "explain": "Right! A 36 ÷ 12 = 3:1 reduction triples twisting power."}}, {"id": 4, "wing": "Chapter 4", "title": "Sound Waves & Acoustics", "tag": "Acoustics", "art": "./art/ch4_a.jpg", "audio": "./audio/wing_04_sound.mp3", "room": "acoustics", "story": "Clink taps a giant crystal tuning fork and ripples shimmer across the Sound Hall. \"Sound is a vibration traveling through air molecules!\" Faster vibrations (higher frequency in Hertz) make higher pitches, while taller waves (higher amplitude) make louder volume.", "bigIdea": "Frequency (Hz) controls Pitch; Amplitude controls Volume. Sound travels ~343 m/s in air — about 1 mile every 5 seconds.", "roomGoal": "Step into the 3D Sound Hall with Kylie and Jaxsun to test live sound frequencies!", "quiz": {"q": "What changes when you increase the frequency (Hz) of a sound wave?", "opts": ["The pitch gets higher", "The pitch gets lower", "Sound turns into light", "The wave stops vibrating"], "ans": 0, "explain": "Correct! More vibrations per second always produce a higher musical pitch."}}, {"id": 5, "wing": "Chapter 5", "title": "Inside an Electric Motor & Engines", "tag": "Motors", "art": "./art/ch5_b.jpg", "audio": "./audio/wing_05_motors.mp3", "room": "motor", "story": "In the Thunder Workshop, Balthazar and Vexel unveil a giant cutaway Electric DC Motor right on the workbench. \"Look inside!\" Vexel points to the red and blue magnets, copper wire coils, split-ring brass commutator, and carbon brushes. \"Flip the battery polarity and watch it spin backward!\"", "bigIdea": "Electric current in copper armature coils creates a magnetic field that pushes against permanent stator magnets — the split-ring commutator flips current every half-turn so it keeps spinning!", "roomGoal": "Walk 360° around the realistic 3D Cutaway Electric DC Motor, zoom in with 1st-person view to inspect the copper coils, commutator & brushes, and reverse the polarity!", "quiz": {"q": "What part of a brushed DC electric motor flips the current every half-turn so the rotor keeps spinning?", "opts": ["The split-ring commutator & carbon brushes", "The rubber tire", "The exhaust pipe", "The wooden table"], "ans": 0, "explain": "Nailed it! The split-ring commutator reverses coil current every 180° to keep magnetic torque pushing forward."}}, {"id": 6, "wing": "Chapter 6", "title": "Magnetism & Electromagnets", "tag": "Magnetism", "art": "./art/ch6_a.jpg", "audio": "./audio/wing_06_magnets.mp3", "room": "magnetism", "story": "Barnaby coils copper wire tightly around an iron core and touches a battery. SNAP! \"Electricity creates magnetism!\" Glim explains. \"More wire turns or more voltage makes your electromagnet stronger — the exact same force that spins an electric motor!\"", "bigIdea": "Opposite poles (N-S) attract; like poles repel. Current-carrying copper wire coiled around iron creates a switchable electromagnet.", "roomGoal": "Inspect the copper coils and N/S magnetic poles up close in 3D!", "quiz": {"q": "Which change makes an electromagnet STRONGER?", "opts": ["Adding more tightly wound turns of copper wire", "Replacing iron with plastic", "Turning off the battery", "Using string instead of wire"], "ans": 0, "explain": "Yes! More wire turns concentrate and multiply the magnetic field."}}, {"id": 7, "wing": "Chapter 7", "title": "Aerodynamics & Flight", "tag": "Aerodynamics", "art": "./art/ch7_a.jpg", "audio": "./audio/wing_07_flight.mp3", "room": "flight", "story": "High on the Origami Balcony, Kiri glides through a shimmering wind tunnel. \"Four forces rule every flight: Lift fights Weight, and Thrust fights Drag!\" Tilt the wing slightly up to climb — tilt past 18° and airflow breaks away into a Stall!", "bigIdea": "Lift comes from airfoil pressure differences and downward air deflection. Exceeding ~18° Angle of Attack causes airflow separation (Stall).", "roomGoal": "Explore the 3D Balcony with your cast!", "quiz": {"q": "What happens if an airplane wing tilts past ~18° Angle of Attack?", "opts": ["Smooth airflow breaks away and the wing stalls, losing lift", "Lift grows forever", "Gravity turns off", "Drag drops to zero"], "ans": 0, "explain": "Correct! Beyond the critical angle, airflow separates and lift suddenly drops."}}, {"id": 8, "wing": "Chapter 8", "title": "Kitchen Chemistry & Density", "tag": "Chemistry", "art": "./art/ch8_a.jpg", "audio": "./audio/wing_08_chemistry.mp3", "room": "chemistry", "story": "In the Teapot Lab, Oolong pours honey, soap, water, and oil into a crystal cylinder — and they stack like colored glass! \"Density is mass packed into volume,\" Oolong says gently. Then Jaxsun mixes baking soda and vinegar for a fizzy CO₂ reaction!", "bigIdea": "Density = Mass ÷ Volume (g/cm³). Denser liquids sink; lighter ones float. Vinegar + Baking Soda releases Carbon Dioxide (CO₂) gas.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Water has a density of 1.0 g/cm³. Where will a 0.6 g/cm³ object go?", "opts": ["It floats on top of the water", "It sinks to the bottom", "It evaporates instantly", "It turns into honey"], "ans": 0, "explain": "Spot on! Objects less dense than water float."}}, {"id": 9, "wing": "Chapter 9", "title": "Programming, Binary & Logic Gates", "tag": "Computing", "art": "./art/ch9_a.jpg", "audio": "./audio/wing_09_coding.mp3", "room": "binary", "story": "Lumia illuminates five glowing crystal switches labeled 16, 8, 4, 2, and 1. \"Every video game, song, and photo inside a computer is built from ON (1) and OFF (0) switches called Bits,\" Lumia explains. \"Combine them with AND, OR, and XOR gates!\"", "bigIdea": "Binary uses base-2 place values (16, 8, 4, 2, 1). Logic gates (AND, OR, XOR, NOT) combine 1s and 0s to make decisions inside a CPU.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "What decimal number does 5-bit binary 01011 equal (16-8-4-2-1)?", "opts": ["11 (8 + 2 + 1)", "7 (4 + 2 + 1)", "19 (16 + 2 + 1)", "15 (8 + 4 + 2 + 1)"], "ans": 0, "explain": "Awesome! 0×16 + 1×8 + 0×4 + 1×2 + 1×1 = 11."}}, {"id": 10, "wing": "Chapter 10", "title": "Weather, Clouds & Water Cycle", "tag": "Meteorology", "art": "./art/ch10_a.jpg", "audio": "./audio/wing_10_weather.mp3", "room": "weather", "story": "Atop the Sky Deck, Nimbus watches wispy Cirrus clouds drift above fluffy Cumulus puffs. \"High air pressure brings clear sunny skies; dropping Low pressure pulls warm moist air upward into towering Cumulonimbus thunderheads!\"", "bigIdea": "The Sun powers Evaporation → Condensation (clouds) → Precipitation. High pressure = fair weather; falling Low pressure = storms.", "roomGoal": "Step into the 3D Sky Deck with Kylie and Jaxsun!", "quiz": {"q": "Which towering anvil-shaped cloud brings thunderstorms and lightning?", "opts": ["Cumulonimbus", "Cirrus", "Stratus", "Fog"], "ans": 0, "explain": "Exactly! Cumulonimbus clouds tower high and power thunderstorms."}}, {"id": 11, "wing": "Chapter 11", "title": "Plants & Photosynthesis", "tag": "Botany", "art": "./art/ch11_a.jpg", "audio": "./audio/wing_11_plants.mp3", "room": "plants", "story": "In the Sunlit Greenhouse, Tumble shows Jaxsun and Kylie a leaf sparkling with tiny oxygen bubbles. \"Plants are solar-powered sugar factories!\" Tumble beams. \"Chlorophyll traps sunlight to turn CO₂ and Water into Glucose — releasing fresh Oxygen!\"", "bigIdea": "6 CO₂ + 6 H₂O + Sunlight → Glucose (Sugar) + 6 O₂. Xylem carries water UP from roots; Phloem carries sugar to the whole plant.", "roomGoal": "Step into the 3D Greenhouse Hall with Kylie and Jaxsun!", "quiz": {"q": "Which gas do green leaves release during photosynthesis?", "opts": ["Oxygen (O₂)", "Helium (He)", "Neon (Ne)", "Argon (Ar)"], "ans": 0, "explain": "Right! Photosynthesis releases fresh Oxygen into the air."}}, {"id": 12, "wing": "Chapter 12", "title": "Electricity, Circuits & Batteries", "tag": "Electronics", "art": "./art/ch12_a.jpg", "audio": "./audio/wing_12_circuits.mp3", "room": "circuits", "story": "Lumina-Drift pulses softly beside two glowing circuit boards. \"In a Series circuit, electricity has only ONE loop — unscrew one bulb and both go dark! In a Parallel circuit, every bulb has its own direct lane back to the battery!\"", "bigIdea": "Ohm's Law: Current (I) = Voltage (V) ÷ Resistance (R). Parallel circuits keep other bulbs lit if one burns out.", "roomGoal": "Explore the 3D Electrical Workbench and test DC voltage & polarity!", "quiz": {"q": "In a PARALLEL circuit with two bulbs, what happens to Bulb 2 if Bulb 1 burns out?", "opts": ["Bulb 2 stays brightly lit on its own separate path", "Bulb 2 goes out too", "The battery freezes", "Resistance becomes zero"], "ans": 0, "explain": "You got it! Every branch in Parallel has its own loop to the battery."}}, {"id": 13, "wing": "Chapter 13", "title": "Space, Gravity, Orbits & Rockets", "tag": "Astronomy", "art": "./art/ch13_a.jpg", "audio": "./audio/wing_13_space.mp3", "room": "space", "story": "Beneath the Celestial Planetarium, Chronos-Pip launches a miniature rocket. \"Astronauts float in orbit NOT because gravity vanished — they fly sideways at 17,500 mph, continuously falling around Earth's curve!\"", "bigIdea": "Newton's 3rd Law powers rockets in vacuum. Orbit = High Forward Speed + Gravity pulling inward.", "roomGoal": "Step into the 3D Starlight Observatory under the night sky dome!", "quiz": {"q": "Why do astronauts float aboard the International Space Station?", "opts": ["They are in continuous free-fall around Earth's curve at high sideways speed", "There is zero gravity in low Earth orbit", "The station is filled with helium", "The Moon cancels Earth's gravity"], "ans": 0, "explain": "Brilliant! Earth's gravity is still ~90% as strong — astronauts are falling in orbit!"}}, {"id": 14, "wing": "Chapter 14", "title": "Volcanoes, Rocks & Fossils", "tag": "Geology", "art": "./art/ch14_a.jpg", "audio": "./audio/wing_14_geology.mp3", "room": "geology", "story": "Inside the Geology Hall, a glowing cutaway volcano pulses with magma. \"Underground it's MAGMA; once it erupts onto the surface it's LAVA!\" Barnaby explains. \"Earth recycles stone between Igneous, Sedimentary, and Metamorphic rocks!\"", "bigIdea": "Igneous = cooled magma; Sedimentary = pressed layers (holds fossils!); Metamorphic = heat & pressure.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which rock type is most likely to contain preserved fossils?", "opts": ["Sedimentary rock", "Igneous magma rock", "Liquid outer core iron", "Pure volcanic glass"], "ans": 0, "explain": "Spot on! Sedimentary layers gently bury shells and bones without melting them."}}, {"id": 15, "wing": "Chapter 15", "title": "Bridges, Arches & Engineering", "tag": "Engineering", "art": "./art/ch15_a.jpg", "audio": "./audio/wing_15_bridges.mp3", "room": "bridges", "story": "Across the Architectural Gallery, Kiri tests four bridges under heavy trucks and an earthquake shaker. \"Every bridge fights COMPRESSION (squashing) and TENSION (pulling) — and triangles are the secret superpower!\"", "bigIdea": "Compression squashes; Tension pulls. Triangles (Trusses) and Arches channel heavy loads safely into the ground.", "roomGoal": "Step into the 3D Mechanical Gallery with Kylie and Jaxsun!", "quiz": {"q": "Why do engineers build truss bridges out of triangles?", "opts": ["A triangle is the only polygon that stays rigid without bending out of shape", "Triangles are lighter than air", "Squares cannot hold nails", "Triangles eliminate gravity"], "ans": 0, "explain": "Correct! Triangles lock side lengths so forces distribute cleanly."}}, {"id": 16, "wing": "Chapter 16", "title": "How Your Body & Brain Work", "tag": "Human Biology", "art": "./art/ch16_a.jpg", "audio": "./audio/wing_16_body.mp3", "room": "biology", "story": "In the Bio-Observatory, Lumia reveals a glowing 4-chamber heart beside a sparkling neural network. \"Your heart beats ~100,000 times a day, and your brain fires electrical signals at 250 mph!\"", "bigIdea": "Your 4-chamber heart pumps blood to lungs & body. Your brain sends electrical signals along neurons at lightning speed!", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which muscle pulls downward to draw fresh air into your lungs?", "opts": ["The diaphragm", "The kneecap", "The eardrum", "The collarbone"], "ans": 0, "explain": "Awesome! Your diaphragm pulls down so air rushes into your lungs."}}];
     const LITTLE_GAMES = [
-      { id: 'rainbow', title: "Everly's Missing Rainbow", tag: 'Colors', art: './art/ch2_a.jpg', voice: './audio/little_01_rainbow.mp3', room: 'optics',
-        story: "Everly gazes up at the crystal skylight. Step into the 3D Prism Pavilion and shine the crystal prism to paint a giant 3D rainbow across the hall!",
-        note: "Red, Orange, Yellow, Green, Blue, Purple — walk right through the rainbow in 3D!",
-        roomGoal: "Walk around the 3D Prism Pavilion as Everly or Kylie and shine the crystal prism!" },
-      { id: 'counting', title: "Skyler's Crystal Pond", tag: 'Counting', art: './art/ch10_a.jpg', voice: './audio/little_02_counting.mp3', room: 'astrolabe',
-        story: "Skyler glides beneath the starry observatory sky. Step inside the 3D Observatory to gaze at the glowing stars!",
-        note: "Count the shining constellations overhead!",
-        roomGoal: "Walk around the 3D Starlight Observatory and sight the bright North Star!" },
-      { id: 'shapes', title: "Hazel's Musical Gears", tag: 'Shapes', art: './art/ch4_a.jpg', voice: './audio/little_03_shapes.mp3', room: 'gears',
-        story: "Hazel giggles as brass clockwork wheels spin and chime together. Step into the 3D Clockwork Room to watch the circles and teeth turn!",
-        note: "Meshing gears always turn in opposite directions!",
-        roomGoal: "Walk around the 3D Brass Gears and spin them faster or slower!" },
-      { id: 'patterns', title: "Grace Lynn's Sunbeam Mirrors", tag: 'Light', art: './art/ch2_b.jpg', voice: './audio/little_04_patterns.mp3', room: 'optics',
-        story: "Grace Lynn bounces golden sunbeams across the Prism Pavilion. Step into 3D and aim the brass mirrors at the glowing crystal!",
-        note: "Watch the glowing light beam bounce off every mirror!",
-        roomGoal: "Walk up to the 3D mirrors and aim the sunbeam at the crystal gem!" },
-      { id: 'letters', title: 'Glass Labyrinth Explorer Walk', tag: 'Explore', art: './art/prologue.jpg', voice: './audio/little_05_letters.mp3', room: 'motor',
-        story: "All our friends are waiting inside the Discovery Workshop! Step into 3D to walk around and inspect the spinning electric motor!",
-        note: "Walk all the way around in 1st or 3rd person!",
-        roomGoal: "Walk around the 3D Workshop and switch the motor ON and OFF!" }
+      { id: 'rainbow', title: "Everly's Rainbow Garden", tag: 'Colors', art: './art/ch2_a.jpg', voice: './audio/little_01_rainbow.mp3', room: 'little_rainbow',
+        story: "Everly's giant crystal rainbow lost its colors! Step into Everly's sunlit Rainbow Garden, light up all 7 glowing arches, and mix primary colors to discover new ones!",
+        note: "Red + Yellow = Orange · Yellow + Blue = Green · Red + Blue = Purple!",
+        roomGoal: "Light up all 7 glowing rainbow bands and solve the Color Mixing Puzzle!" },
+      { id: 'counting', title: "Skyler's Firefly & Duckling Pond", tag: 'Counting', art: './art/ch10_a.jpg', voice: './audio/little_02_counting.mp3', room: 'little_pond',
+        story: "Skyler is counting glowing fireflies and floating golden ducklings at the turquoise Crystal Pond! Add fireflies 1 to 10 and test what floats or sinks!",
+        note: "Count together 1 to 10 and splash the Floating Duck or Sinking Pebble!",
+        roomGoal: "Count fireflies up to 10 and test Float vs. Sink in Skyler's Pond!" },
+      { id: 'shapes', title: "Hazel's Giant Rainbow Xylophone", tag: 'Music', art: './art/ch4_a.jpg', voice: './audio/little_03_shapes.mp3', room: 'little_music',
+        story: "Hazel built a giant walkable Rainbow Crystal Xylophone! Tap the colorful bars — or walk right across them — and play Twinkle Star or Jingle Bells!",
+        note: "Every color bar plays a real musical note from low Red C up to high Violet C!",
+        roomGoal: "Play musical notes and Christmas songs on Hazel's giant 3D Xylophone!" },
+      { id: 'patterns', title: "Grace Lynn's Sunbeam Star Mirror", tag: 'Light', art: './art/ch2_b.jpg', voice: './audio/little_04_patterns.mp3', room: 'little_mirrors',
+        story: "Grace Lynn's Sleeping Star Crystal needs a warm golden sunbeam to wake up! Turn the big friendly Sunbeam Mirror left or right until the beam hits the Star Crystal!",
+        note: "Just ONE big friendly mirror — aim the golden sunbeam right at the Star Crystal!",
+        roomGoal: "Turn Grace Lynn's mirror until the golden sunbeam wakes up the Star Crystal!" },
+      { id: 'letters', title: "Glim's Giant Shape & Block Hall", tag: 'Shapes', art: './art/prologue.jpg', voice: './audio/little_05_letters.mp3', room: 'little_shapes',
+        story: "Glim and all our little friends are stacking giant glowing 3D shapes! Match the Circle, Square, Triangle, and Star to stack a towering rainbow crystal castle!",
+        note: "Match the glowing shape prompt to stack giant colorful 3D blocks!",
+        roomGoal: "Match Circle, Square, Triangle, and Star to stack Glim's Rainbow Tower!" },
+      { id: 'step_patterns', title: "Pattern Stepping Stones Bridge", tag: 'Patterns', art: './art/ch3_a.jpg', voice: './audio/little_04_patterns.mp3', room: 'little_patterns',
+        story: "Oh no! The last crystal stepping stone on the Rainbow Bridge is missing! Look at the repeating color pattern and pick the right crystal to finish the bridge!",
+        note: "Patterns repeat in order — like Red, Blue, Red, Blue... or Red, Yellow, Green!",
+        roomGoal: "Complete the glowing 3D color pattern stepping stones across the hall!" },
+      { id: 'size_sort', title: "Big, Medium & Small Gift Sort", tag: 'Sizes', art: './art/ch8_a.jpg', voice: './audio/little_02_counting.mp3', room: 'little_sizes',
+        story: "Skyler found three sparkling wrapped crystal gifts of different sizes! Look closely at the 3D pedestals and tap the BIGGEST or SMALLEST gift to win a star!",
+        note: "Compare Big, Medium, and Small sizes right in 3D!",
+        roomGoal: "Find the Biggest or Smallest glowing crystal gift on the 3D pedestals!" },
+      { id: 'christmas_tree', title: "Christmas Starlight Tree", tag: 'Christmas', art: './art/cover.jpg', voice: './audio/little_01_rainbow.mp3', room: 'little_christmas',
+        story: "Merry Christmas in the Glass Labyrinth! Help Everly, Skyler, Hazel, and Grace Lynn match the glowing Red, Gold, Green, and Blue star ornaments to light up the giant Crystal Christmas Tree!",
+        note: "Light up all 4 tiers of the sparkling Christmas Tree for a snowy Jingle Bells celebration!",
+        roomGoal: "Match all 4 glowing ornament colors to light up the Christmas Starlight Tree!" }
     ];
 
     const app = { view: 'cover', mode: 'older', wingIdx: 0, littleIdx: 0, sfx: true, badges: {} };
@@ -559,6 +576,7 @@
         document.getElementById('rightFooterTitle').textContent = ch.title;
         document.getElementById('pageIndicator').textContent = `Chapter ${app.wingIdx + 1} of 16 · Pages ${app.wingIdx*2+1}–${app.wingIdx*2+2}`;
         document.getElementById('riddleBox').classList.remove('hidden');
+        document.getElementById('littleCharPicker').classList.add('hidden');
         document.getElementById('pageSeal').classList.toggle('hidden', !app.badges[ch.id]);
 
         document.getElementById('quizQ').textContent = ch.quiz.q;
@@ -589,7 +607,9 @@
         document.getElementById('leftPageNum').textContent = `Page ${app.littleIdx * 2 + 1}`;
         document.getElementById('rightPageNum').textContent = `Page ${app.littleIdx * 2 + 2}`;
         document.getElementById('rightFooterTitle').textContent = g.title;
-        document.getElementById('pageIndicator').textContent = `Story ${app.littleIdx + 1} of 5 · Little Explorers`;
+        document.getElementById('pageIndicator').textContent = `Story ${app.littleIdx + 1} of ${LITTLE_GAMES.length} · Little Explorers`;
+        document.getElementById('littleCharPicker').classList.remove('hidden');
+        syncLittlePickerUI();
         document.getElementById('riddleBox').classList.add('hidden');
         document.getElementById('pageSeal').classList.add('hidden');
       }
@@ -832,15 +852,79 @@
 
     const LITTLE_HOST_MAP = {
       rainbow:  { host: 'everly',     extra: 'glim', audio: './audio/voice_everly.mp3',
-                  explain: "Hi, I'm Everly! That triangular glass piece is a 3D Crystal Prism—shine white light into it and walk right through the giant ROYGBIV rainbow!" },
+                  explain: "Hi, I'm Everly! Tap the color buttons below to paint my giant 3D Rainbow Arch — or mix Red + Yellow to make Orange!" },
       counting: { host: 'skyler',     extra: 'glim', audio: './audio/voice_skyler.mp3',
-                  explain: "Hi, I'm Skyler! Look straight up at the real starry night sky! The brightest North Star is Polaris, and the Brass Astrolabe points right at it!" },
+                  explain: "Hi, I'm Skyler! Tap +1 Firefly to count from 1 to 10 with me, and splash the Golden Duck or Pebble into my Crystal Pond!" },
       shapes:   { host: 'hazel',      extra: 'glim', audio: './audio/voice_hazel.mp3',
-                  explain: "Hi, I'm Hazel! These round toothed wheels are meshing Brass and Copper Gears—watch how they always turn in opposite directions!" },
+                  explain: "Hi, I'm Hazel! Tap any colored bar on my Giant Rainbow Xylophone — or walk right over the bars — to play real music!" },
       patterns: { host: 'grace_lynn', extra: 'glim', audio: './audio/voice_grace_lynn.mp3',
-                  explain: "Hi, I'm Grace Lynn! These Brass Tripod Mirrors bounce golden light beams across the room—aim both mirrors to wake up the glowing crystal!" },
-      letters:  { host: 'glim',       extra: null,   audio: './audio/voice_glim.mp3',
-                  explain: "Welcome to the Discovery Workshop! That spinning machine on the workbench is a real cutaway Electric Motor—tap Power ON/OFF and Reverse to watch it go!" }
+                  explain: "Hi, I'm Grace Lynn! Turn our big Sunbeam Mirror left or right until the golden light hits the Sleeping Star Crystal!" },
+      letters:  { host: 'glim',       extra: 'everly', audio: './audio/voice_glim.mp3',
+                  explain: "Welcome to our Giant Shape Hall! Match the Circle, Square, Triangle, or Star to stack a giant rainbow tower!" }
+    };
+
+    LITTLE_HOST_MAP.step_patterns = { host: 'hazel', extra: 'everly', audio: './audio/voice_hazel.mp3',
+      explain: "Look at the glowing stones in a row! What color comes next in the pattern? Tap the matching color to finish our bridge!" };
+    LITTLE_HOST_MAP.size_sort = { host: 'skyler', extra: 'grace_lynn', audio: './audio/voice_skyler.mp3',
+      explain: "Look at the three sparkling crystal gifts! Can you spot which one is the BIGGEST or which one is the SMALLEST?" };
+    LITTLE_HOST_MAP.christmas_tree = { host: 'everly', extra: 'glim', audio: './audio/voice_everly.mp3',
+      explain: "Merry Christmas! Tap the matching glowing ornament colors below to light up our giant Crystal Christmas Tree!" };
+
+    // Bite-sized, genuinely useful real-world engineering & science facts (for the 💡 Why? button!)
+    const ROOM_FACTS = {
+      gears: [
+        "⚙️ Why Tapered (Involute) Teeth? Gear teeth aren't flat pegs—their curved, tapered involute profile keeps the contact point rolling smoothly along a straight line of action at constant speed, preventing jamming, chatter, or slipping!",
+        "↔️ Rack & Pinion: Unrolling a giant gear into a flat toothed bar creates a Rack. Turning the round Pinion slides the Rack straight—that's how your car's steering wheel turns the front tires!",
+        "🔩 Worm & Wheel: A helical Worm screw turning a 24-tooth Wheel gives a huge 24:1 torque boost AND self-locks—the wheel can't spin the worm backward, which is why elevators and winches use worm gears!"
+      ],
+      motor: [
+        "🛡️ Why Ribbed Housing Fins? Electric current warms copper windings (I²R heat). Cast metal ribs dramatically increase surface area so air carries heat away—just like cooling fins on an engine!",
+        "⚡ Why a Split-Ring Commutator? Without it, the rotor would stop halfway when North locks onto South. The split ring flips current direction every 180° so magnetic force keeps pushing forward!",
+        "🧲 Why Laminated Steel Cores? Stacking thin insulated steel sheets inside the armature stops swirling 'eddy currents' from wasting battery energy as heat."
+      ],
+      optics: [
+        "🪞 Law of Reflection: Every flat mirror reflects light so Angle In = Angle Out relative to the mirror's perpendicular normal line—the exact principle behind periscopes and laser scanners!",
+        "🌈 Why Prisms Split White Light: Glass slows shorter violet wavelengths slightly more than longer red wavelengths, bending violet sharply and fanning white light into ROYGBIV!"
+      ],
+      astrolabe: [
+        "⭐ Why Polaris = Your Latitude: Earth's spin axis points nearly straight at Polaris. At the Equator (0°N) it sits on the horizon; at the North Pole (90°N) it's straight overhead!"
+      ],
+      acoustics: [
+        "🎵 Pitch vs. Loudness: Faster back-and-forth vibrations (higher Hertz) create higher notes; wider vibrations (larger amplitude) push air harder for louder volume."
+      ],
+      magnetism: [
+        "🧲 Electromagnets on Demand: Wrapping more copper turns around soft iron multiplies magnetic flux—and unlike permanent magnets, cutting power drops the load instantly (great for scrapyard cranes!)."
+      ],
+      flight: [
+        "✈️ Why Wings Stall Past ~18°: Smooth airflow hugs a gently tilted airfoil to create lift. Tilt too steeply and airflow detaches into turbulent eddies—lift drops suddenly!"
+      ],
+      chemistry: [
+        "🧪 Why Layers Stack: Density = Mass ÷ Volume. Honey (~1.42 g/cm³) sinks below water (1.0), while cooking oil (~0.92) floats cleanly on top without mixing!"
+      ],
+      binary: [
+        "💻 Why Computers Use 1s and 0s: Transistors act like microscopic light switches—ON (1) or OFF (0) is super reliable against electrical noise, and just 5 bits count from 0 to 31!"
+      ],
+      weather: [
+        "⛈️ Barometer Secret: Falling air pressure means warm, moist air is rising rapidly, cooling into towering Cumulonimbus thunderheads—that's why dropping pressure warns of storms!"
+      ],
+      plants: [
+        "🌿 Solar Sugar Factories: Chlorophyll absorbs red and blue sunlight (reflecting green!) to split water and bind CO₂ into glucose while releasing the oxygen we breathe."
+      ],
+      circuits: [
+        "💡 Why Houses Use Parallel Wiring: In Series, one burned-out bulb breaks the single loop for everything. Parallel gives every outlet its own lane back to the power panel!"
+      ],
+      space: [
+        "🚀 Falling Around Earth: At 17,500 mph, the Space Station falls toward Earth at the exact rate Earth's horizon curves away—that's continuous free-fall orbit!"
+      ],
+      geology: [
+        "🌋 Magma vs. Lava: Molten rock underground is Magma; once it erupts into air or water it's Lava. Sedimentary layers press gently without melting, which is why fossils survive inside them!"
+      ],
+      bridges: [
+        "🌉 Triangle Superpower: A square frame can fold into a diamond under sideways force, but a triangle's three sides lock its angles rigidly—channeling compression & tension cleanly!"
+      ],
+      biology: [
+        "❤️ 100,000 Beats a Day: Your right heart pumps oxygen-poor blood to your lungs; your stronger left heart pumps oxygen-rich blood to your entire body!"
+      ]
     };
 
     function getCurrentHostSpec() {
@@ -896,7 +980,7 @@
       document.getElementById('npcSpeechText').textContent = text;
       card.classList.remove('hidden');
       clearTimeout(npcSpeechTimer);
-      npcSpeechTimer = setTimeout(() => card.classList.add('hidden'), 15000);
+      npcSpeechTimer = setTimeout(() => card.classList.add('hidden'), 7000);
       if (audioSrc) {
         npcAudioEl = new Audio(audioSrc);
         npcAudioEl.play().catch(() => {});
@@ -919,7 +1003,19 @@
       keys: {}, mv: { fwd:false, back:false, left:false, right:false }, joyMove: { x:0, y:0 }, joyLook: { x:0, y:0 }, gradeMode: 'cinema', dockHidden: false,
       dragging: false, lastX: 0, lastY: 0,
       // Room interactive states
-      m1Yaw: -0.42, m2Yaw: 0.42, opticsSub: 'mirrors', beamLocked: false,
+      m1Yaw: 0.12, m2Yaw: -0.12, opticsSub: 'mirrors', beamLocked: false,
+      // Dedicated Little Explorers Room States (v4.7)
+      litRainbowBands: [true, true, false, false, false, false, false],
+      pondCount: 3, pondToy: 'duck',
+      xyloFlash: [0,0,0,0,0,0,0,0], xyloSongTimer: null,
+      littleMirrorYaw: -0.36, littleBeamLocked: false,
+      shapeTarget: 0, shapeStackCount: 0,
+      motorCutaway: false,
+      gearMode: '2to1', // '2to1' | '3to1' | '1to2' | 'rack' | 'worm'
+      factIdx: 0,
+      patLevel: 0, patSolved: false,
+      sizeAsk: 'big', sizeOrder: [0.55, 1.0, 1.48], sizeScore: 0,
+      xmasTiersLit: [false, false, false, false],
       astroLat: 44,
       motorOn: true, motorVolts: 9, motorRev: false, motorAngle: 0,
       gearRpm: 45, gearAngle: 0, gearTickAccum: 0,
@@ -1091,9 +1187,12 @@
       const extraId = spec.extra && spec.extra !== hostId ? spec.extra : null;
       const extraMeta = extraId ? CANON_CHARACTERS[extraId] : null;
 
-      const pH = game.charId === 'kylie' ? 1.58 : 1.55;
-      const buddyId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
-      const buddyMeta = CANON_CHARACTERS[buddyId];
+      const pMeta = CANON_CHARACTERS[game.charId] || CANON_CHARACTERS.kylie;
+      const pH = pMeta.height || 1.55;
+      const buddyId = app.mode === 'younger'
+        ? (game.charId === 'everly' ? 'skyler' : 'everly')
+        : (game.charId === 'kylie' ? 'jaxsun' : 'kylie');
+      const buddyMeta = CANON_CHARACTERS[buddyId] || CANON_CHARACTERS.jaxsun;
 
       const [playerObj, hostObj, buddyObj, extraObj] = await Promise.all([
         loadGLB(game.charId, pH),
@@ -1172,9 +1271,9 @@
         });
       }
 
-      document.getElementById('charSwapBtn').textContent = game.charId === 'kylie' ? '🐾 Kylie (C)' : '🧭 Jaxsun (C)';
+      document.getElementById('charSwapBtn').textContent = `${pMeta.icon} ${pMeta.name.split(' ')[0]}`;
       const askBtn = document.getElementById('octaviusBtn');
-      if (askBtn) askBtn.textContent = `${hostMeta.icon} Ask ${hostMeta.name.split(' ')[0]}`;
+      if (askBtn) askBtn.textContent = `💬 ${hostMeta.name.split(' ')[0]}`;
     }
 
     // Helper: 3D Volumetric Glowing Cylinder Beam between two Vector3 points
@@ -1354,7 +1453,7 @@
       if (type === 'optics') {
         // === PRISM PAVILION: REALISTIC ARTICULATED 3D TWIN BRASS MIRRORS + LANTERN + CRYSTAL RECEIVER + PRISM ===
         // 1. Ornate Brass Crystal Projector Lantern on Left (-5.2, 0, -0.8)
-        const lan = new THREE.Group(); lan.position.set(-5.2, 0, -0.8);
+        const lan = new THREE.Group(); lan.position.set(-5.2, 0, 0.8);
         lan.add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.9, 16), MAT.wood).translateY(0.45));
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.72, 20), MAT.brass);
         body.rotation.z = Math.PI/2; body.position.y = 1.32; lan.add(body);
@@ -1386,18 +1485,18 @@
           roomGroup.add(base);
           return { base, head, pos: new THREE.Vector3(x, 1.32, z), label };
         }
-        game.refs.m1 = makeTripodMirror(-2.0, -1.6, 'Mirror 1');
-        game.refs.m2 = makeTripodMirror(2.0, -1.6, 'Mirror 2');
+        game.refs.m1 = makeTripodMirror(-2.2, -2.0, 'Mirror 1');
+        game.refs.m2 = makeTripodMirror(2.2, -2.0, 'Mirror 2');
 
         // 3. Wall-Mounted Amber Crystal Receiver Plaque on Right (5.2, 1.32, -0.8)
-        const tgt = new THREE.Group(); tgt.position.set(5.2, 1.32, -0.8);
+        const tgt = new THREE.Group(); tgt.position.set(5.2, 1.32, 0.8);
         tgt.add(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 0.9, 16), MAT.wood).translateY(-0.87));
         const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.95), MAT.brass); tgt.add(plaque);
         const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.7, roughness: 0.12, metalness: 0.2 }));
         gem.position.x = -0.14; tgt.add(gem);
         const gemLight = new THREE.PointLight(0xfbbf24, 1.0, 6); gemLight.position.set(-0.4, 0, 0); tgt.add(gemLight);
         roomGroup.add(tgt);
-        game.refs.targetGem = gem; game.refs.targetLight = gemLight; game.refs.targetPos = new THREE.Vector3(5.05, 1.32, -0.8);
+        game.refs.targetGem = gem; game.refs.targetLight = gemLight; game.refs.targetPos = new THREE.Vector3(5.0, 1.32, 0.8);
 
         // 4. Center 3D Faceted Crystal Prism on Brass Pedestal (visible in Prism mode!)
         const prismGrp = new THREE.Group(); prismGrp.position.set(0, 0, -1.4);
@@ -1455,69 +1554,125 @@
         game.refs.alidade = alidade; game.refs.astroPos = new THREE.Vector3(0, 2.08, -1.2); game.refs.sightBeam = sightBeam;
 
       } else if (type === 'motor') {
-        // === THUNDER WORKSHOP: REALISTIC 360° CUTAWAY 3D ELECTRIC DC MOTOR ===
-        const bench = new THREE.Group(); bench.position.set(0, 0, -1.0);
-        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.16, 2.2), MAT.wood).translateY(0.95));
-        [[-1.9,-0.85],[1.9,-0.85],[-1.9,0.85],[1.9,0.85]].forEach(([lx,lz]) => {
+        // === CHAPTER 5: AUTHENTIC ILLUSTRATED-REALISM ELECTRIC DC MOTOR (ENCASED <-> CUTAWAY!) ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 2.2), MAT.wood).translateY(0.95));
+        [[-2.0,-0.85],[2.0,-0.85],[-2.0,0.85],[2.0,0.85]].forEach(([lx,lz]) => {
           bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), MAT.wood).translateX(lx).translateY(0.47).translateZ(lz));
         });
-        // Motor Mount Baseplate
-        bench.add(new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 1.5), MAT.steel).translateY(1.09));
+        // Heavy Bolted Steel Baseplate & Mounting Feet
+        const castIronMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.36 });
+        const cutEdgeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.15 }); // classic museum cutaway crimson edge
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.12, 1.6), MAT.steel).translateY(1.09));
+        [[-0.85, 0.55], [0.85, 0.55], [-0.85, -0.55], [0.85, -0.55]].forEach(([fx, fz]) => {
+          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.36), castIronMat).translateX(fx).translateY(1.24).translateZ(fz));
+          bench.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 6), MAT.brass).translateX(fx).translateY(1.38).translateZ(fz));
+        });
 
-        // Curved Permanent Stator Magnets: NORTH (Red, Left) & SOUTH (Blue, Right)
-        const magN = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.25, 24, 1, false, Math.PI*0.65, Math.PI*0.7), MAT.redMag);
-        magN.rotation.x = Math.PI/2; magN.position.set(-0.22, 1.92, 0); bench.add(magN);
-        const magS = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.25, 24, 1, false, -Math.PI*0.35, Math.PI*0.7), MAT.blueMag);
-        magS.rotation.x = Math.PI/2; magS.position.set(0.22, 1.92, 0); bench.add(magS);
+        // Lower Permanent Half-Casing (always visible — holds the motor cradle)
+        const lowerShell = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 1.75, 28, 1, false, Math.PI, Math.PI), castIronMat);
+        lowerShell.rotation.z = Math.PI / 2; lowerShell.rotation.y = Math.PI / 2;
+        lowerShell.position.set(0, 1.98, 0); bench.add(lowerShell);
 
-        // Spinning Rotor Assembly (Steel Shaft + 3-Pole Copper-Wound Armature + Split-Ring Brass Commutator + Cooling Fan!)
-        const rotor = new THREE.Group(); rotor.position.set(0, 1.92, 0);
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 16), MAT.steel);
-        shaft.rotation.x = Math.PI/2; rotor.add(shaft);
-        for (let i=0;i<3;i++) {
-          const ang = (i/3)*Math.PI*2;
+        // === ENCASED UPPER HOUSING GROUP (Hides smoothly in Cutaway Mode!) ===
+        const motorShellGrp = new THREE.Group(); motorShellGrp.position.set(0, 1.98, 0);
+        // Main Cylindrical Cast-Iron Motor Body
+        const bodyCyl = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 1.78, 32), castIronMat);
+        bodyCyl.rotation.x = Math.PI / 2; motorShellGrp.add(bodyCyl);
+        // 16 Radial Cooling Fins around the motor housing!
+        for (let f = 0; f < 16; f++) {
+          const ang = (f / 16) * Math.PI * 2;
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 1.62), castIronMat);
+          fin.position.set(Math.cos(ang) * 1.11, Math.sin(ang) * 1.11, 0);
+          fin.rotation.z = ang + Math.PI / 2;
+          motorShellGrp.add(fin);
+        }
+        // Front & Rear Bolted End-Bells
+        [-0.94, 0.94].forEach(ez => {
+          const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 1.05, 0.24, 28), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.78, roughness: 0.3 }));
+          bell.rotation.x = Math.PI / 2; bell.position.z = ez; motorShellGrp.add(bell);
+          for (let b = 0; b < 6; b++) {
+            const ba = (b / 6) * Math.PI * 2;
+            const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 6), MAT.brass);
+            bolt.rotation.x = Math.PI / 2; bolt.position.set(Math.cos(ba) * 0.92, Math.sin(ba) * 0.92, ez + (ez > 0 ? 0.12 : -0.12));
+            motorShellGrp.add(bolt);
+          }
+        });
+        // Top Electrical Terminal Junction Box + Red (+) & Black (-) Insulated Power Leads
+        const jbox = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.32, 0.56), castIronMat);
+        jbox.position.set(0, 1.24, 0); motorShellGrp.add(jbox);
+        const termR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12), MAT.redMag);
+        termR.position.set(-0.14, 1.44, 0); motorShellGrp.add(termR);
+        const termB = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12), MAT.carbon);
+        termB.position.set(0.14, 1.44, 0); motorShellGrp.add(termB);
+        // Brass Nameplate on side
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.58), MAT.brass);
+        plate.position.set(1.13, 0.1, 0); motorShellGrp.add(plate);
+        bench.add(motorShellGrp);
+
+        // === CUTAWAY CROSS-SECTION RIM (Shown only in Cutaway Mode!) ===
+        const cutawayTrim = new THREE.Group(); cutawayTrim.position.set(0, 1.98, 0);
+        [-1.04, 1.04].forEach(rx => {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.76), cutEdgeMat);
+          strip.position.set(rx, 0, 0); cutawayTrim.add(strip);
+        });
+        bench.add(cutawayTrim);
+
+        // === REALISTIC INTERNAL ANATOMY (Visible in Cutaway Mode!) ===
+        const magN = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.25, 24, 1, false, Math.PI * 0.65, Math.PI * 0.7), MAT.redMag);
+        magN.rotation.x = Math.PI / 2; magN.position.set(-0.14, 1.98, 0); bench.add(magN);
+        const magS = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.25, 24, 1, false, -Math.PI * 0.35, Math.PI * 0.7), MAT.blueMag);
+        magS.rotation.x = Math.PI / 2; magS.position.set(0.14, 1.98, 0); bench.add(magS);
+
+        // Spinning Rotor Assembly (Keyed Steel Shaft + External Pulley + Laminated 3-Pole Copper Armature + Split-Ring Commutator + Cooling Fan!)
+        const rotor = new THREE.Group(); rotor.position.set(0, 1.98, 0);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 3.1, 18), MAT.steel);
+        shaft.rotation.x = Math.PI / 2; rotor.add(shaft);
+        // External Drive Pulley & Keyway on front output shaft (visible spinning even when ENCASED!)
+        const pulley = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.22, 24), MAT.brass);
+        pulley.rotation.x = Math.PI / 2; pulley.position.z = 1.38; rotor.add(pulley);
+        const pulleyMark = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.54, 0.25), MAT.redMag);
+        pulleyMark.position.z = 1.38; rotor.add(pulleyMark);
+        // Front & Rear Ball Bearing Races
+        [-0.96, 0.96].forEach(bz => {
+          const brg = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 10, 20), MAT.steel);
+          brg.position.z = bz; rotor.add(brg);
+        });
+        for (let i = 0; i < 3; i++) {
+          const ang = (i / 3) * Math.PI * 2;
           const pole = new THREE.Group(); pole.rotation.z = ang;
-          // Laminated steel core + thick gleaming copper wire coil winding
           pole.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 1.05), MAT.steel).translateY(0.28));
-          pole.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.42, 16), MAT.copper).translateY(0.32));
+          pole.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.44, 18), MAT.copper).translateY(0.32));
           pole.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 1.08), MAT.steel).translateY(0.56));
           rotor.add(pole);
         }
-        // Split-Ring Brass Commutator at Front (z = +0.85)
-        const comm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 16, 1, false, 0.1, Math.PI - 0.2), MAT.brass);
-        comm1.rotation.x = Math.PI/2; comm1.position.z = 0.86; rotor.add(comm1);
-        const comm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 16, 1, false, Math.PI + 0.1, Math.PI - 0.2), MAT.brass);
-        comm2.rotation.x = Math.PI/2; comm2.position.z = 0.86; rotor.add(comm2);
-        // Rear Cooling Fan Blades (z = -0.95)
-        for (let b=0;b<6;b++) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.52, 0.04), MAT.steel);
-          blade.position.z = -0.95; blade.rotation.z = (b/6)*Math.PI*2; rotor.add(blade);
+        // Split-Ring Brass Commutator
+        const comm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 16, 1, false, 0.12, Math.PI - 0.24), MAT.brass);
+        comm1.rotation.x = Math.PI / 2; comm1.position.z = 0.72; rotor.add(comm1);
+        const comm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 16, 1, false, Math.PI + 0.12, Math.PI - 0.24), MAT.brass);
+        comm2.rotation.x = Math.PI / 2; comm2.position.z = 0.72; rotor.add(comm2);
+        // Rear Cooling Fan Blades
+        for (let b = 0; b < 6; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.58, 0.04), MAT.steel);
+          blade.position.z = -1.18; blade.rotation.z = (b / 6) * Math.PI * 2; rotor.add(blade);
         }
         bench.add(rotor);
 
-        // Stationary Spring-Loaded Carbon Brushes Touching the Commutator!
-        [-0.26, 0.26].forEach(bx => {
-          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.22), MAT.carbon).translateX(bx).translateY(1.92).translateZ(0.86));
-          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.14), MAT.brass).translateX(bx*1.75).translateY(1.92).translateZ(0.86));
+        // Stationary Spring-Loaded Carbon Brushes
+        [-0.25, 0.25].forEach(bx => {
+          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.22), MAT.carbon).translateX(bx).translateY(1.98).translateZ(0.72));
+          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.14), MAT.brass).translateX(bx * 1.75).translateY(1.98).translateZ(0.72));
         });
-        // Glowing Commutator Spark Light + Visible Electric Spark Arcs + Pulsing N->S Magnetic Field Rings
-        const spark = new THREE.PointLight(0x38bdf8, 1.2, 4.2); spark.position.set(0, 1.92, 0.95); bench.add(spark);
-        const sparkOrb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.09, 10, 10),
-          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
-        );
-        sparkOrb.position.set(0, 1.92, 0.96); bench.add(sparkOrb);
+        const spark = new THREE.PointLight(0x38bdf8, 1.2, 4.2); spark.position.set(0, 1.98, 0.85); bench.add(spark);
+        const sparkOrb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }));
+        sparkOrb.position.set(0, 1.98, 0.86); bench.add(sparkOrb);
         const magRings = [0, 1, 2].map(idx => {
-          const mr = new THREE.Mesh(
-            new THREE.TorusGeometry(0.68 + idx * 0.14, 0.016, 8, 32),
-            new THREE.MeshBasicMaterial({ color: idx === 1 ? 0x38bdf8 : 0xfbbf24, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending })
-          );
-          mr.position.set(0, 1.92, -0.35 + idx * 0.35);
-          bench.add(mr);
-          return mr;
+          const mr = new THREE.Mesh(new THREE.TorusGeometry(0.68 + idx * 0.14, 0.016, 8, 32), new THREE.MeshBasicMaterial({ color: idx === 1 ? 0x38bdf8 : 0xfbbf24, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending }));
+          mr.position.set(0, 1.98, -0.35 + idx * 0.35); bench.add(mr); return mr;
         });
         roomGroup.add(bench);
         game.refs.rotor = rotor; game.refs.spark = spark; game.refs.sparkOrb = sparkOrb; game.refs.magRings = magRings;
+        game.refs.motorShellGrp = motorShellGrp; game.refs.cutawayTrim = cutawayTrim;
 
       } else if (type === 'acoustics') {
         // === CHAPTER 4: GIANT CRYSTAL TUNING FORK + 5-PIPE CHIME ARCH + LIVE 3D SOUND WAVE ===
@@ -1915,25 +2070,362 @@
         roomGroup.add(bench);
         game.refs.heartGrp = heartGrp; game.refs.neurons = neurons;
 
-      } else {
-        // === CLOCKWORK GEARS / DISCOVERY WORKBENCH ===
-        const bench = new THREE.Group(); bench.position.set(0, 0, -1.0);
-        bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 1.8), MAT.wood).translateY(0.95));
-        const makeGear = (r, teeth, mat) => {
-          const g = new THREE.Group();
-          g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.18, 28), mat).rotateX(Math.PI/2));
-          for (let i=0;i<teeth;i++) {
-            const a = (i/teeth)*Math.PI*2;
-            const t = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.18), mat);
-            t.position.set(Math.cos(a)*(r+0.07), Math.sin(a)*(r+0.07), 0); t.rotation.z = a; g.add(t);
+      } else if (type === 'little_rainbow') {
+        // === LITTLE EXPLORERS ROOM 1: EVERLY'S GIANT 3D RAINBOW ARCH GARDEN ===
+        const rainbowColors = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x38bdf8, 0x6366f1, 0xa855f7];
+        const archGrp = new THREE.Group(); archGrp.position.set(0, 0.05, -2.2);
+        const bands = [];
+        rainbowColors.forEach((col, i) => {
+          const rad = 4.6 - i * 0.34;
+          const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, roughness: 0.15, transparent: true, opacity: 0.92 });
+          const band = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.14, 14, 48, Math.PI), mat);
+          archGrp.add(band);
+          bands.push({ mesh: band, mat, col });
+        });
+        // Fluffy white clouds at both ends of the rainbow
+        [-4.0, 4.0].forEach(cx => {
+          for (let k = 0; k < 4; k++) {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(0.68 - k * 0.08, 16, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 0.2, roughness: 0.8 }));
+            puff.position.set(cx + (k - 1.5) * 0.42, 0.45 + (k % 2) * 0.25, (k - 1.5) * 0.16);
+            archGrp.add(puff);
           }
-          return g;
+        });
+        roomGroup.add(archGrp);
+        // 3 Giant Primary Color Mixing Crystal Orbs on Flower Pedestals
+        const orbs = [];
+        [[-2.4, 0.3, 0xef4444], [0, 0.6, 0xeab308], [2.4, 0.3, 0x3b82f6]].forEach(([ox, oz, col]) => {
+          const p = new THREE.Group(); p.position.set(ox, 0, oz);
+          p.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.48, 0.72, 16), MAT.marble).translateY(0.36));
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.65, roughness: 0.12 }));
+          orb.position.y = 1.15; p.add(orb);
+          roomGroup.add(p); orbs.push(orb);
+        });
+        game.refs.rainbowBands = bands;
+        game.refs.colorOrbs = orbs;
+
+      } else if (type === 'little_pond') {
+        // === LITTLE EXPLORERS ROOM 2: SKYLER'S COUNTING FIREFLY & DUCKLING POND ===
+        const pond = new THREE.Group(); pond.position.set(0, 0, -1.2);
+        // Stone rim + sparkling turquoise crystal water
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.26, 14, 48), MAT.limestone);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 0.18; pond.add(rim);
+        const water = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.24, 48), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.1, transparent: true, opacity: 0.82 }));
+        water.position.y = 0.14; pond.add(water);
+        // 5 Giant Green Lily Pads with Pink Lotus Blossoms
+        const pads = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.3;
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.5 }));
+          pad.position.set(Math.cos(a) * 1.9, 0.29, Math.sin(a) * 1.9);
+          const lotus = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.28, 7), new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.35 }));
+          lotus.position.y = 0.16; pad.add(lotus);
+          pond.add(pad); pads.push(pad);
+        }
+        // Floating Golden Rubber Duckling
+        const duck = new THREE.Group();
+        const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 0.25, roughness: 0.3 }));
+        dBody.scale.set(1.25, 0.85, 0.95); duck.add(dBody);
+        const dHead = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.3 }));
+        dHead.position.set(0.32, 0.34, 0); duck.add(dHead);
+        const dBeak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+        dBeak.rotation.z = -Math.PI / 2; dBeak.position.set(0.58, 0.32, 0); duck.add(dBeak);
+        duck.position.set(0, 0.52, 0); pond.add(duck);
+        // Sinking Crystal Pebble
+        const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4, roughness: 0.6 }));
+        pebble.position.set(0, 0.16, 0); pebble.visible = false; pond.add(pebble);
+        // 10 Glowing Golden Fireflies hovering over the pond!
+        const fireflies = [];
+        for (let i = 0; i < 10; i++) {
+          const ff = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          ff.userData = { idx: i, phase: i * 0.72, rad: 1.1 + (i % 3) * 0.75, baseY: 1.35 + (i % 4) * 0.38 };
+          pond.add(ff); fireflies.push(ff);
+        }
+        roomGroup.add(pond);
+        game.refs.pondDuck = duck; game.refs.pondPebble = pebble; game.refs.pondFireflies = fireflies; game.refs.pondPads = pads;
+
+      } else if (type === 'little_music') {
+        // === LITTLE EXPLORERS ROOM 3: HAZEL'S GIANT WALKABLE RAINBOW XYLOPHONE ===
+        const xyloGrp = new THREE.Group(); xyloGrp.position.set(0, 0, -1.3);
+        const cols = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x06b6d4, 0x3b82f6, 0x6366f1, 0xa855f7];
+        const freqs = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3];
+        // Wooden xylophone rails
+        [-0.85, 0.85].forEach(rz => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.24, 0.22), MAT.wood);
+          rail.position.set(0, 0.14, rz); xyloGrp.add(rail);
+        });
+        const bars = [];
+        for (let i = 0; i < 8; i++) {
+          const bx = -3.15 + i * 0.9;
+          const bLen = 2.75 - i * 0.16;
+          const mat = new THREE.MeshStandardMaterial({ color: cols[i], emissive: cols[i], emissiveIntensity: 0.35, roughness: 0.18, metalness: 0.25 });
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, bLen), mat);
+          bar.position.set(bx, 0.36, 0); bar.castShadow = true;
+          const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: cols[i], emissive: cols[i], emissiveIntensity: 0.85 }));
+          orb.position.set(bx, 1.55, 0);
+          xyloGrp.add(bar); xyloGrp.add(orb);
+          bars.push({ bar, orb, mat, bx, freq: freqs[i], worldX: bx, worldZ: -1.3 });
+        }
+        roomGroup.add(xyloGrp);
+        game.refs.xyloBars = bars;
+
+      } else if (type === 'little_mirrors') {
+        // === LITTLE EXPLORERS ROOM 4: GRACE LYNN'S KID-FRIENDLY SINGLE-BOUNCE SUNBEAM MIRROR ===
+        // Mathematically exact symmetric bounce: Sun Lantern (-4.4, 1.25, 0.8) -> Center Mirror (0, 1.25, -2.0) -> Star Crystal (4.4, 1.25, 0.8)
+        // Exact solution: yaw = 0.0 rad (0°)!!
+        const sunPed = new THREE.Group(); sunPed.position.set(-4.4, 0, 0.8);
+        sunPed.add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.56, 0.85, 16), MAT.marble).translateY(0.42));
+        const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        sunOrb.position.y = 1.25; sunPed.add(sunOrb);
+        roomGroup.add(sunPed);
+
+        // One Giant Friendly Flower-Framed Center Swivel Mirror at (0, 0, -2.0)
+        const mBase = new THREE.Group(); mBase.position.set(0, 0, -2.0);
+        mBase.add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 0.72, 20), MAT.marble).translateY(0.36));
+        const mHead = new THREE.Group(); mHead.position.y = 1.32;
+        const mFrame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.45, 0.12), MAT.brass);
+        const mGlass = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.22, 0.14), MAT.mirrorGlass);
+        mHead.add(mFrame); mHead.add(mGlass);
+        mBase.add(mHead);
+        roomGroup.add(mBase);
+
+        // Giant Sleeping Star Crystal on Pastel Pedestal at (4.4, 0, 0.8)
+        const starPed = new THREE.Group(); starPed.position.set(4.4, 0, 0.8);
+        starPed.add(new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.62, 0.85, 16), MAT.marble).translateY(0.42));
+        const starMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6, roughness: 0.12, metalness: 0.2 });
+        const starGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), starMat);
+        starGem.position.y = 1.35; starPed.add(starGem);
+        const starLight = new THREE.PointLight(0xfde047, 1.2, 8); starLight.position.set(0, 1.4, 0); starPed.add(starLight);
+        roomGroup.add(starPed);
+
+        const lb1 = createBeamGroup(0xfde047, 0.055); roomGroup.add(lb1);
+        const lb2 = createBeamGroup(0xfbbf24, 0.055); roomGroup.add(lb2);
+        game.refs.litMirrorHead = mHead;
+        game.refs.litStarGem = starGem; game.refs.litStarMat = starMat; game.refs.litStarLight = starLight;
+        game.refs.litBeam1 = lb1; game.refs.litBeam2 = lb2;
+
+      } else if (type === 'little_shapes') {
+        // === LITTLE EXPLORERS ROOM 5: GLIM'S GIANT 3D SHAPE SORTER & RAINBOW BLOCK TOWER ===
+        const centerPed = new THREE.Group(); centerPed.position.set(0, 0, -1.6);
+        centerPed.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.45, 24), MAT.marble).translateY(0.22));
+        roomGroup.add(centerPed);
+        const stackGrp = new THREE.Group(); stackGrp.position.set(0, 0.45, -1.6);
+        roomGroup.add(stackGrp);
+        // 4 Giant Playable Shape Blocks arranged in a friendly semicircle
+        const shapeDefs = [
+          { name: 'Circle', col: 0xef4444, geo: new THREE.SphereGeometry(0.52, 22, 22), x: -3.2, z: 0.2 },
+          { name: 'Square', col: 0x3b82f6, geo: new THREE.BoxGeometry(0.92, 0.92, 0.92), x: -1.1, z: 1.1 },
+          { name: 'Triangle', col: 0x22c55e, geo: new THREE.ConeGeometry(0.62, 1.05, 4), x: 1.1, z: 1.1 },
+          { name: 'Star', col: 0xfacc15, geo: new THREE.OctahedronGeometry(0.58, 0), x: 3.2, z: 0.2 }
+        ];
+        const shapeMeshes = shapeDefs.map(sd => {
+          const m = new THREE.Mesh(sd.geo, new THREE.MeshStandardMaterial({ color: sd.col, emissive: sd.col, emissiveIntensity: 0.35, roughness: 0.22 }));
+          m.position.set(sd.x, 0.95, sd.z); m.castShadow = true;
+          roomGroup.add(m);
+          return { mesh: m, def: sd };
+        });
+        game.refs.shapeMeshes = shapeMeshes;
+        game.refs.shapeStackGrp = stackGrp;
+        // Helper to rebuild stacked tower visually
+        game.refs.rebuildShapeTower = () => {
+          while (stackGrp.children.length) stackGrp.remove(stackGrp.children[0]);
+          const cols = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x38bdf8, 0xa855f7];
+          for (let i = 0; i < Math.min(game.shapeStackCount, 8); i++) {
+            const c = cols[i % cols.length];
+            const blk = new THREE.Mesh(new THREE.CylinderGeometry(0.72 - i * 0.06, 0.78 - i * 0.06, 0.42, 16), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35 }));
+            blk.position.y = 0.21 + i * 0.42;
+            stackGrp.add(blk);
+          }
         };
-        const g1 = makeGear(0.55, 12, MAT.brass); g1.position.set(-0.72, 1.85, 0);
-        const g2 = makeGear(1.02, 24, MAT.copper); g2.position.set(0.95, 1.85, 0);
-        bench.add(g1); bench.add(g2);
+        game.refs.rebuildShapeTower();
+
+      } else if (type === 'little_patterns') {
+        // === LITTLE EXPLORERS ROOM 6: PATTERN STEPPING STONES BRIDGE ===
+        const cols = [0xef4444, 0x3b82f6, 0x22c55e, 0xfacc15];
+        const patDefs = [
+          { seq: [0, 1, 0, 1, 0], ans: 1, label: '🔴 🔵 🔴 🔵 🔴 ?' },
+          { seq: [2, 3, 2, 3, 2], ans: 3, label: '🟢 🟡 🟢 🟡 🟢 ?' },
+          { seq: [0, 3, 1, 0, 3], ans: 1, label: '🔴 🟡 🔵 🔴 🟡 ?' }
+        ];
+        const pd = patDefs[game.patLevel % patDefs.length];
+        const stones = [];
+        for (let i = 0; i < 6; i++) {
+          const sx = -3.75 + i * 1.5;
+          const isMissing = (i === 5);
+          const col = isMissing ? (game.patSolved ? cols[pd.ans] : 0x475569) : cols[pd.seq[i]];
+          const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: isMissing && !game.patSolved ? 0.15 : 0.65, roughness: 0.2 });
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.28, 20), mat);
+          st.position.set(sx, 0.18, -1.2); st.castShadow = true;
+          roomGroup.add(st); stones.push({ mesh: st, mat, isMissing });
+        }
+        game.refs.patStones = stones;
+
+      } else if (type === 'little_sizes') {
+        // === LITTLE EXPLORERS ROOM 7: BIG, MEDIUM & SMALL CRYSTAL GIFT SORT ===
+        const cols = [0xec4899, 0x38bdf8, 0xfacc15];
+        const gifts = [];
+        const xs = [-2.6, 0, 2.6];
+        game.sizeOrder.forEach((sc, i) => {
+          const g = new THREE.Group(); g.position.set(xs[i], 0, -1.3);
+          g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.35, 20), MAT.marble).translateY(0.18));
+          const box = new THREE.Mesh(new THREE.BoxGeometry(0.85 * sc, 0.85 * sc, 0.85 * sc), new THREE.MeshStandardMaterial({ color: cols[i], emissive: cols[i], emissiveIntensity: 0.3, roughness: 0.2 }));
+          box.position.y = 0.36 + 0.425 * sc; box.castShadow = true;
+          const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.88 * sc, 0.88 * sc, 0.14 * sc), MAT.brass); rib1.position.copy(box.position);
+          const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.14 * sc, 0.88 * sc, 0.88 * sc), MAT.brass); rib2.position.copy(box.position);
+          g.add(box, rib1, rib2);
+          roomGroup.add(g); gifts.push({ grp: g, box, sc });
+        });
+        game.refs.sizeGifts = gifts;
+
+      } else if (type === 'little_christmas') {
+        // === LITTLE EXPLORERS ROOM 8: CHRISTMAS STARLIGHT TREE CELEBRATION ===
+        const treeGrp = new THREE.Group(); treeGrp.position.set(0, 0, -1.5);
+        treeGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 0.9, 14), MAT.wood).translateY(0.45));
+        const tierCols = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8];
+        const tiers = [];
+        for (let i = 0; i < 4; i++) {
+          const r = 1.85 - i * 0.36;
+          const y = 1.25 + i * 0.82;
+          const pine = new THREE.Mesh(new THREE.ConeGeometry(r, 1.15, 18), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 }));
+          pine.position.y = y; treeGrp.add(pine);
+          const bulbs = [];
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2 + i * 0.4;
+            const bMat = new THREE.MeshStandardMaterial({ color: tierCols[i], emissive: tierCols[i], emissiveIntensity: 0.2 });
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), bMat);
+            bulb.position.set(Math.cos(a) * (r * 0.78), y - 0.32, Math.sin(a) * (r * 0.78));
+            treeGrp.add(bulb); bulbs.push(bMat);
+          }
+          tiers.push(bulbs);
+        }
+        const topStarMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.4 });
+        const topStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), topStarMat);
+        topStar.position.y = 4.45; treeGrp.add(topStar);
+        // Gentle Falling Snowflakes!
+        const flakes = [];
+        for (let s = 0; s < 36; s++) {
+          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          fl.userData = { ox: (Math.random() - 0.5) * 9, oz: (Math.random() - 0.5) * 9, ph: Math.random() * 6, spd: 0.25 + Math.random() * 0.35 };
+          roomGroup.add(fl); flakes.push(fl);
+        }
+        roomGroup.add(treeGrp);
+        game.refs.xmasTiers = tiers; game.refs.xmasStar = topStar; game.refs.xmasStarMat = topStarMat; game.refs.xmasFlakes = flakes;
+
+      } else {
+        // === CHAPTER 3: AUTHENTIC INVOLUTE-TOOTH GEARS (2:1, 3:1, 1:2, RACK & PINION, WORM GEAR!) ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 2.0), MAT.wood).translateY(0.95));
+        [[-2.0,-0.8],[2.0,-0.8],[-2.0,0.8],[2.0,0.8]].forEach(([lx,lz]) => {
+          bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.18), MAT.wood).translateX(lx).translateY(0.47).translateZ(lz));
+        });
+        // Steel mounting backboard
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.12), MAT.steel).translateY(2.1).translateZ(-0.28));
+
+        // True Tapered Involute-Profile Gear Generator!
+        function createInvoluteGear(teeth, mod, depth, mat) {
+          const pitchR = (teeth * mod) / 2;
+          const addendum = mod * 0.95;
+          const dedendum = mod * 1.15;
+          const rootR = Math.max(0.14, pitchR - dedendum);
+          const outerR = pitchR + addendum;
+          const shape = new THREE.Shape();
+          const step = (Math.PI * 2) / teeth;
+          for (let i = 0; i < teeth; i++) {
+            const a0 = i * step;
+            const aRoot1 = a0 + step * 0.08;
+            const aPitch1 = a0 + step * 0.21;
+            const aTip1 = a0 + step * 0.32; // tapered narrower tip!
+            const aTip2 = a0 + step * 0.50;
+            const aPitch2 = a0 + step * 0.61;
+            const aRoot2 = a0 + step * 0.74;
+            const pts = [
+              [Math.cos(aRoot1) * rootR, Math.sin(aRoot1) * rootR],
+              [Math.cos(aPitch1) * pitchR, Math.sin(aPitch1) * pitchR],
+              [Math.cos(aTip1) * outerR, Math.sin(aTip1) * outerR],
+              [Math.cos(aTip2) * outerR, Math.sin(aTip2) * outerR],
+              [Math.cos(aPitch2) * pitchR, Math.sin(aPitch2) * pitchR],
+              [Math.cos(aRoot2) * rootR, Math.sin(aRoot2) * rootR]
+            ];
+            if (i === 0) shape.moveTo(pts[0][0], pts[0][1]);
+            else shape.lineTo(pts[0][0], pts[0][1]);
+            for (let k = 1; k < pts.length; k++) shape.lineTo(pts[k][0], pts[k][1]);
+          }
+          shape.closePath();
+          // Central shaft bore hole
+          const bore = new THREE.Path(); bore.absarc(0, 0, Math.min(0.11, rootR * 0.35), 0, Math.PI * 2, true);
+          shape.holes.push(bore);
+          // Spoked lightening holes on larger gears
+          if (rootR > 0.52) {
+            for (let h = 0; h < 6; h++) {
+              const ha = (h / 6) * Math.PI * 2;
+              const hole = new THREE.Path();
+              hole.absarc(Math.cos(ha) * rootR * 0.56, Math.sin(ha) * rootR * 0.56, rootR * 0.16, 0, Math.PI * 2, true);
+              shape.holes.push(hole);
+            }
+          }
+          const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2 });
+          geo.translate(0, 0, -depth / 2);
+          const grp = new THREE.Group();
+          const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; grp.add(mesh);
+          // Raised hub collar + brass axle pin
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(0.22, rootR * 0.5), Math.min(0.22, rootR * 0.5), depth + 0.09, 18), MAT.darkBrass);
+          hub.rotation.x = Math.PI / 2; grp.add(hub);
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, depth + 0.24, 14), MAT.steel);
+          pin.rotation.x = Math.PI / 2; grp.add(pin);
+          return { grp, pitchR };
+        }
+
+        const gm = game.gearMode || '2to1';
+        if (gm === 'rack') {
+          // RACK & PINION (Rotary -> Linear Motion!)
+          const mod = 0.095, z1 = 14;
+          const p = createInvoluteGear(z1, mod, 0.24, MAT.brass);
+          p.grp.position.set(0, 2.38, 0.02);
+          bench.add(p.grp);
+          // Linear toothed brass rack bar meshing right beneath the pinion!
+          const rackGrp = new THREE.Group(); rackGrp.position.set(0, 2.38 - p.pitchR - 0.16, 0.02);
+          rackGrp.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 0.24), MAT.copper));
+          const pitch = Math.PI * mod;
+          for (let i = -5; i <= 5; i++) {
+            const tooth = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.095, 0.18, 4), MAT.copper);
+            tooth.rotation.y = Math.PI / 4;
+            tooth.position.set(i * pitch, 0.17, 0);
+            rackGrp.add(tooth);
+          }
+          bench.add(rackGrp);
+          game.refs.g1 = p.grp; game.refs.rackGrp = rackGrp; game.refs.rackPitchR = p.pitchR; game.refs.g2 = null; game.refs.wormScrew = null;
+        } else if (gm === 'worm') {
+          // WORM & WORM WHEEL (90° Axis, 24:1 High Torque, Self-Locking!)
+          const mod = 0.085, zW = 24;
+          const wheel = createInvoluteGear(zW, mod, 0.22, MAT.copper);
+          wheel.grp.position.set(0, 1.85, 0.02);
+          bench.add(wheel.grp);
+          // Helical Brass Worm Screw sitting horizontally above the wheel!
+          const wormGrp = new THREE.Group(); wormGrp.position.set(0, 1.85 + wheel.pitchR + 0.22, 0.02);
+          const wShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 16), MAT.steel);
+          wShaft.rotation.z = Math.PI / 2; wormGrp.add(wShaft);
+          for (let tIdx = -4; tIdx <= 4; tIdx++) {
+            const thread = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.052, 10, 22), MAT.brass);
+            thread.rotation.y = Math.PI / 2; thread.rotation.x = 0.18;
+            thread.position.x = tIdx * 0.16;
+            wormGrp.add(thread);
+          }
+          bench.add(wormGrp);
+          game.refs.g1 = null; game.refs.g2 = wheel.grp; game.refs.wormScrew = wormGrp; game.refs.rackGrp = null;
+        } else {
+          // PRECISION MESHING SPUR GEARS (2:1, 3:1, or 1:2 Overdrive!)
+          const cfg = gm === '3to1' ? { z1: 10, z2: 30, mod: 0.068 }
+                    : gm === '1to2' ? { z1: 24, z2: 12, mod: 0.078 }
+                    : { z1: 12, z2: 24, mod: 0.082 };
+          const g1 = createInvoluteGear(cfg.z1, cfg.mod, 0.22, MAT.brass);
+          const g2 = createInvoluteGear(cfg.z2, cfg.mod, 0.22, MAT.copper);
+          const centerDist = cfg.mod * (cfg.z1 + cfg.z2) / 2;
+          g1.grp.position.set(-centerDist * 0.45, 2.02, 0.02);
+          g2.grp.position.set(centerDist * 0.55, 2.02, 0.02);
+          bench.add(g1.grp); bench.add(g2.grp);
+          game.refs.g1 = g1.grp; game.refs.g2 = g2.grp; game.refs.gearCfg = cfg;
+          game.refs.rackGrp = null; game.refs.wormScrew = null;
+        }
         roomGroup.add(bench);
-        game.refs.g1 = g1; game.refs.g2 = g2;
       }
 
       buildRoomDock();
@@ -1958,7 +2450,7 @@
         if (document.getElementById('dM1')) {
           document.getElementById('dM1').addEventListener('input', e => { game.m1Yaw = +e.target.value; });
           document.getElementById('dM2').addEventListener('input', e => { game.m2Yaw = +e.target.value; });
-          document.getElementById('dAlign').addEventListener('click', () => { game.m1Yaw = -0.39; game.m2Yaw = 0.39; buildRoomDock(); });
+          document.getElementById('dAlign').addEventListener('click', () => { game.m1Yaw = 0.3927; game.m2Yaw = -0.3927; buildRoomDock(); });
         }
       } else if (game.roomType === 'astrolabe') {
         dock.innerHTML = `
@@ -1972,10 +2464,12 @@
         document.getElementById('dNP').addEventListener('click', () => setL(90));
       } else if (game.roomType === 'motor') {
         dock.innerHTML = `
-          <button id="dPwr" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.motorOn?'bg-emerald-400 text-stone-950':'bg-stone-700 text-amber-100'}">${game.motorOn?'⚡ Power ON':'Power OFF'}</button>
-          <button id="dRev" class="px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-bold text-xs">🔄 Polarity: ${game.motorRev?'REVERSE (-)':'FORWARD (+)'}</button>
-          <label class="flex items-center gap-1.5 text-xs"><span>Voltage:</span><input id="dV" type="range" min="1.5" max="18" step="1.5" value="${game.motorVolts}" class="w-24 sm:w-32" /><span id="dVV" class="font-mono font-bold text-cyan-300">${game.motorVolts}V</span></label>
+          <button id="dCut" class="px-3 py-1 rounded-full font-extrabold text-xs ${game.motorCutaway?'bg-rose-400 text-stone-950':'bg-cyan-400 text-stone-950'}">${game.motorCutaway?'🔍 Cutaway (Inside)':'🛡️ Encased Housing'}</button>
+          <button id="dPwr" class="px-2.5 py-1 rounded-full font-bold text-xs ${game.motorOn?'bg-emerald-400 text-stone-950':'bg-stone-700 text-amber-100'}">${game.motorOn?'⚡ ON':'OFF'}</button>
+          <button id="dRev" class="px-2.5 py-1 rounded-full bg-amber-400 text-stone-950 font-bold text-xs">🔄 ${game.motorRev?'REV':'FWD'}</button>
+          <label class="flex items-center gap-1 text-xs"><span>V:</span><input id="dV" type="range" min="1.5" max="18" step="1.5" value="${game.motorVolts}" class="w-20" /><span id="dVV" class="font-mono font-bold text-cyan-300">${game.motorVolts}V</span></label>
         `;
+        document.getElementById('dCut').addEventListener('click', () => { game.motorCutaway = !game.motorCutaway; chime(540, 0.09); buildRoomDock(); });
         document.getElementById('dPwr').addEventListener('click', () => { game.motorOn = !game.motorOn; buildRoomDock(); });
         document.getElementById('dRev').addEventListener('click', () => { game.motorRev = !game.motorRev; chime(480,0.1); buildRoomDock(); });
         document.getElementById('dV').addEventListener('input', e => { game.motorVolts = +e.target.value; document.getElementById('dVV').textContent = e.target.value + 'V'; });
@@ -2048,9 +2542,137 @@
         `;
         document.getElementById('dRest').addEventListener('click', () => { game.heartBpm = 72; buildRoomDock(); });
         document.getElementById('dRun').addEventListener('click', () => { game.heartBpm = 145; buildRoomDock(); });
+      } else if (game.roomType === 'little_rainbow') {
+        const names = ['🔴','🟠','🟡','🟢','🔵','🟣','🌈'];
+        dock.innerHTML = names.map((em, i) => `<button id="dRb${i}" class="px-2.5 py-1 rounded-full font-bold text-xs ${game.litRainbowBands[i] ? 'bg-amber-300 text-stone-950 scale-105' : 'bg-stone-700/80 text-amber-100'}">${em}</button>`).join('') +
+          `<button id="dRbAll" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-cyan-400 text-stone-950 font-extrabold text-xs">✨ All Colors!</button>`;
+        names.forEach((_, i) => document.getElementById(`dRb${i}`).addEventListener('click', () => {
+          game.litRainbowBands[i] = !game.litRainbowBands[i];
+          chime(300 + i * 55, 0.14);
+          if (game.litRainbowBands.every(Boolean)) fanfare();
+          buildRoomDock();
+        }));
+        document.getElementById('dRbAll').addEventListener('click', () => {
+          game.litRainbowBands = [true,true,true,true,true,true,true]; fanfare(); buildRoomDock();
+        });
+      } else if (game.roomType === 'little_pond') {
+        dock.innerHTML = `
+          <button id="dPondAdd" class="px-3 py-1 rounded-full bg-amber-400 text-stone-950 font-extrabold text-xs">✨ +1 Firefly (${game.pondCount}/10)</button>
+          <button id="dPondReset" class="px-2.5 py-1 rounded-full bg-stone-700 text-amber-100 font-bold text-xs">↺ 1</button>
+          <button id="dPondToy" class="px-3 py-1 rounded-full bg-cyan-400 text-stone-950 font-extrabold text-xs">${game.pondToy === 'duck' ? '🦆 Duck FLOATS!' : '🪨 Pebble SINKS!'}</button>
+        `;
+        document.getElementById('dPondAdd').addEventListener('click', () => {
+          game.pondCount = game.pondCount >= 10 ? 1 : game.pondCount + 1;
+          chime(260 + game.pondCount * 42, 0.14);
+          if (game.pondCount === 10) fanfare();
+          buildRoomDock();
+        });
+        document.getElementById('dPondReset').addEventListener('click', () => { game.pondCount = 1; chime(300, 0.1); buildRoomDock(); });
+        document.getElementById('dPondToy').addEventListener('click', () => { game.pondToy = game.pondToy === 'duck' ? 'pebble' : 'duck'; chime(game.pondToy === 'duck' ? 580 : 210, 0.14); buildRoomDock(); });
+      } else if (game.roomType === 'little_music') {
+        const notes = [['C','bg-red-500'],['D','bg-orange-500'],['E','bg-yellow-400 text-stone-950'],['F','bg-green-500'],['G','bg-cyan-400 text-stone-950'],['A','bg-blue-500'],['B','bg-indigo-500'],['C+','bg-purple-500']];
+        const freqs = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3];
+        dock.innerHTML = notes.map(([n, cls], i) => `<button id="dXy${i}" class="px-2.5 py-1 rounded-full font-extrabold text-xs ${cls} text-white shadow">${n}</button>`).join('') +
+          `<button id="dXySong" class="px-2.5 py-1 rounded-full bg-amber-300 text-stone-950 font-extrabold text-xs">⭐ Twinkle</button><button id="dXyJingle" class="px-2.5 py-1 rounded-full bg-emerald-400 text-stone-950 font-extrabold text-xs">🔔 Jingle</button>`;
+        const hitBar = i => { game.xyloFlash[i] = 1.0; chime(freqs[i], 0.24); };
+        notes.forEach((_, i) => document.getElementById(`dXy${i}`).addEventListener('click', () => hitBar(i)));
+        document.getElementById('dXySong').addEventListener('click', () => {
+          const seq = [0,0,4,4,5,5,4,3,3,2,2,1,1,0];
+          seq.forEach((idx, step) => setTimeout(() => { if (game.active && game.roomType === 'little_music') hitBar(idx); }, step * 340));
+        });
+        document.getElementById('dXyJingle').addEventListener('click', () => {
+          const seq = [2,2,2, 2,2,2, 2,4,0,1,2];
+          seq.forEach((idx, step) => setTimeout(() => { if (game.active && game.roomType === 'little_music') hitBar(idx); }, step * 300));
+        });
+      } else if (game.roomType === 'little_mirrors') {
+        dock.innerHTML = `
+          <button id="dLmL" class="px-3 py-1 rounded-full bg-stone-700 hover:bg-stone-600 text-amber-100 font-extrabold text-xs">⬅️ Turn Left</button>
+          <input id="dLmS" type="range" min="-0.75" max="0.75" step="0.02" value="${game.littleMirrorYaw}" class="w-24 sm:w-32" />
+          <button id="dLmR" class="px-3 py-1 rounded-full bg-stone-700 hover:bg-stone-600 text-amber-100 font-extrabold text-xs">Turn Right ➡️</button>
+          <button id="dLmAim" class="px-3 py-1 rounded-full bg-amber-400 text-stone-950 font-extrabold text-xs">✨ Aim at Star</button>
+        `;
+        const syncLm = v => { game.littleMirrorYaw = Math.max(-0.75, Math.min(0.75, v)); const sl = document.getElementById('dLmS'); if (sl) sl.value = game.littleMirrorYaw; };
+        document.getElementById('dLmL').addEventListener('click', () => { syncLm(game.littleMirrorYaw - 0.10); chime(420, 0.06); });
+        document.getElementById('dLmR').addEventListener('click', () => { syncLm(game.littleMirrorYaw + 0.10); chime(460, 0.06); });
+        document.getElementById('dLmS').addEventListener('input', e => { game.littleMirrorYaw = +e.target.value; });
+        document.getElementById('dLmAim').addEventListener('click', () => { syncLm(0.0); chime(660, 0.12); });
+      } else if (game.roomType === 'little_shapes') {
+        const btns = [['🔴 Circle',0],['🟦 Square',1],['🔺 Triangle',2],['⭐ Star',3]];
+        const promptNames = ['🔴 Find Circle!', '🟦 Find Square!', '🔺 Find Triangle!', '⭐ Find Star!'];
+        dock.innerHTML = `<span class="text-xs font-extrabold text-amber-300 px-1">${promptNames[game.shapeTarget]}</span>` +
+          btns.map(([lbl, i]) => `<button id="dSh${i}" class="px-2.5 py-1 rounded-full bg-stone-700 hover:bg-amber-400 hover:text-stone-950 text-amber-50 font-extrabold text-xs">${lbl}</button>`).join('');
+        btns.forEach(([_, i]) => document.getElementById(`dSh${i}`).addEventListener('click', () => {
+          if (i === game.shapeTarget) {
+            game.shapeStackCount = (game.shapeStackCount % 8) + 1;
+            game.shapeTarget = (game.shapeTarget + 1) % 4;
+            if (game.refs.rebuildShapeTower) game.refs.rebuildShapeTower();
+            fanfare();
+            if (game.playerObj) playClip3D(game.playerObj, 'Jump', true);
+            buildRoomDock();
+          } else {
+            chime(220, 0.12);
+          }
+        }));
+      } else if (game.roomType === 'little_patterns') {
+        const patDefs = [
+          { ans: 1, label: '🔴 🔵 🔴 🔵 🔴 ?' },
+          { ans: 3, label: '🟢 🟡 🟢 🟡 🟢 ?' },
+          { ans: 1, label: '🔴 🟡 🔵 🔴 🟡 ?' }
+        ];
+        const pd = patDefs[game.patLevel % patDefs.length];
+        const choices = [['🔴',0],['🔵',1],['🟢',2],['🟡',3]];
+        dock.innerHTML = `<span class="text-xs font-extrabold text-amber-300">${pd.label}</span>` +
+          choices.map(([em, idx]) => `<button id="dPat${idx}" class="px-2.5 py-1 rounded-full bg-stone-700 hover:bg-amber-400 text-sm font-bold">${em}</button>`).join('') +
+          `<button id="dPatNext" class="px-2.5 py-1 rounded-full bg-cyan-400 text-stone-950 font-extrabold text-xs">Next Pattern ➡</button>`;
+        choices.forEach(([_, idx]) => document.getElementById(`dPat${idx}`).addEventListener('click', () => {
+          if (idx === pd.ans) {
+            game.patSolved = true; fanfare();
+            if (game.playerObj) playClip3D(game.playerObj, 'Jump', true);
+            build3DRoom('little_patterns');
+          } else { chime(210, 0.14); }
+        }));
+        document.getElementById('dPatNext').addEventListener('click', () => {
+          game.patLevel = (game.patLevel + 1) % 3; game.patSolved = false; chime(480, 0.08); build3DRoom('little_patterns');
+        });
+      } else if (game.roomType === 'little_sizes') {
+        const askTxt = game.sizeAsk === 'big' ? 'Tap the BIGGEST Gift!' : 'Tap the SMALLEST Gift!';
+        const labels = ['🩷 Left', '💙 Middle', '💛 Right'];
+        dock.innerHTML = `<span class="text-xs font-extrabold text-amber-300">${askTxt}</span>` +
+          labels.map((lb, i) => `<button id="dSz${i}" class="px-2.5 py-1 rounded-full bg-stone-700 hover:bg-amber-400 hover:text-stone-950 text-xs font-extrabold">${lb}</button>`).join('');
+        labels.forEach((_, i) => document.getElementById(`dSz${i}`).addEventListener('click', () => {
+          const targetVal = game.sizeAsk === 'big' ? Math.max(...game.sizeOrder) : Math.min(...game.sizeOrder);
+          if (game.sizeOrder[i] === targetVal) {
+            game.sizeScore++; fanfare();
+            if (game.playerObj) playClip3D(game.playerObj, 'Jump', true);
+            game.sizeAsk = game.sizeAsk === 'big' ? 'small' : 'big';
+            game.sizeOrder = [0.55, 1.0, 1.48].sort(() => Math.random() - 0.5);
+            build3DRoom('little_sizes');
+          } else { chime(200, 0.14); }
+        }));
+      } else if (game.roomType === 'little_christmas') {
+        const tiers = [['🔴 Red',0],['🌟 Gold',1],['🟢 Green',2],['🔵 Blue',3]];
+        dock.innerHTML = tiers.map(([lbl, i]) => `<button id="dXm${i}" class="px-2.5 py-1 rounded-full font-extrabold text-xs ${game.xmasTiersLit[i] ? 'bg-amber-300 text-stone-950' : 'bg-stone-700 text-amber-100'}">${lbl}</button>`).join('') +
+          `<button id="dXmSong" class="px-2.5 py-1 rounded-full bg-emerald-400 text-stone-950 font-extrabold text-xs">🔔 Jingle Bells</button>`;
+        const playJingle = () => {
+          const notes = [329.6,329.6,329.6, 329.6,329.6,329.6, 329.6,392.0,261.6,293.7,329.6];
+          notes.forEach((f, step) => setTimeout(() => { if (game.active) chime(f, 0.22); }, step * 280));
+        };
+        tiers.forEach(([_, i]) => document.getElementById(`dXm${i}`).addEventListener('click', () => {
+          game.xmasTiersLit[i] = true; chime(380 + i * 80, 0.16);
+          if (game.xmasTiersLit.every(Boolean)) { fanfare(); playJingle(); }
+          buildRoomDock();
+        }));
+        document.getElementById('dXmSong').addEventListener('click', () => {
+          game.xmasTiersLit = [true,true,true,true]; playJingle(); buildRoomDock();
+        });
       } else {
-        dock.innerHTML = `<label class="flex items-center gap-2 text-xs"><span>Crank Speed:</span><input id="dRpm" type="range" min="0" max="120" step="5" value="${game.gearRpm}" class="w-36" /><span id="dRpmV" class="font-mono font-bold text-amber-300">${game.gearRpm} RPM</span></label>`;
-        document.getElementById('dRpm').addEventListener('input', e => { game.gearRpm = +e.target.value; document.getElementById('dRpmV').textContent = e.target.value + ' RPM'; });
+        const modes = [['2to1','⚙️ 2:1'],['3to1','💪 3:1'],['1to2','⚡ 1:2'],['rack','↔️ Rack'],['worm','🔩 Worm']];
+        dock.innerHTML = modes.map(([m, lbl]) => `<button id="dGm_${m}" class="px-2.5 py-1 rounded-full font-extrabold text-xs ${game.gearMode === m ? 'bg-amber-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">${lbl}</button>`).join('') +
+          `<label class="flex items-center gap-1.5 text-xs"><span>RPM:</span><input id="dRpm" type="range" min="0" max="120" step="5" value="${game.gearRpm}" class="w-20 sm:w-24" /><span id="dRpmV" class="font-mono font-bold text-amber-300">${game.gearRpm}</span></label>`;
+        modes.forEach(([m]) => document.getElementById(`dGm_${m}`).addEventListener('click', () => {
+          game.gearMode = m; chime(520, 0.08); build3DRoom('gears');
+        }));
+        document.getElementById('dRpm').addEventListener('input', e => { game.gearRpm = +e.target.value; document.getElementById('dRpmV').textContent = e.target.value; });
       }
     }
 
@@ -2058,6 +2680,11 @@
       stopVoice();
       const ch = app.mode === 'older' ? CHAPTERS[app.wingIdx] : LITTLE_GAMES[app.littleIdx];
       game.active = true; app.view = '3d';
+      if (app.mode === 'younger' && !['everly','skyler','hazel','grace_lynn'].includes(game.charId)) {
+        game.charId = ['everly','skyler','hazel','grace_lynn'][app.littleIdx % 4];
+      } else if (app.mode === 'older' && !['kylie','jaxsun'].includes(game.charId)) {
+        game.charId = 'kylie';
+      }
       document.getElementById('bookHeader').classList.add('hidden');
       document.getElementById('bookView').classList.add('hidden');
       document.getElementById('room3DView').classList.remove('hidden');
@@ -2215,7 +2842,7 @@
             npc.pos.z = appObstacle.z + ((npc.pos.z - appObstacle.z) / nad) * (appRadius + 0.25);
           }
           const nr = Math.hypot(npc.pos.x, npc.pos.z);
-          if (nr > 6.0) { npc.pos.x *= 6.0 / nr; npc.pos.z *= 6.0 / nr; }
+          if (nr > 6.75) { npc.pos.x *= 6.75 / nr; npc.pos.z *= 6.75 / nr; }
           npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
           npc.obj.root.rotation.y = npc.yaw;
           if (npc.ring) { npc.ring.position.set(npc.pos.x, 0.03, npc.pos.z); npc.ring.rotation.z = t * 0.6; }
@@ -2263,7 +2890,7 @@
         }
       }
       const finalR = Math.hypot(game.pos.x, game.pos.z);
-      if (finalR > 6.15) { game.pos.x *= 6.15 / finalR; game.pos.z *= 6.15 / finalR; }
+      if (finalR > 7.15) { game.pos.x *= 7.15 / finalR; game.pos.z *= 7.15 / finalR; }
 
       if (game.playerObj) {
         game.playerObj.root.position.copy(game.pos);
@@ -2288,7 +2915,7 @@
         const dirX = Math.sin(game.yaw) * cosP;
         const dirZ = Math.cos(game.yaw) * cosP;
         // Analytical ray-circle clamp against inner stained-glass perimeter (R = 6.85m, walls at 7.60m-7.75m)
-        const innerGlassR = 6.85;
+        const innerGlassR = 7.45;
         const aCoef = dirX * dirX + dirZ * dirZ;
         let safeDist = desiredDist;
         if (aCoef > 0.0001) {
@@ -2371,7 +2998,7 @@
           game.refs.m1.head.rotation.y = game.m1Yaw;
           game.refs.m2.head.rotation.y = game.m2Yaw;
 
-          const pLan = new THREE.Vector3(-4.8, 1.32, -0.8);
+          const pLan = new THREE.Vector3(-5.0, 1.32, 0.8);
           const pM1 = game.refs.m1.pos;
           const pM2 = game.refs.m2.pos;
           setBeamMesh(game.refs.b1, pLan, pM1, true);
@@ -2383,7 +3010,7 @@
           const r1 = d1.clone().reflect(n1).normalize();
           const distToM2X = (pM2.x - pM1.x) / (r1.x || 0.0001);
           const hitAtM2 = distToM2X > 0 ? pM1.clone().addScaledVector(r1, distToM2X) : pM1.clone().addScaledVector(r1, 8);
-          const hitsM2 = distToM2X > 0 && hitAtM2.distanceTo(pM2) < 0.62;
+          const hitsM2 = distToM2X > 0 && hitAtM2.distanceTo(pM2) < 0.82;
           setBeamMesh(game.refs.b2, pM1, hitsM2 ? hitAtM2 : pM1.clone().addScaledVector(r1, 9), true);
 
           if (hitsM2) {
@@ -2393,7 +3020,7 @@
             const pTgt = game.refs.targetPos;
             const distToTgtX = (pTgt.x - hitAtM2.x) / (r2.x || 0.0001);
             const hitAtTgt = distToTgtX > 0 ? hitAtM2.clone().addScaledVector(r2, distToTgtX) : hitAtM2.clone().addScaledVector(r2, 7);
-            const locked = distToTgtX > 0 && hitAtTgt.distanceTo(pTgt) < 0.72;
+            const locked = distToTgtX > 0 && hitAtTgt.distanceTo(pTgt) < 0.95;
             setBeamMesh(game.refs.b3, hitAtM2, locked ? pTgt : hitAtM2.clone().addScaledVector(r2, 7), true);
             game.refs.targetGem.rotation.y += dt * (locked ? 4.5 : 0.7);
             game.refs.targetLight.intensity = locked ? 4.2 : 0.9;
@@ -2449,6 +3076,8 @@
         const spd = game.motorOn ? game.motorVolts * 1.15 * dir : 0;
         game.motorAngle += spd * dt;
         game.refs.rotor.rotation.z = game.motorAngle;
+        if (game.refs.motorShellGrp) game.refs.motorShellGrp.visible = !game.motorCutaway;
+        if (game.refs.cutawayTrim) game.refs.cutawayTrim.visible = game.motorCutaway;
         const sparkVal = game.motorOn ? (0.7 + Math.abs(Math.sin(t * 32)) * 1.8) : 0;
         game.refs.spark.intensity = sparkVal;
         if (game.refs.sparkOrb) {
@@ -2670,13 +3299,163 @@
         }
         rd.textContent = `Heart Rate: ${game.heartBpm} BPM · Brain Signals Firing at 250 mph!`;
 
+      } else if (game.roomType === 'little_rainbow') {
+        ban.classList.add('hidden');
+        let litCount = 0;
+        if (game.refs.rainbowBands) {
+          game.refs.rainbowBands.forEach((b, i) => {
+            const on = !!game.litRainbowBands[i];
+            if (on) litCount++;
+            b.mat.opacity = on ? 0.94 : 0.14;
+            b.mat.emissiveIntensity = on ? 0.72 + Math.sin(t * 3 + i) * 0.16 : 0.03;
+          });
+        }
+        if (game.refs.colorOrbs) {
+          game.refs.colorOrbs.forEach((o, i) => { o.position.y = 1.15 + Math.sin(t * 2.4 + i * 1.4) * 0.12; });
+        }
+        rd.textContent = litCount === 7 ? '🌈 FULL RAINBOW!' : `${litCount}/7 Colors`;
+
+      } else if (game.roomType === 'little_pond') {
+        ban.classList.add('hidden');
+        if (game.refs.pondDuck) {
+          game.refs.pondDuck.visible = game.pondToy === 'duck';
+          game.refs.pondDuck.position.y = 0.50 + Math.sin(t * 3.2) * 0.08;
+          game.refs.pondDuck.rotation.y = Math.sin(t * 0.9) * 0.6;
+        }
+        if (game.refs.pondPebble) game.refs.pondPebble.visible = game.pondToy === 'pebble';
+        if (game.refs.pondFireflies) {
+          game.refs.pondFireflies.forEach(ff => {
+            ff.visible = ff.userData.idx < game.pondCount;
+            if (ff.visible) {
+              const a = t * 0.8 + ff.userData.phase;
+              ff.position.set(Math.cos(a) * ff.userData.rad, ff.userData.baseY + Math.sin(t * 3 + ff.userData.phase) * 0.22, Math.sin(a) * ff.userData.rad);
+            }
+          });
+        }
+        rd.textContent = `Fireflies: ${game.pondCount} · ${game.pondToy === 'duck' ? 'Duck Floats!' : 'Pebble Sinks!'}`;
+
+      } else if (game.roomType === 'little_music') {
+        ban.classList.add('hidden');
+        if (game.refs.xyloBars) {
+          game.refs.xyloBars.forEach((b, i) => {
+            // Walk-over trigger when player steps onto a xylophone bar!
+            const dist = Math.hypot(game.pos.x - b.worldX, game.pos.z - b.worldZ);
+            if (dist < 0.65 && game.xyloFlash[i] <= 0.05) {
+              game.xyloFlash[i] = 1.0;
+              chime(b.freq, 0.22);
+            }
+            game.xyloFlash[i] = Math.max(0, game.xyloFlash[i] - dt * 2.2);
+            const fl = game.xyloFlash[i];
+            b.bar.position.y = 0.36 + fl * 0.16;
+            b.mat.emissiveIntensity = 0.32 + fl * 1.1;
+            b.orb.position.y = 1.55 + Math.sin(t * 2.5 + i) * 0.14 + fl * 0.55;
+            b.orb.rotation.y += dt * (1.2 + fl * 5);
+          });
+        }
+        rd.textContent = 'Walk or Tap Notes!';
+
+      } else if (game.roomType === 'little_mirrors') {
+        ban.classList.add('hidden');
+        // Exact symmetric single-mirror reflection: Sun (-4.4,1.25,0.8) -> Mirror (0,1.25,-2.0) -> Star (4.4,1.25,0.8)
+        const pSun = new THREE.Vector3(-4.4, 1.25, 0.8);
+        const pMir = new THREE.Vector3(0, 1.25, -2.0);
+        const pStar = new THREE.Vector3(4.4, 1.25, 0.8);
+        if (game.refs.litMirrorHead) game.refs.litMirrorHead.rotation.y = game.littleMirrorYaw;
+        setBeamMesh(game.refs.litBeam1, pSun, pMir, true);
+        const dIn = new THREE.Vector3().subVectors(pMir, pSun).normalize();
+        const nM = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), game.littleMirrorYaw);
+        if (dIn.dot(nM) > 0) nM.negate();
+        const rOut = dIn.clone().reflect(nM).normalize();
+        // Closest point on reflected ray to pStar (guaranteed hit when littleMirrorYaw ≈ 0!)
+        const toStar = new THREE.Vector3().subVectors(pStar, pMir);
+        const proj = Math.max(0, toStar.dot(rOut));
+        const closest = pMir.clone().addScaledVector(rOut, proj);
+        const locked = proj > 1.0 && closest.distanceTo(pStar) < 1.15;
+        setBeamMesh(game.refs.litBeam2, pMir, locked ? pStar : pMir.clone().addScaledVector(rOut, 8.5), true);
+        if (game.refs.litStarGem) {
+          game.refs.litStarGem.rotation.y += dt * (locked ? 5.2 : 0.7);
+          game.refs.litStarGem.scale.setScalar(locked ? 1.22 + Math.sin(t * 8) * 0.08 : 1.0);
+        }
+        if (game.refs.litStarMat) game.refs.litStarMat.emissiveIntensity = locked ? 1.65 : 0.45;
+        if (game.refs.litStarLight) game.refs.litStarLight.intensity = locked ? 4.8 : 0.9;
+        if (locked && !game.littleBeamLocked) {
+          game.littleBeamLocked = true; fanfare();
+          if (game.playerObj) playClip3D(game.playerObj, 'Jump', true);
+        } else if (!locked) {
+          game.littleBeamLocked = false;
+        }
+        rd.textContent = locked ? '⭐ STAR CRYSTAL AWAKE!' : 'Aim Sunbeam at Star!';
+
+      } else if (game.roomType === 'little_shapes') {
+        ban.classList.add('hidden');
+        if (game.refs.shapeMeshes) {
+          game.refs.shapeMeshes.forEach((s, i) => {
+            const isTgt = i === game.shapeTarget;
+            s.mesh.rotation.y += dt * (isTgt ? 2.4 : 0.8);
+            s.mesh.position.y = 0.95 + Math.sin(t * (isTgt ? 5 : 2) + i) * (isTgt ? 0.22 : 0.08);
+            s.mesh.scale.setScalar(isTgt ? 1.16 : 0.94);
+          });
+        }
+        rd.textContent = `Tower: ${game.shapeStackCount} Blocks`;
+
+      } else if (game.roomType === 'little_patterns') {
+        ban.classList.add('hidden');
+        if (game.refs.patStones) {
+          game.refs.patStones.forEach((s, i) => {
+            s.mesh.position.y = 0.18 + (s.isMissing && !game.patSolved ? Math.sin(t * 5) * 0.08 : 0);
+          });
+        }
+        rd.textContent = game.patSolved ? '✨ PATTERN COMPLETE!' : 'Finish the Pattern!';
+
+      } else if (game.roomType === 'little_sizes') {
+        ban.classList.add('hidden');
+        if (game.refs.sizeGifts) {
+          game.refs.sizeGifts.forEach((g, i) => { g.grp.rotation.y = Math.sin(t * 1.1 + i) * 0.25; });
+        }
+        rd.textContent = `Stars: ${game.sizeScore}`;
+
+      } else if (game.roomType === 'little_christmas') {
+        ban.classList.add('hidden');
+        const allLit = game.xmasTiersLit.every(Boolean);
+        if (game.refs.xmasTiers) {
+          game.refs.xmasTiers.forEach((bulbs, ti) => {
+            const on = game.xmasTiersLit[ti];
+            bulbs.forEach((m, bi) => { m.emissiveIntensity = on ? 0.9 + Math.sin(t * 6 + bi) * 0.35 : 0.08; });
+          });
+        }
+        if (game.refs.xmasStar) {
+          game.refs.xmasStar.rotation.y += dt * (allLit ? 3.5 : 0.8);
+          game.refs.xmasStarMat.emissiveIntensity = allLit ? 1.8 : 0.35;
+        }
+        if (game.refs.xmasFlakes) {
+          game.refs.xmasFlakes.forEach(fl => {
+            const y = 5.5 - ((t * fl.userData.spd + fl.userData.ph) % 5.3);
+            fl.position.set(fl.userData.ox + Math.sin(t + fl.userData.ph) * 0.3, y, fl.userData.oz);
+          });
+        }
+        rd.textContent = allLit ? '🎄 MERRY CHRISTMAS!' : 'Light the Tree!';
+
       } else {
         ban.classList.add('hidden');
         const rps = (game.gearRpm / 60) * Math.PI * 2;
         game.gearAngle += rps * dt;
-        if (game.refs.g1) game.refs.g1.rotation.z = game.gearAngle;
-        if (game.refs.g2) game.refs.g2.rotation.z = -game.gearAngle * 0.5;
-        rd.textContent = `Driver: ${game.gearRpm} RPM · Driven (2:1): ${(game.gearRpm*0.5).toFixed(1)} RPM`;
+        const gm = game.gearMode || '2to1';
+        if (gm === 'rack' && game.refs.g1 && game.refs.rackGrp) {
+          const osc = Math.sin(game.gearAngle * 0.45) * 1.35;
+          game.refs.g1.rotation.z = -osc / (game.refs.rackPitchR || 0.66);
+          game.refs.rackGrp.position.x = osc;
+          rd.textContent = `Rack & Pinion · Rotary ⇒ Linear`;
+        } else if (gm === 'worm' && game.refs.wormScrew && game.refs.g2) {
+          game.refs.wormScrew.rotation.x = game.gearAngle * 2.4;
+          game.refs.g2.rotation.z = -game.gearAngle * (2.4 / 24);
+          rd.textContent = `Worm 24:1 · Self-Locking High Torque`;
+        } else if (game.refs.g1 && game.refs.g2) {
+          const cfg = game.refs.gearCfg || { z1: 12, z2: 24 };
+          const ratio = cfg.z1 / cfg.z2;
+          game.refs.g1.rotation.z = game.gearAngle;
+          game.refs.g2.rotation.z = -game.gearAngle * ratio + (Math.PI / cfg.z2);
+          rd.textContent = `${cfg.z1}T → ${cfg.z2}T · Out: ${(game.gearRpm * ratio).toFixed(1)} RPM`;
+        }
       }
 
       // Interactive NPC Proximity Prompt (if not already showing Mirror proximity banner)
@@ -2781,7 +3560,7 @@
 
     function toggleCamMode() {
       game.camMode = game.camMode === 'third' ? 'first' : 'third';
-      document.getElementById('camToggleBtn').textContent = game.camMode === 'third' ? '👁️ 3rd (V)' : '👁️ 1st (V)';
+      document.getElementById('camToggleBtn').textContent = game.camMode === 'third' ? '👁️ 3rd' : '👁️ 1st';
       const ret = document.getElementById('fpReticle');
       if (ret) ret.classList.toggle('hidden', game.camMode !== 'first');
       chime(560, 0.08);
@@ -2808,13 +3587,30 @@
       e.stopPropagation();
       game.yaw = 0; game.pitch = 0.14; chime(480, 0.08);
     });
-    document.getElementById('toggleDockBtn').addEventListener('click', () => {
+    function toggleRoomDock() {
       game.dockHidden = !game.dockHidden;
       document.getElementById('dockButtons').classList.toggle('hidden', game.dockHidden);
-      document.getElementById('toggleDockBtn').textContent = game.dockHidden ? 'Show' : 'Hide';
-    });
+      const rdEl = document.getElementById('dockReadout');
+      if (rdEl) rdEl.classList.toggle('hidden', game.dockHidden);
+      document.getElementById('toggleDockBtn').textContent = game.dockHidden ? '🎛️ ▴' : '🎛️ ▾';
+    }
+    document.getElementById('toggleDockBtn').addEventListener('click', toggleRoomDock);
+    const hudMenuBtn = document.getElementById('hudMenuBtn');
+    const hudMenuPop = document.getElementById('hudMenuPop');
+    if (hudMenuBtn && hudMenuPop) {
+      hudMenuBtn.addEventListener('click', e => { e.stopPropagation(); hudMenuPop.classList.toggle('hidden'); });
+      document.addEventListener('click', e => { if (!hudMenuPop.contains(e.target) && e.target !== hudMenuBtn) hudMenuPop.classList.add('hidden'); });
+    }
+    const tdmBtn = document.getElementById('toggleDockMenuBtn');
+    if (tdmBtn) tdmBtn.addEventListener('click', () => { toggleRoomDock(); if (hudMenuPop) hudMenuPop.classList.add('hidden'); });
     function swapChar() {
-      game.charId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
+      if (app.mode === 'younger') {
+        const littleCast = ['everly', 'skyler', 'hazel', 'grace_lynn'];
+        const idx = littleCast.indexOf(game.charId);
+        game.charId = littleCast[(idx + 1) % littleCast.length];
+      } else {
+        game.charId = game.charId === 'kylie' ? 'jaxsun' : 'kylie';
+      }
       spawnPlayerAndGuide(); chime(620, 0.1);
     }
 
@@ -2828,8 +3624,8 @@
     document.getElementById('listenTopBtn').addEventListener('click', toggleVoice);
     document.getElementById('stageListenBtn').addEventListener('click', toggleVoice);
     document.getElementById('sfxBtn').addEventListener('click', () => { app.sfx = !app.sfx; document.getElementById('sfxBtn').textContent = app.sfx ? '🔔' : '🔇'; });
-    document.getElementById('prevBtn').addEventListener('click', () => { if(app.mode==='older') app.wingIdx=(app.wingIdx+15)%16; else app.littleIdx=(app.littleIdx+4)%5; turnToCurrent(); });
-    document.getElementById('nextBtn').addEventListener('click', () => { if(app.mode==='older') app.wingIdx=(app.wingIdx+1)%16; else app.littleIdx=(app.littleIdx+1)%5; turnToCurrent(); });
+    document.getElementById('prevBtn').addEventListener('click', () => { if(app.mode==='older') app.wingIdx=(app.wingIdx+15)%16; else app.littleIdx=(app.littleIdx+LITTLE_GAMES.length-1)%LITTLE_GAMES.length; turnToCurrent(); });
+    document.getElementById('nextBtn').addEventListener('click', () => { if(app.mode==='older') app.wingIdx=(app.wingIdx+1)%16; else app.littleIdx=(app.littleIdx+1)%LITTLE_GAMES.length; turnToCurrent(); });
     document.getElementById('modeOlderBtn').addEventListener('click', () => openBook('older'));
     document.getElementById('modeYoungerBtn').addEventListener('click', () => openBook('younger'));
     document.getElementById('enter3DBtn').addEventListener('click', enter3DRoom);
@@ -2860,6 +3656,34 @@
     document.getElementById('fsToggleBtn').addEventListener('click', toggleFullscreen);
     document.getElementById('bookFsBtn').addEventListener('click', toggleFullscreen);
     document.getElementById('octaviusBtn').addEventListener('click', askCaptainOctavius);
+    const factBtnEl = document.getElementById('factBtn');
+    if (factBtnEl) factBtnEl.addEventListener('click', () => {
+      const facts = ROOM_FACTS[game.roomType];
+      if (facts && facts.length) {
+        const txt = facts[game.factIdx % facts.length];
+        game.factIdx++;
+        showNpcSpeech('💡 Engineering & Science Note', txt, null);
+        chime(600, 0.08);
+      } else {
+        askRoomHost();
+      }
+    });
+    function syncLittlePickerUI() {
+      document.querySelectorAll('.lchar-btn').forEach(btn => {
+        const active = btn.dataset.lchar === game.charId;
+        btn.classList.toggle('bg-amber-400', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-amber-700', active);
+      });
+    }
+    document.querySelectorAll('.lchar-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        game.charId = btn.dataset.lchar;
+        syncLittlePickerUI();
+        chime(620, 0.1);
+      });
+    });
     document.getElementById('closeNpcSpeechBtn').addEventListener('click', () => {
       document.getElementById('npcSpeechCard').classList.add('hidden');
       if (npcAudioEl) { try { npcAudioEl.pause(); } catch {} npcAudioEl = null; }
