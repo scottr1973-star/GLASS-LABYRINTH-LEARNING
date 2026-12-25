@@ -271,7 +271,7 @@
 
             <!-- High-Res Chapter Artwork + Big "Enter 3D Room" Portal Button -->
             <div class="plate-frame relative group">
-              <img id="pageArtImg" src="./art/stage_observatory.jpg" alt="Chapter Scene" class="w-full h-[230px] sm:h-[265px] object-cover group-hover:scale-[1.02] transition duration-500" />
+              <img id="pageArtImg" src="./art/ch1_a.jpg" alt="Chapter Scene" class="w-full h-[230px] sm:h-[265px] object-cover group-hover:scale-[1.02] transition duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#120b07]/90 via-[#120b07]/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
                 <p id="roomGoalText" class="font-ui text-xs sm:text-sm text-amber-100/95 mb-3 leading-snug"></p>
                 <button id="enter3DBtn" class="font-ui w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:brightness-105 text-stone-950 font-extrabold text-sm sm:text-base shadow-xl border border-amber-100 flex items-center justify-center gap-2 transition cursor-pointer">
@@ -423,9 +423,9 @@
   </div>
 
   <script>
-    const CHAPTERS = [{"id": 1, "wing": "Chapter 1", "title": "Stars & the Brass Astrolabe", "tag": "Navigation", "art": "./art/stage_observatory.jpg", "audio": "./audio/wing_01_astrolabe.mp3", "room": "astrolabe", "story": "High in the Starlight Observatory, Captain Octavius hands Jaxsun and Kylie a gleaming brass astrolabe. \"Sailors crossed entire oceans without GPS,\" he says, sighting Polaris through the alidade. \"The angle of the North Star above the horizon equals your exact Latitude on Earth!\"", "bigIdea": "Latitude (North) equals the Altitude angle of Polaris above the horizon \u2014 0\u00b0 at the Equator, 90\u00b0 at the North Pole.", "roomGoal": "Walk up to the 3D Brass Astrolabe in the Observatory, inspect it in 1st or 3rd person, and sight Polaris across different latitudes!", "quiz": {"q": "If Polaris sits 45\u00b0 above the northern horizon, what is your approximate latitude?", "opts": ["45\u00b0 North", "90\u00b0 North", "0\u00b0 Equator", "180\u00b0 South"], "ans": 0, "explain": "Spot on! The altitude of Polaris directly equals your Northern Latitude."}}, {"id": 2, "wing": "Chapter 2", "title": "Optics: Mirrors, Prisms & Light", "tag": "Optics", "art": "./art/stage_pavilion.jpg", "audio": "./audio/wing_02_optics.mp3", "room": "optics", "story": "In the Prism Pavilion, Kylie and Jaxsun step up to twin brass swivel mirrors beside a glowing crystal lantern. \"Walk up to each mirror and turn it so the beam bounces straight into the amber crystal receiver!\" Glim calls out. \"Remember: Angle In always equals Angle Out!\"", "bigIdea": "Mirrors obey Angle In = Angle Out. Prisms refract shorter wavelengths (Violet/Blue) more sharply than Red to reveal a full rainbow.", "roomGoal": "Walk around the 3D Prism Pavilion, step up to Mirror 1 and Mirror 2 to physically rotate them, and lock the 3D light beam onto the Amber Crystal!", "quiz": {"q": "When a light beam hits a flat mirror at a 35\u00b0 angle, at what angle does it bounce off?", "opts": ["35\u00b0 on the opposite side (Angle In = Angle Out)", "90\u00b0 straight up", "0\u00b0 straight back into the lantern", "70\u00b0 downward"], "ans": 0, "explain": "Exactly! Reflection always obeys the Law of Reflection: Angle In = Angle Out."}}, {"id": 3, "wing": "Chapter 3", "title": "Gears, Pulleys & Clockwork", "tag": "Mechanics", "art": "./art/ch3_a.jpg", "audio": "./audio/wing_03_gears.mp3", "room": "gears", "story": "Inside the Clockwork Vault, Balthazar turns a brass crank. A small 12-tooth gear meshes with a 24-tooth gear, turning it at half speed with double the twisting torque! \"Meshing gears always spin in opposite directions,\" Balthazar grins.", "bigIdea": "Gear Ratio = Driven Teeth \u00f7 Driver Teeth. Meshing gears spin in opposite directions, trading speed (RPM) for twisting force (Torque).", "roomGoal": "Walk around the 3D Clockwork Gear Train, inspect the meshing brass teeth up close, and test speed vs. torque!", "quiz": {"q": "If a 12-tooth driver gear turns a 36-tooth driven gear, what happens to the output?", "opts": ["It spins 3x slower with 3x more torque", "It spins 3x faster with 3x more torque", "It spins in the same direction", "It stops moving"], "ans": 0, "explain": "Right! A 36 \u00f7 12 = 3:1 reduction triples twisting power."}}, {"id": 4, "wing": "Chapter 4", "title": "Sound Waves & Acoustics", "tag": "Acoustics", "art": "./art/ch4_a.jpg", "audio": "./audio/wing_04_sound.mp3", "room": "sandbox", "story": "Clink taps a giant crystal tuning fork and ripples shimmer across the Sound Hall. \"Sound is a vibration traveling through air molecules!\" Faster vibrations (higher frequency in Hertz) make higher pitches, while taller waves (higher amplitude) make louder volume.", "bigIdea": "Frequency (Hz) controls Pitch; Amplitude controls Volume. Sound travels ~343 m/s in air \u2014 about 1 mile every 5 seconds.", "roomGoal": "Step into the 3D Sound Hall with Kylie and Jaxsun to test live sound frequencies!", "quiz": {"q": "What changes when you increase the frequency (Hz) of a sound wave?", "opts": ["The pitch gets higher", "The pitch gets lower", "Sound turns into light", "The wave stops vibrating"], "ans": 0, "explain": "Correct! More vibrations per second always produce a higher musical pitch."}}, {"id": 5, "wing": "Chapter 5", "title": "Inside an Electric Motor & Engines", "tag": "Motors", "art": "./art/ch5_b.jpg", "audio": "./audio/wing_05_motors.mp3", "room": "motor", "story": "In the Thunder Workshop, Balthazar and Vexel unveil a giant cutaway Electric DC Motor right on the workbench. \"Look inside!\" Vexel points to the red and blue magnets, copper wire coils, split-ring brass commutator, and carbon brushes. \"Flip the battery polarity and watch it spin backward!\"", "bigIdea": "Electric current in copper armature coils creates a magnetic field that pushes against permanent stator magnets \u2014 the split-ring commutator flips current every half-turn so it keeps spinning!", "roomGoal": "Walk 360\u00b0 around the realistic 3D Cutaway Electric DC Motor, zoom in with 1st-person view to inspect the copper coils, commutator & brushes, and reverse the polarity!", "quiz": {"q": "What part of a brushed DC electric motor flips the current every half-turn so the rotor keeps spinning?", "opts": ["The split-ring commutator & carbon brushes", "The rubber tire", "The exhaust pipe", "The wooden table"], "ans": 0, "explain": "Nailed it! The split-ring commutator reverses coil current every 180\u00b0 to keep magnetic torque pushing forward."}}, {"id": 6, "wing": "Chapter 6", "title": "Magnetism & Electromagnets", "tag": "Magnetism", "art": "./art/ch6_a.jpg", "audio": "./audio/wing_06_magnets.mp3", "room": "motor", "story": "Barnaby coils copper wire tightly around an iron core and touches a battery. SNAP! \"Electricity creates magnetism!\" Glim explains. \"More wire turns or more voltage makes your electromagnet stronger \u2014 the exact same force that spins an electric motor!\"", "bigIdea": "Opposite poles (N-S) attract; like poles repel. Current-carrying copper wire coiled around iron creates a switchable electromagnet.", "roomGoal": "Inspect the copper coils and N/S magnetic poles up close in 3D!", "quiz": {"q": "Which change makes an electromagnet STRONGER?", "opts": ["Adding more tightly wound turns of copper wire", "Replacing iron with plastic", "Turning off the battery", "Using string instead of wire"], "ans": 0, "explain": "Yes! More wire turns concentrate and multiply the magnetic field."}}, {"id": 7, "wing": "Chapter 7", "title": "Aerodynamics & Flight", "tag": "Aerodynamics", "art": "./art/ch7_a.jpg", "audio": "./audio/wing_07_flight.mp3", "room": "sandbox", "story": "High on the Origami Balcony, Kiri glides through a shimmering wind tunnel. \"Four forces rule every flight: Lift fights Weight, and Thrust fights Drag!\" Tilt the wing slightly up to climb \u2014 tilt past 18\u00b0 and airflow breaks away into a Stall!", "bigIdea": "Lift comes from airfoil pressure differences and downward air deflection. Exceeding ~18\u00b0 Angle of Attack causes airflow separation (Stall).", "roomGoal": "Explore the 3D Balcony with your cast!", "quiz": {"q": "What happens if an airplane wing tilts past ~18\u00b0 Angle of Attack?", "opts": ["Smooth airflow breaks away and the wing stalls, losing lift", "Lift grows forever", "Gravity turns off", "Drag drops to zero"], "ans": 0, "explain": "Correct! Beyond the critical angle, airflow separates and lift suddenly drops."}}, {"id": 8, "wing": "Chapter 8", "title": "Kitchen Chemistry & Density", "tag": "Chemistry", "art": "./art/ch8_a.jpg", "audio": "./audio/wing_08_chemistry.mp3", "room": "sandbox", "story": "In the Teapot Lab, Oolong pours honey, soap, water, and oil into a crystal cylinder \u2014 and they stack like colored glass! \"Density is mass packed into volume,\" Oolong says gently. Then Jaxsun mixes baking soda and vinegar for a fizzy CO\u2082 reaction!", "bigIdea": "Density = Mass \u00f7 Volume (g/cm\u00b3). Denser liquids sink; lighter ones float. Vinegar + Baking Soda releases Carbon Dioxide (CO\u2082) gas.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Water has a density of 1.0 g/cm\u00b3. Where will a 0.6 g/cm\u00b3 object go?", "opts": ["It floats on top of the water", "It sinks to the bottom", "It evaporates instantly", "It turns into honey"], "ans": 0, "explain": "Spot on! Objects less dense than water float."}}, {"id": 9, "wing": "Chapter 9", "title": "Programming, Binary & Logic Gates", "tag": "Computing", "art": "./art/ch9_a.jpg", "audio": "./audio/wing_09_coding.mp3", "room": "sandbox", "story": "Lumia illuminates five glowing crystal switches labeled 16, 8, 4, 2, and 1. \"Every video game, song, and photo inside a computer is built from ON (1) and OFF (0) switches called Bits,\" Lumia explains. \"Combine them with AND, OR, and XOR gates!\"", "bigIdea": "Binary uses base-2 place values (16, 8, 4, 2, 1). Logic gates (AND, OR, XOR, NOT) combine 1s and 0s to make decisions inside a CPU.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "What decimal number does 5-bit binary 01011 equal (16-8-4-2-1)?", "opts": ["11 (8 + 2 + 1)", "7 (4 + 2 + 1)", "19 (16 + 2 + 1)", "15 (8 + 4 + 2 + 1)"], "ans": 0, "explain": "Awesome! 0\u00d716 + 1\u00d78 + 0\u00d74 + 1\u00d72 + 1\u00d71 = 11."}}, {"id": 10, "wing": "Chapter 10", "title": "Weather, Clouds & Water Cycle", "tag": "Meteorology", "art": "./art/ch10_a.jpg", "audio": "./audio/wing_10_weather.mp3", "room": "sandbox", "story": "Atop the Sky Deck, Nimbus watches wispy Cirrus clouds drift above fluffy Cumulus puffs. \"High air pressure brings clear sunny skies; dropping Low pressure pulls warm moist air upward into towering Cumulonimbus thunderheads!\"", "bigIdea": "The Sun powers Evaporation \u2192 Condensation (clouds) \u2192 Precipitation. High pressure = fair weather; falling Low pressure = storms.", "roomGoal": "Step into the 3D Sky Deck with Kylie and Jaxsun!", "quiz": {"q": "Which towering anvil-shaped cloud brings thunderstorms and lightning?", "opts": ["Cumulonimbus", "Cirrus", "Stratus", "Fog"], "ans": 0, "explain": "Exactly! Cumulonimbus clouds tower high and power thunderstorms."}}, {"id": 11, "wing": "Chapter 11", "title": "Plants & Photosynthesis", "tag": "Botany", "art": "./art/ch11_a.jpg", "audio": "./audio/wing_11_plants.mp3", "room": "sandbox", "story": "In the Sunlit Greenhouse, Tumble shows Jaxsun and Kylie a leaf sparkling with tiny oxygen bubbles. \"Plants are solar-powered sugar factories!\" Tumble beams. \"Chlorophyll traps sunlight to turn CO\u2082 and Water into Glucose \u2014 releasing fresh Oxygen!\"", "bigIdea": "6 CO\u2082 + 6 H\u2082O + Sunlight \u2192 Glucose (Sugar) + 6 O\u2082. Xylem carries water UP from roots; Phloem carries sugar to the whole plant.", "roomGoal": "Step into the 3D Greenhouse Hall with Kylie and Jaxsun!", "quiz": {"q": "Which gas do green leaves release during photosynthesis?", "opts": ["Oxygen (O\u2082)", "Helium (He)", "Neon (Ne)", "Argon (Ar)"], "ans": 0, "explain": "Right! Photosynthesis releases fresh Oxygen into the air."}}, {"id": 12, "wing": "Chapter 12", "title": "Electricity, Circuits & Batteries", "tag": "Electronics", "art": "./art/ch12_a.jpg", "audio": "./audio/wing_12_circuits.mp3", "room": "motor", "story": "Lumina-Drift pulses softly beside two glowing circuit boards. \"In a Series circuit, electricity has only ONE loop \u2014 unscrew one bulb and both go dark! In a Parallel circuit, every bulb has its own direct lane back to the battery!\"", "bigIdea": "Ohm's Law: Current (I) = Voltage (V) \u00f7 Resistance (R). Parallel circuits keep other bulbs lit if one burns out.", "roomGoal": "Explore the 3D Electrical Workbench and test DC voltage & polarity!", "quiz": {"q": "In a PARALLEL circuit with two bulbs, what happens to Bulb 2 if Bulb 1 burns out?", "opts": ["Bulb 2 stays brightly lit on its own separate path", "Bulb 2 goes out too", "The battery freezes", "Resistance becomes zero"], "ans": 0, "explain": "You got it! Every branch in Parallel has its own loop to the battery."}}, {"id": 13, "wing": "Chapter 13", "title": "Space, Gravity, Orbits & Rockets", "tag": "Astronomy", "art": "./art/ch13_a.jpg", "audio": "./audio/wing_13_space.mp3", "room": "astrolabe", "story": "Beneath the Celestial Planetarium, Chronos-Pip launches a miniature rocket. \"Astronauts float in orbit NOT because gravity vanished \u2014 they fly sideways at 17,500 mph, continuously falling around Earth's curve!\"", "bigIdea": "Newton's 3rd Law powers rockets in vacuum. Orbit = High Forward Speed + Gravity pulling inward.", "roomGoal": "Step into the 3D Starlight Observatory under the night sky dome!", "quiz": {"q": "Why do astronauts float aboard the International Space Station?", "opts": ["They are in continuous free-fall around Earth's curve at high sideways speed", "There is zero gravity in low Earth orbit", "The station is filled with helium", "The Moon cancels Earth's gravity"], "ans": 0, "explain": "Brilliant! Earth's gravity is still ~90% as strong \u2014 astronauts are falling in orbit!"}}, {"id": 14, "wing": "Chapter 14", "title": "Volcanoes, Rocks & Fossils", "tag": "Geology", "art": "./art/ch14_a.jpg", "audio": "./audio/wing_14_geology.mp3", "room": "sandbox", "story": "Inside the Geology Hall, a glowing cutaway volcano pulses with magma. \"Underground it's MAGMA; once it erupts onto the surface it's LAVA!\" Barnaby explains. \"Earth recycles stone between Igneous, Sedimentary, and Metamorphic rocks!\"", "bigIdea": "Igneous = cooled magma; Sedimentary = pressed layers (holds fossils!); Metamorphic = heat & pressure.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which rock type is most likely to contain preserved fossils?", "opts": ["Sedimentary rock", "Igneous magma rock", "Liquid outer core iron", "Pure volcanic glass"], "ans": 0, "explain": "Spot on! Sedimentary layers gently bury shells and bones without melting them."}}, {"id": 15, "wing": "Chapter 15", "title": "Bridges, Arches & Engineering", "tag": "Engineering", "art": "./art/ch15_a.jpg", "audio": "./audio/wing_15_bridges.mp3", "room": "gears", "story": "Across the Architectural Gallery, Kiri tests four bridges under heavy trucks and an earthquake shaker. \"Every bridge fights COMPRESSION (squashing) and TENSION (pulling) \u2014 and triangles are the secret superpower!\"", "bigIdea": "Compression squashes; Tension pulls. Triangles (Trusses) and Arches channel heavy loads safely into the ground.", "roomGoal": "Step into the 3D Mechanical Gallery with Kylie and Jaxsun!", "quiz": {"q": "Why do engineers build truss bridges out of triangles?", "opts": ["A triangle is the only polygon that stays rigid without bending out of shape", "Triangles are lighter than air", "Squares cannot hold nails", "Triangles eliminate gravity"], "ans": 0, "explain": "Correct! Triangles lock side lengths so forces distribute cleanly."}}, {"id": 16, "wing": "Chapter 16", "title": "How Your Body & Brain Work", "tag": "Human Biology", "art": "./art/ch16_a.jpg", "audio": "./audio/wing_16_body.mp3", "room": "sandbox", "story": "In the Bio-Observatory, Lumia reveals a glowing 4-chamber heart beside a sparkling neural network. \"Your heart beats ~100,000 times a day, and your brain fires electrical signals at 250 mph!\"", "bigIdea": "Your 4-chamber heart pumps blood to lungs & body. Your brain sends electrical signals along neurons at lightning speed!", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which muscle pulls downward to draw fresh air into your lungs?", "opts": ["The diaphragm", "The kneecap", "The eardrum", "The collarbone"], "ans": 0, "explain": "Awesome! Your diaphragm pulls down so air rushes into your lungs."}}];
+    const CHAPTERS = [{"id": 1, "wing": "Chapter 1", "title": "Stars & the Brass Astrolabe", "tag": "Navigation", "art": "./art/ch1_a.jpg", "audio": "./audio/wing_01_astrolabe.mp3", "room": "astrolabe", "story": "High in the Starlight Observatory, Captain Octavius hands Jaxsun and Kylie a gleaming brass astrolabe. \"Sailors crossed entire oceans without GPS,\" he says, sighting Polaris through the alidade. \"The angle of the North Star above the horizon equals your exact Latitude on Earth!\"", "bigIdea": "Latitude (North) equals the Altitude angle of Polaris above the horizon — 0° at the Equator, 90° at the North Pole.", "roomGoal": "Walk up to the 3D Brass Astrolabe in the Observatory, inspect it in 1st or 3rd person, and sight Polaris across different latitudes!", "quiz": {"q": "If Polaris sits 45° above the northern horizon, what is your approximate latitude?", "opts": ["45° North", "90° North", "0° Equator", "180° South"], "ans": 0, "explain": "Spot on! The altitude of Polaris directly equals your Northern Latitude."}}, {"id": 2, "wing": "Chapter 2", "title": "Optics: Mirrors, Prisms & Light", "tag": "Optics", "art": "./art/ch2_b.jpg", "audio": "./audio/wing_02_optics.mp3", "room": "optics", "story": "In the Prism Pavilion, Kylie and Jaxsun step up to twin brass swivel mirrors beside a glowing crystal lantern. \"Walk up to each mirror and turn it so the beam bounces straight into the amber crystal receiver!\" Glim calls out. \"Remember: Angle In always equals Angle Out!\"", "bigIdea": "Mirrors obey Angle In = Angle Out. Prisms refract shorter wavelengths (Violet/Blue) more sharply than Red to reveal a full rainbow.", "roomGoal": "Walk around the 3D Prism Pavilion, step up to Mirror 1 and Mirror 2 to physically rotate them, and lock the 3D light beam onto the Amber Crystal!", "quiz": {"q": "When a light beam hits a flat mirror at a 35° angle, at what angle does it bounce off?", "opts": ["35° on the opposite side (Angle In = Angle Out)", "90° straight up", "0° straight back into the lantern", "70° downward"], "ans": 0, "explain": "Exactly! Reflection always obeys the Law of Reflection: Angle In = Angle Out."}}, {"id": 3, "wing": "Chapter 3", "title": "Gears, Pulleys & Clockwork", "tag": "Mechanics", "art": "./art/ch3_a.jpg", "audio": "./audio/wing_03_gears.mp3", "room": "gears", "story": "Inside the Clockwork Vault, Balthazar turns a brass crank. A small 12-tooth gear meshes with a 24-tooth gear, turning it at half speed with double the twisting torque! \"Meshing gears always spin in opposite directions,\" Balthazar grins.", "bigIdea": "Gear Ratio = Driven Teeth ÷ Driver Teeth. Meshing gears spin in opposite directions, trading speed (RPM) for twisting force (Torque).", "roomGoal": "Walk around the 3D Clockwork Gear Train, inspect the meshing brass teeth up close, and test speed vs. torque!", "quiz": {"q": "If a 12-tooth driver gear turns a 36-tooth driven gear, what happens to the output?", "opts": ["It spins 3x slower with 3x more torque", "It spins 3x faster with 3x more torque", "It spins in the same direction", "It stops moving"], "ans": 0, "explain": "Right! A 36 ÷ 12 = 3:1 reduction triples twisting power."}}, {"id": 4, "wing": "Chapter 4", "title": "Sound Waves & Acoustics", "tag": "Acoustics", "art": "./art/ch4_a.jpg", "audio": "./audio/wing_04_sound.mp3", "room": "acoustics", "story": "Clink taps a giant crystal tuning fork and ripples shimmer across the Sound Hall. \"Sound is a vibration traveling through air molecules!\" Faster vibrations (higher frequency in Hertz) make higher pitches, while taller waves (higher amplitude) make louder volume.", "bigIdea": "Frequency (Hz) controls Pitch; Amplitude controls Volume. Sound travels ~343 m/s in air — about 1 mile every 5 seconds.", "roomGoal": "Step into the 3D Sound Hall with Kylie and Jaxsun to test live sound frequencies!", "quiz": {"q": "What changes when you increase the frequency (Hz) of a sound wave?", "opts": ["The pitch gets higher", "The pitch gets lower", "Sound turns into light", "The wave stops vibrating"], "ans": 0, "explain": "Correct! More vibrations per second always produce a higher musical pitch."}}, {"id": 5, "wing": "Chapter 5", "title": "Inside an Electric Motor & Engines", "tag": "Motors", "art": "./art/ch5_b.jpg", "audio": "./audio/wing_05_motors.mp3", "room": "motor", "story": "In the Thunder Workshop, Balthazar and Vexel unveil a giant cutaway Electric DC Motor right on the workbench. \"Look inside!\" Vexel points to the red and blue magnets, copper wire coils, split-ring brass commutator, and carbon brushes. \"Flip the battery polarity and watch it spin backward!\"", "bigIdea": "Electric current in copper armature coils creates a magnetic field that pushes against permanent stator magnets — the split-ring commutator flips current every half-turn so it keeps spinning!", "roomGoal": "Walk 360° around the realistic 3D Cutaway Electric DC Motor, zoom in with 1st-person view to inspect the copper coils, commutator & brushes, and reverse the polarity!", "quiz": {"q": "What part of a brushed DC electric motor flips the current every half-turn so the rotor keeps spinning?", "opts": ["The split-ring commutator & carbon brushes", "The rubber tire", "The exhaust pipe", "The wooden table"], "ans": 0, "explain": "Nailed it! The split-ring commutator reverses coil current every 180° to keep magnetic torque pushing forward."}}, {"id": 6, "wing": "Chapter 6", "title": "Magnetism & Electromagnets", "tag": "Magnetism", "art": "./art/ch6_a.jpg", "audio": "./audio/wing_06_magnets.mp3", "room": "magnetism", "story": "Barnaby coils copper wire tightly around an iron core and touches a battery. SNAP! \"Electricity creates magnetism!\" Glim explains. \"More wire turns or more voltage makes your electromagnet stronger — the exact same force that spins an electric motor!\"", "bigIdea": "Opposite poles (N-S) attract; like poles repel. Current-carrying copper wire coiled around iron creates a switchable electromagnet.", "roomGoal": "Inspect the copper coils and N/S magnetic poles up close in 3D!", "quiz": {"q": "Which change makes an electromagnet STRONGER?", "opts": ["Adding more tightly wound turns of copper wire", "Replacing iron with plastic", "Turning off the battery", "Using string instead of wire"], "ans": 0, "explain": "Yes! More wire turns concentrate and multiply the magnetic field."}}, {"id": 7, "wing": "Chapter 7", "title": "Aerodynamics & Flight", "tag": "Aerodynamics", "art": "./art/ch7_a.jpg", "audio": "./audio/wing_07_flight.mp3", "room": "flight", "story": "High on the Origami Balcony, Kiri glides through a shimmering wind tunnel. \"Four forces rule every flight: Lift fights Weight, and Thrust fights Drag!\" Tilt the wing slightly up to climb — tilt past 18° and airflow breaks away into a Stall!", "bigIdea": "Lift comes from airfoil pressure differences and downward air deflection. Exceeding ~18° Angle of Attack causes airflow separation (Stall).", "roomGoal": "Explore the 3D Balcony with your cast!", "quiz": {"q": "What happens if an airplane wing tilts past ~18° Angle of Attack?", "opts": ["Smooth airflow breaks away and the wing stalls, losing lift", "Lift grows forever", "Gravity turns off", "Drag drops to zero"], "ans": 0, "explain": "Correct! Beyond the critical angle, airflow separates and lift suddenly drops."}}, {"id": 8, "wing": "Chapter 8", "title": "Kitchen Chemistry & Density", "tag": "Chemistry", "art": "./art/ch8_a.jpg", "audio": "./audio/wing_08_chemistry.mp3", "room": "chemistry", "story": "In the Teapot Lab, Oolong pours honey, soap, water, and oil into a crystal cylinder — and they stack like colored glass! \"Density is mass packed into volume,\" Oolong says gently. Then Jaxsun mixes baking soda and vinegar for a fizzy CO₂ reaction!", "bigIdea": "Density = Mass ÷ Volume (g/cm³). Denser liquids sink; lighter ones float. Vinegar + Baking Soda releases Carbon Dioxide (CO₂) gas.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Water has a density of 1.0 g/cm³. Where will a 0.6 g/cm³ object go?", "opts": ["It floats on top of the water", "It sinks to the bottom", "It evaporates instantly", "It turns into honey"], "ans": 0, "explain": "Spot on! Objects less dense than water float."}}, {"id": 9, "wing": "Chapter 9", "title": "Programming, Binary & Logic Gates", "tag": "Computing", "art": "./art/ch9_a.jpg", "audio": "./audio/wing_09_coding.mp3", "room": "binary", "story": "Lumia illuminates five glowing crystal switches labeled 16, 8, 4, 2, and 1. \"Every video game, song, and photo inside a computer is built from ON (1) and OFF (0) switches called Bits,\" Lumia explains. \"Combine them with AND, OR, and XOR gates!\"", "bigIdea": "Binary uses base-2 place values (16, 8, 4, 2, 1). Logic gates (AND, OR, XOR, NOT) combine 1s and 0s to make decisions inside a CPU.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "What decimal number does 5-bit binary 01011 equal (16-8-4-2-1)?", "opts": ["11 (8 + 2 + 1)", "7 (4 + 2 + 1)", "19 (16 + 2 + 1)", "15 (8 + 4 + 2 + 1)"], "ans": 0, "explain": "Awesome! 0×16 + 1×8 + 0×4 + 1×2 + 1×1 = 11."}}, {"id": 10, "wing": "Chapter 10", "title": "Weather, Clouds & Water Cycle", "tag": "Meteorology", "art": "./art/ch10_a.jpg", "audio": "./audio/wing_10_weather.mp3", "room": "weather", "story": "Atop the Sky Deck, Nimbus watches wispy Cirrus clouds drift above fluffy Cumulus puffs. \"High air pressure brings clear sunny skies; dropping Low pressure pulls warm moist air upward into towering Cumulonimbus thunderheads!\"", "bigIdea": "The Sun powers Evaporation → Condensation (clouds) → Precipitation. High pressure = fair weather; falling Low pressure = storms.", "roomGoal": "Step into the 3D Sky Deck with Kylie and Jaxsun!", "quiz": {"q": "Which towering anvil-shaped cloud brings thunderstorms and lightning?", "opts": ["Cumulonimbus", "Cirrus", "Stratus", "Fog"], "ans": 0, "explain": "Exactly! Cumulonimbus clouds tower high and power thunderstorms."}}, {"id": 11, "wing": "Chapter 11", "title": "Plants & Photosynthesis", "tag": "Botany", "art": "./art/ch11_a.jpg", "audio": "./audio/wing_11_plants.mp3", "room": "plants", "story": "In the Sunlit Greenhouse, Tumble shows Jaxsun and Kylie a leaf sparkling with tiny oxygen bubbles. \"Plants are solar-powered sugar factories!\" Tumble beams. \"Chlorophyll traps sunlight to turn CO₂ and Water into Glucose — releasing fresh Oxygen!\"", "bigIdea": "6 CO₂ + 6 H₂O + Sunlight → Glucose (Sugar) + 6 O₂. Xylem carries water UP from roots; Phloem carries sugar to the whole plant.", "roomGoal": "Step into the 3D Greenhouse Hall with Kylie and Jaxsun!", "quiz": {"q": "Which gas do green leaves release during photosynthesis?", "opts": ["Oxygen (O₂)", "Helium (He)", "Neon (Ne)", "Argon (Ar)"], "ans": 0, "explain": "Right! Photosynthesis releases fresh Oxygen into the air."}}, {"id": 12, "wing": "Chapter 12", "title": "Electricity, Circuits & Batteries", "tag": "Electronics", "art": "./art/ch12_a.jpg", "audio": "./audio/wing_12_circuits.mp3", "room": "circuits", "story": "Lumina-Drift pulses softly beside two glowing circuit boards. \"In a Series circuit, electricity has only ONE loop — unscrew one bulb and both go dark! In a Parallel circuit, every bulb has its own direct lane back to the battery!\"", "bigIdea": "Ohm's Law: Current (I) = Voltage (V) ÷ Resistance (R). Parallel circuits keep other bulbs lit if one burns out.", "roomGoal": "Explore the 3D Electrical Workbench and test DC voltage & polarity!", "quiz": {"q": "In a PARALLEL circuit with two bulbs, what happens to Bulb 2 if Bulb 1 burns out?", "opts": ["Bulb 2 stays brightly lit on its own separate path", "Bulb 2 goes out too", "The battery freezes", "Resistance becomes zero"], "ans": 0, "explain": "You got it! Every branch in Parallel has its own loop to the battery."}}, {"id": 13, "wing": "Chapter 13", "title": "Space, Gravity, Orbits & Rockets", "tag": "Astronomy", "art": "./art/ch13_a.jpg", "audio": "./audio/wing_13_space.mp3", "room": "space", "story": "Beneath the Celestial Planetarium, Chronos-Pip launches a miniature rocket. \"Astronauts float in orbit NOT because gravity vanished — they fly sideways at 17,500 mph, continuously falling around Earth's curve!\"", "bigIdea": "Newton's 3rd Law powers rockets in vacuum. Orbit = High Forward Speed + Gravity pulling inward.", "roomGoal": "Step into the 3D Starlight Observatory under the night sky dome!", "quiz": {"q": "Why do astronauts float aboard the International Space Station?", "opts": ["They are in continuous free-fall around Earth's curve at high sideways speed", "There is zero gravity in low Earth orbit", "The station is filled with helium", "The Moon cancels Earth's gravity"], "ans": 0, "explain": "Brilliant! Earth's gravity is still ~90% as strong — astronauts are falling in orbit!"}}, {"id": 14, "wing": "Chapter 14", "title": "Volcanoes, Rocks & Fossils", "tag": "Geology", "art": "./art/ch14_a.jpg", "audio": "./audio/wing_14_geology.mp3", "room": "geology", "story": "Inside the Geology Hall, a glowing cutaway volcano pulses with magma. \"Underground it's MAGMA; once it erupts onto the surface it's LAVA!\" Barnaby explains. \"Earth recycles stone between Igneous, Sedimentary, and Metamorphic rocks!\"", "bigIdea": "Igneous = cooled magma; Sedimentary = pressed layers (holds fossils!); Metamorphic = heat & pressure.", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which rock type is most likely to contain preserved fossils?", "opts": ["Sedimentary rock", "Igneous magma rock", "Liquid outer core iron", "Pure volcanic glass"], "ans": 0, "explain": "Spot on! Sedimentary layers gently bury shells and bones without melting them."}}, {"id": 15, "wing": "Chapter 15", "title": "Bridges, Arches & Engineering", "tag": "Engineering", "art": "./art/ch15_a.jpg", "audio": "./audio/wing_15_bridges.mp3", "room": "bridges", "story": "Across the Architectural Gallery, Kiri tests four bridges under heavy trucks and an earthquake shaker. \"Every bridge fights COMPRESSION (squashing) and TENSION (pulling) — and triangles are the secret superpower!\"", "bigIdea": "Compression squashes; Tension pulls. Triangles (Trusses) and Arches channel heavy loads safely into the ground.", "roomGoal": "Step into the 3D Mechanical Gallery with Kylie and Jaxsun!", "quiz": {"q": "Why do engineers build truss bridges out of triangles?", "opts": ["A triangle is the only polygon that stays rigid without bending out of shape", "Triangles are lighter than air", "Squares cannot hold nails", "Triangles eliminate gravity"], "ans": 0, "explain": "Correct! Triangles lock side lengths so forces distribute cleanly."}}, {"id": 16, "wing": "Chapter 16", "title": "How Your Body & Brain Work", "tag": "Human Biology", "art": "./art/ch16_a.jpg", "audio": "./audio/wing_16_body.mp3", "room": "biology", "story": "In the Bio-Observatory, Lumia reveals a glowing 4-chamber heart beside a sparkling neural network. \"Your heart beats ~100,000 times a day, and your brain fires electrical signals at 250 mph!\"", "bigIdea": "Your 4-chamber heart pumps blood to lungs & body. Your brain sends electrical signals along neurons at lightning speed!", "roomGoal": "Step into the 3D Discovery Hall with Kylie and Jaxsun!", "quiz": {"q": "Which muscle pulls downward to draw fresh air into your lungs?", "opts": ["The diaphragm", "The kneecap", "The eardrum", "The collarbone"], "ans": 0, "explain": "Awesome! Your diaphragm pulls down so air rushes into your lungs."}}];
     const LITTLE_GAMES = [
-      { id: 'rainbow', title: "Everly's Missing Rainbow", tag: 'Colors', art: './art/stage_pavilion.jpg', voice: './audio/little_01_rainbow.mp3', room: 'optics',
+      { id: 'rainbow', title: "Everly's Missing Rainbow", tag: 'Colors', art: './art/ch2_a.jpg', voice: './audio/little_01_rainbow.mp3', room: 'optics',
         story: "Everly gazes up at the crystal skylight. Step into the 3D Prism Pavilion and shine the crystal prism to paint a giant 3D rainbow across the hall!",
         note: "Red, Orange, Yellow, Green, Blue, Purple — walk right through the rainbow in 3D!",
         roomGoal: "Walk around the 3D Prism Pavilion as Everly or Kylie and shine the crystal prism!" },
@@ -437,7 +437,7 @@
         story: "Hazel giggles as brass clockwork wheels spin and chime together. Step into the 3D Clockwork Room to watch the circles and teeth turn!",
         note: "Meshing gears always turn in opposite directions!",
         roomGoal: "Walk around the 3D Brass Gears and spin them faster or slower!" },
-      { id: 'patterns', title: "Grace Lynn's Sunbeam Mirrors", tag: 'Light', art: './art/stage_pavilion.jpg', voice: './audio/little_04_patterns.mp3', room: 'optics',
+      { id: 'patterns', title: "Grace Lynn's Sunbeam Mirrors", tag: 'Light', art: './art/ch2_b.jpg', voice: './audio/little_04_patterns.mp3', room: 'optics',
         story: "Grace Lynn bounces golden sunbeams across the Prism Pavilion. Step into 3D and aim the brass mirrors at the glowing crystal!",
         note: "Watch the glowing light beam bounce off every mirror!",
         roomGoal: "Walk up to the 3D mirrors and aim the sunbeam at the crystal gem!" },
@@ -923,6 +923,18 @@
       astroLat: 44,
       motorOn: true, motorVolts: 9, motorRev: false, motorAngle: 0,
       gearRpm: 45, gearAngle: 0, gearTickAccum: 0,
+      soundHz: 440, soundAmp: 0.7,
+      magTurns: 40, magRev: false,
+      wingAoA: 8,
+      chemDensity: 0.65, chemFizz: false,
+      binBits: [0, 1, 0, 1, 1],
+      wxPressure: 'high',
+      plantSun: 0.85,
+      circMode: 'parallel', circBulb1Out: false,
+      orbitSpeed: 1.0,
+      volcErupt: true,
+      bridgeLoad: 50, bridgeQuake: false,
+      heartBpm: 72,
       // Dynamic refs for current 3D room
       refs: {},
       lastNearbyNpc: null
@@ -1036,7 +1048,7 @@
     }
 
     function loadGLB(id, targetH) {
-      if (id === 'octavius') return Promise.resolve(buildCaptainOctaviusRig(targetH));
+      // Captain Octavius now loads his real canonical ./models/octavius.glb!
       return new Promise(res => {
         // NEVER use gltf.scene.clone(true) on a SkinnedMesh! Always load intact skeleton instance (browser HTTP-caches the bytes).
         gltfLoader.load(`./models/${id}.glb`, gltf => {
@@ -1507,6 +1519,402 @@
         roomGroup.add(bench);
         game.refs.rotor = rotor; game.refs.spark = spark; game.refs.sparkOrb = sparkOrb; game.refs.magRings = magRings;
 
+      } else if (type === 'acoustics') {
+        // === CHAPTER 4: GIANT CRYSTAL TUNING FORK + 5-PIPE CHIME ARCH + LIVE 3D SOUND WAVE ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 1.9), MAT.wood).translateY(0.92));
+        // Giant Crystal Tuning Fork on left
+        const fork = new THREE.Group(); fork.position.set(-1.35, 1.02, 0);
+        fork.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.55, 14), MAT.brass).translateY(0.28));
+        fork.add(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 12, 24, Math.PI), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.15, emissive: 0x0284c7, emissiveIntensity: 0.45 })).rotateZ(Math.PI).translateY(-0.56));
+        const prongL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.25, 14), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.4, roughness: 0.12, emissive: 0x0ea5e9, emissiveIntensity: 0.5 }));
+        prongL.position.set(-0.32, 1.18, 0);
+        const prongR = prongL.clone(); prongR.position.set(0.32, 1.18, 0);
+        fork.add(prongL, prongR);
+        bench.add(fork);
+        // 5 Graduated Crystal Chime Pipes on right
+        const pipeColors = [0x6366f1, 0x3b82f6, 0x10b981, 0xf59e0b, 0xef4444];
+        const chimes = [];
+        for (let i = 0; i < 5; i++) {
+          const h = 1.45 - i * 0.2;
+          const p = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, h, 16),
+            new THREE.MeshStandardMaterial({ color: pipeColors[i], metalness: 0.35, roughness: 0.15, emissive: pipeColors[i], emissiveIntensity: 0.35 })
+          );
+          p.position.set(0.35 + i * 0.36, 1.02 + h * 0.5, -0.25);
+          bench.add(p); chimes.push(p);
+        }
+        // Live 3D Sine-Wave Bead Ribbon (28 glowing orbs showing frequency & amplitude)
+        const waveOrbs = [];
+        for (let i = 0; i < 28; i++) {
+          const orb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 12, 12),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+          );
+          orb.position.set(-1.9 + (i / 27) * 3.8, 2.35, 0.35);
+          bench.add(orb); waveOrbs.push(orb);
+        }
+        roomGroup.add(bench);
+        game.refs.forkProngs = [prongL, prongR]; game.refs.chimes = chimes; game.refs.waveOrbs = waveOrbs;
+
+      } else if (type === 'magnetism') {
+        // === CHAPTER 6: COPPER-COIL ELECTROMAGNET CRANE + IRON CORE + MAGNETIC FIELD RINGS + LEVITATING CLIPS ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 1.9), MAT.wood).translateY(0.92));
+        // Iron Core + Copper Wire Coil Stand
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.55, 20), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.3 }));
+        core.position.set(0, 2.05, 0); core.rotation.z = Math.PI / 2; bench.add(core);
+        const coils = [];
+        for (let i = 0; i < 12; i++) {
+          const c = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.045, 10, 24), MAT.copper);
+          c.position.set(-0.62 + i * 0.112, 2.05, 0); c.rotation.y = Math.PI / 2;
+          bench.add(c); coils.push(c);
+        }
+        const poleN = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.28, 18), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4 }));
+        poleN.position.set(-0.92, 2.05, 0); poleN.rotation.z = Math.PI / 2;
+        const poleS = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.28, 18), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e3a8a, emissiveIntensity: 0.4 }));
+        poleS.position.set(0.92, 2.05, 0); poleS.rotation.z = Math.PI / 2;
+        bench.add(poleN, poleS);
+        // Glowing 3D Magnetic Field Torus Loops
+        const fieldLoops = [];
+        for (let k = 0; k < 5; k++) {
+          const loop = new THREE.Mesh(
+            new THREE.TorusGeometry(0.95 + k * 0.22, 0.024, 8, 36),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending })
+          );
+          loop.position.set(0, 2.05, 0); loop.rotation.x = (k / 5) * Math.PI;
+          bench.add(loop); fieldLoops.push(loop);
+        }
+        // 8 Iron Paperclips / Metal Spheres lifted toward the electromagnet
+        const clips = [];
+        for (let i = 0; i < 8; i++) {
+          const cl = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+          cl.position.set(-1.1 + i * 0.31, 1.1, (i % 2 === 0 ? 0.25 : -0.25));
+          bench.add(cl); clips.push(cl);
+        }
+        roomGroup.add(bench);
+        game.refs.magFieldLoops = fieldLoops; game.refs.magClips = clips; game.refs.poleN = poleN; game.refs.poleS = poleS; game.refs.magCoils = coils;
+
+      } else if (type === 'flight') {
+        // === CHAPTER 7: CRYSTAL WIND TUNNEL + ARTICULATED AIRFOIL WING + AIRFLOW STREAMLINES + 4 FORCES ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 2.0), MAT.wood).translateY(0.92));
+        // Transparent Wind Tunnel Casing + Intake Fan
+        const tunnel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 0.95, 3.6, 24, 1, true),
+          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22, roughness: 0.1, side: THREE.DoubleSide })
+        );
+        tunnel.rotation.z = Math.PI / 2; tunnel.position.set(0, 2.05, 0); bench.add(tunnel);
+        // Articulated Airfoil Wing Pivot
+        const wingGrp = new THREE.Group(); wingGrp.position.set(0, 2.05, 0);
+        const wingMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15, 0.14, 1.25),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.25 })
+        );
+        const leadEdge = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.25, 12), MAT.brass);
+        leadEdge.rotation.x = Math.PI / 2; leadEdge.position.x = -0.56;
+        wingGrp.add(wingMesh, leadEdge);
+        // Lift Arrow (emerald up) + Drag Arrow (red right)
+        const liftArrow = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.85, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+        liftArrow.position.set(0, 0.52, 0);
+        const liftTip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+        liftTip.position.set(0, 0.98, 0);
+        wingGrp.add(liftArrow, liftTip);
+        bench.add(wingGrp);
+        // 24 Animated Airflow Streamline Particles
+        const airPts = [];
+        for (let i = 0; i < 24; i++) {
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          p.userData = { lane: (i % 4) - 1.5, phase: (i / 24) };
+          bench.add(p); airPts.push(p);
+        }
+        roomGroup.add(bench);
+        game.refs.wingGrp = wingGrp; game.refs.liftArrow = liftArrow; game.refs.liftTip = liftTip; game.refs.airPts = airPts;
+
+      } else if (type === 'chemistry') {
+        // === CHAPTER 8: 4-LAYER GLASS DENSITY COLUMN + FLOATING PROBE + FIZZY CO2 BEAKER ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 1.9), MAT.wood).translateY(0.92));
+        // Tall Glass Density Cylinder on left (-0.75) with 4 distinct density layers
+        const layers = [
+          { y: 1.25, color: 0xb45309, op: 0.92 }, // Honey (1.4 g/cm3)
+          { y: 1.65, color: 0x10b981, op: 0.82 }, // Dish Soap (1.06 g/cm3)
+          { y: 2.05, color: 0x38bdf8, op: 0.68 }, // Water (1.0 g/cm3)
+          { y: 2.45, color: 0xfacc15, op: 0.72 }, // Oil (0.9 g/cm3)
+        ];
+        layers.forEach(l => {
+          const m = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.46, 0.46, 0.39, 24),
+            new THREE.MeshPhysicalMaterial({ color: l.color, transparent: true, opacity: l.op, roughness: 0.12 })
+          );
+          m.position.set(-0.75, l.y, 0); bench.add(m);
+        });
+        const outerGlass = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.50, 0.50, 1.75, 24, 1, true),
+          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.05, side: THREE.DoubleSide })
+        );
+        outerGlass.position.set(-0.75, 1.9, 0); bench.add(outerGlass);
+        const probe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 18), new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.25, roughness: 0.2, emissive: 0xbe185d, emissiveIntensity: 0.35 }));
+        probe.position.set(-0.75, 2.35, 0); bench.add(probe);
+        // Baking Soda + Vinegar Fizzy Beaker on right (+0.95)
+        const beaker = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.44, 0.48, 1.05, 22, 1, true),
+          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+        );
+        beaker.position.set(0.95, 1.54, 0); bench.add(beaker);
+        const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.55, 22), new THREE.MeshPhysicalMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.65 }));
+        liq.position.set(0.95, 1.29, 0); bench.add(liq);
+        const bubbles = [];
+        for (let i = 0; i < 18; i++) {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.055 + (i % 3) * 0.02, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+          b.userData = { ox: (Math.random() - 0.5) * 0.55, oz: (Math.random() - 0.5) * 0.55, phase: Math.random() };
+          bench.add(b); bubbles.push(b);
+        }
+        roomGroup.add(bench);
+        game.refs.chemProbe = probe; game.refs.chemBubbles = bubbles;
+
+      } else if (type === 'binary') {
+        // === CHAPTER 9: 5 GLOWING CRYSTAL BINARY SWITCHES (16 - 8 - 4 - 2 - 1) + LOGIC GATE BUS ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.4 })).translateY(0.94));
+        const bitPillars = [];
+        for (let i = 0; i < 5; i++) {
+          const x = -1.5 + i * 0.75;
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.25, 16), MAT.brass);
+          base.position.set(x, 1.16, 0); bench.add(base);
+          const crystal = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.28, 0),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.85, roughness: 0.15 })
+          );
+          crystal.position.set(x, 1.72, 0); bench.add(crystal);
+          bitPillars.push(crystal);
+        }
+        const sumOrb = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.36, 1),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.75, roughness: 0.15 })
+        );
+        sumOrb.position.set(0, 2.55, -0.35); bench.add(sumOrb);
+        roomGroup.add(bench);
+        game.refs.bitPillars = bitPillars; game.refs.sumOrb = sumOrb;
+
+      } else if (type === 'weather') {
+        // === CHAPTER 10: 3D WATER-CYCLE & CLOUD-TYPE WEATHER COLUMN (OCEAN -> VAPOR -> CUMULUS/CUMULONIMBUS -> RAIN) ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        // Ocean Basin
+        const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.55, 0.35, 32), MAT.limestone);
+        basin.position.y = 0.75; bench.add(basin);
+        const ocean = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.14, 32), new THREE.MeshPhysicalMaterial({ color: 0x0284c7, roughness: 0.15, transparent: true, opacity: 0.88 }));
+        ocean.position.y = 0.92; bench.add(ocean);
+        // Cloud Cluster Group (grows taller & darker into Cumulonimbus in Low Pressure!)
+        const cloudGrp = new THREE.Group(); cloudGrp.position.set(0, 2.65, 0);
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+        const puffs = [[-0.65,0,0,0.48], [0,0.18,0,0.62], [0.65,0,0,0.48], [-0.3,0.45,0.2,0.45], [0.3,0.45,-0.2,0.45], [0,0.85,0,0.52]];
+        puffs.forEach(([x,y,z,r]) => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 16), cloudMat);
+          m.position.set(x, y, z); cloudGrp.add(m);
+        });
+        bench.add(cloudGrp);
+        // Raindrops & Lightning Bolt
+        const drops = [];
+        for (let i = 0; i < 20; i++) {
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          d.userData = { ox: (Math.random() - 0.5) * 1.6, oz: (Math.random() - 0.5) * 1.1, phase: Math.random() };
+          bench.add(d); drops.push(d);
+        }
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.02, 1.55, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        bolt.position.set(0.1, 1.75, 0); bolt.rotation.z = 0.14; bolt.visible = false; bench.add(bolt);
+        roomGroup.add(bench);
+        game.refs.cloudGrp = cloudGrp; game.refs.cloudMat = cloudMat; game.refs.rainDrops = drops; game.refs.wxBolt = bolt;
+
+      } else if (type === 'plants') {
+        // === CHAPTER 11: SUNLIT GLASS TERRARIUM + GROWING 3D PLANT (ROOTS/STEM/LEAVES) + OXYGEN BUBBLES ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.9), MAT.wood).translateY(0.92));
+        // Glass Soil Planter Box showing Roots
+        const soil = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.62, 1.1), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.95 }));
+        soil.position.set(0, 1.32, 0); bench.add(soil);
+        // Stem + Broad Green Leaves
+        const plantGrp = new THREE.Group(); plantGrp.position.set(0, 1.62, 0);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.45, 12), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 }));
+        stem.position.y = 0.72; plantGrp.add(stem);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x166534, emissiveIntensity: 0.25, roughness: 0.35, side: THREE.DoubleSide });
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), leafMat);
+          lf.scale.set(1.3, 0.18, 0.75);
+          lf.position.set(Math.cos(ang) * 0.42, 0.45 + (i % 3) * 0.38, Math.sin(ang) * 0.42);
+          lf.rotation.y = -ang; lf.rotation.z = 0.28;
+          plantGrp.add(lf);
+        }
+        const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.45 }));
+        flower.position.y = 1.52; plantGrp.add(flower);
+        bench.add(plantGrp);
+        // Sun Lamp Overhead + Rising O2 Bubbles
+        const sunLamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        sunLamp.position.set(-1.1, 3.35, 0); bench.add(sunLamp);
+        const o2Bubbles = [];
+        for (let i = 0; i < 16; i++) {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.8 }));
+          b.userData = { ox: (Math.random() - 0.5) * 1.1, oz: (Math.random() - 0.5) * 0.8, phase: Math.random() };
+          bench.add(b); o2Bubbles.push(b);
+        }
+        roomGroup.add(bench);
+        game.refs.plantGrp = plantGrp; game.refs.sunLamp = sunLamp; game.refs.o2Bubbles = o2Bubbles;
+
+      } else if (type === 'circuits') {
+        // === CHAPTER 12: DUAL-MODE SERIES vs PARALLEL 3D CIRCUIT BOARD WITH BATTERY & 2 GLASS BULBS ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.2, 2.0), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.5 })).translateY(0.94));
+        // 3D Battery on Left
+        const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 18), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 }));
+        bat.position.set(-1.55, 1.46, 0); bench.add(bat);
+        bench.add(new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.24, 18), MAT.copper).translateX(-1.55).translateY(1.8));
+        // Copper Wire Loop Rails
+        const wireMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.04, 0.06), wireMat).translateY(1.07).translateZ(-0.55));
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.04, 0.06), wireMat).translateY(1.07).translateZ(0.55));
+        // Two 3D Glass Light Bulbs
+        const makeBulb = (x) => {
+          const g = new THREE.Group(); g.position.set(x, 1.08, 0);
+          g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.24, 14), MAT.brass).translateY(0.12));
+          const mat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.1, transparent: true, opacity: 0.92, roughness: 0.1 });
+          const globe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), mat);
+          globe.position.y = 0.48; g.add(globe);
+          bench.add(g);
+          return { g, mat, globe };
+        };
+        const b1 = makeBulb(-0.15);
+        const b2 = makeBulb(1.15);
+        // Animated Electron Charge Beads flowing around the circuit
+        const electrons = [];
+        for (let i = 0; i < 16; i++) {
+          const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          bench.add(e); electrons.push(e);
+        }
+        roomGroup.add(bench);
+        game.refs.circB1 = b1; game.refs.circB2 = b2; game.refs.electrons = electrons;
+
+      } else if (type === 'space') {
+        // === CHAPTER 13: 3D ORBITAL PLANETARIUM (EARTH + ORBITING SPACE STATION + MOON + MINI ROCKET) ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 0.9, 24), MAT.brass).translateY(0.45));
+        // Spinning Earth
+        const earth = new THREE.Mesh(
+          new THREE.SphereGeometry(0.88, 28, 28),
+          new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1e3a8a, emissiveIntensity: 0.3, roughness: 0.45 })
+        );
+        earth.position.set(0, 2.15, 0);
+        // Green continent patches
+        for (let i = 0; i < 5; i++) {
+          const cont = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }));
+          const a = i * 1.25;
+          cont.position.set(Math.cos(a) * 0.65, (i % 2 === 0 ? 0.22 : -0.22), Math.sin(a) * 0.65);
+          earth.add(cont);
+        }
+        bench.add(earth);
+        // Orbit Track Ring + Space Station
+        const orbRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.02, 8, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+        orbRing.position.set(0, 2.15, 0); orbRing.rotation.x = Math.PI / 2 - 0.22; bench.add(orbRing);
+        const iss = new THREE.Group();
+        iss.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 })).rotateZ(Math.PI / 2));
+        iss.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.58), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.4 })).translateX(-0.15));
+        iss.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.58), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.4 })).translateX(0.15));
+        bench.add(iss);
+        // Orbiting Moon
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 }));
+        bench.add(moon);
+        roomGroup.add(bench);
+        game.refs.earth = earth; game.refs.iss = iss; game.refs.moon = moon;
+
+      } else if (type === 'geology') {
+        // === CHAPTER 14: CUTAWAY 3D VOLCANO (MAGMA CHAMBER -> LAVA FOUNTAIN) + 3 ROCK-CYCLE SAMPLES ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 2.0), MAT.wood).translateY(0.92));
+        // Cutaway Volcano Cone
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.25, 1.75, 24, 1, false, 0, Math.PI * 1.55),
+          new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92, side: THREE.DoubleSide })
+        );
+        cone.position.set(-0.35, 1.88, 0); cone.rotation.y = Math.PI * 0.72; bench.add(cone);
+        // Glowing Underground Magma Chamber + Central Conduit
+        const magma = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+        magma.position.set(-0.35, 1.28, 0); bench.add(magma);
+        const conduit = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.45, 14), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        conduit.position.set(-0.35, 1.98, 0); bench.add(conduit);
+        // Animated Lava Particles
+        const lavaDrops = [];
+        for (let i = 0; i < 16; i++) {
+          const d = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfef08a : 0xf97316 }));
+          d.userData = { ang: (i / 16) * Math.PI * 2, phase: (i / 16) };
+          bench.add(d); lavaDrops.push(d);
+        }
+        // 3 Rock Samples on Right (Igneous, Sedimentary, Metamorphic)
+        const rColors = [0x1e293b, 0xd6d3d1, 0x78716c];
+        rColors.forEach((col, idx) => {
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }));
+          rock.position.set(1.35, 1.24, -0.55 + idx * 0.55); bench.add(rock);
+        });
+        roomGroup.add(bench);
+        game.refs.magma = magma; game.refs.lavaDrops = lavaDrops;
+
+      } else if (type === 'bridges') {
+        // === CHAPTER 15: 3D TRIANGULAR TRUSS BRIDGE SPANNING GORGE + ROLLING TEST TRUCK ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        // Two Stone Canyon Piers
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 1.6), MAT.limestone).translateX(-1.95).translateY(0.6));
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 1.6), MAT.limestone).translateX(1.95).translateY(0.6));
+        const bridgeGrp = new THREE.Group(); bridgeGrp.position.set(0, 1.22, 0);
+        // Deck Roadway
+        bridgeGrp.add(new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.14, 1.15), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })));
+        // Triangular Truss Girders (4 rigid triangles along front & back!)
+        const trussMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25, emissive: 0x78350f, emissiveIntensity: 0.2 });
+        [-0.54, 0.54].forEach(z => {
+          bridgeGrp.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.08), trussMat).translateY(0.82).translateZ(z));
+          for (let i = 0; i < 4; i++) {
+            const x = -1.35 + i * 0.9;
+            const d1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), trussMat);
+            d1.position.set(x, 0.42, z); d1.rotation.z = -0.46; bridgeGrp.add(d1);
+            const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), trussMat);
+            d2.position.set(x + 0.45, 0.42, z); d2.rotation.z = 0.46; bridgeGrp.add(d2);
+          }
+        });
+        // Rolling Test Truck
+        const truck = new THREE.Group(); truck.position.set(-1.3, 0.24, 0);
+        truck.add(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.34, 0.42), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })).translateY(0.14));
+        truck.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.40), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })).translateX(0.42).translateY(0.09));
+        bridgeGrp.add(truck);
+        bench.add(bridgeGrp);
+        roomGroup.add(bench);
+        game.refs.bridgeGrp = bridgeGrp; game.refs.trussMat = trussMat; game.refs.bridgeTruck = truck;
+
+      } else if (type === 'biology') {
+        // === CHAPTER 16: GLOWING 4-CHAMBER BEATING 3D HEART + FIRING NEURAL BRAIN NETWORK ===
+        const bench = new THREE.Group(); bench.position.set(0, 0, -1.1);
+        bench.add(new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 1.9), MAT.wood).translateY(0.92));
+        // 4-Chamber Beating Heart on Left (-0.95)
+        const heartGrp = new THREE.Group(); heartGrp.position.set(-0.95, 2.02, 0);
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.55, roughness: 0.25 });
+        const blueMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.5, roughness: 0.25 });
+        heartGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), blueMat).translateX(-0.22).translateY(0.22));
+        heartGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), redMat).translateX(0.22).translateY(0.22));
+        heartGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), blueMat).translateX(-0.18).translateY(-0.22));
+        heartGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), redMat).translateX(0.18).translateY(-0.22));
+        bench.add(heartGrp);
+        // Firing Neural Brain Network on Right (+0.95)
+        const brainGrp = new THREE.Group(); brainGrp.position.set(0.95, 2.02, 0);
+        const brainShell = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 16), new THREE.MeshPhysicalMaterial({ color: 0xf472b6, transparent: true, opacity: 0.28, roughness: 0.2 }));
+        brainShell.scale.set(1.15, 0.88, 0.92); brainGrp.add(brainShell);
+        const neurons = [];
+        for (let i = 0; i < 14; i++) {
+          const n = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          const a = (i / 14) * Math.PI * 2;
+          n.position.set(Math.cos(a) * 0.45, Math.sin(a * 2) * 0.34, Math.sin(a) * 0.36);
+          brainGrp.add(n); neurons.push(n);
+        }
+        bench.add(brainGrp);
+        roomGroup.add(bench);
+        game.refs.heartGrp = heartGrp; game.refs.neurons = neurons;
+
       } else {
         // === CLOCKWORK GEARS / DISCOVERY WORKBENCH ===
         const bench = new THREE.Group(); bench.position.set(0, 0, -1.0);
@@ -1571,6 +1979,75 @@
         document.getElementById('dPwr').addEventListener('click', () => { game.motorOn = !game.motorOn; buildRoomDock(); });
         document.getElementById('dRev').addEventListener('click', () => { game.motorRev = !game.motorRev; chime(480,0.1); buildRoomDock(); });
         document.getElementById('dV').addEventListener('input', e => { game.motorVolts = +e.target.value; document.getElementById('dVV').textContent = e.target.value + 'V'; });
+      } else if (game.roomType === 'acoustics') {
+        dock.innerHTML = `
+          <label class="flex items-center gap-1.5 text-xs"><span>Frequency:</span><input id="dHz" type="range" min="220" max="880" step="20" value="${game.soundHz}" class="w-28" /><span id="dHzV" class="font-mono font-bold text-cyan-300">${game.soundHz} Hz</span></label>
+          <label class="flex items-center gap-1.5 text-xs"><span>Volume:</span><input id="dAmp" type="range" min="0.2" max="1.2" step="0.1" value="${game.soundAmp}" class="w-20" /></label>
+          <button id="dTone" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-bold text-xs">🔔 Strike Fork</button>
+        `;
+        document.getElementById('dHz').addEventListener('input', e => { game.soundHz = +e.target.value; document.getElementById('dHzV').textContent = game.soundHz + ' Hz'; });
+        document.getElementById('dAmp').addEventListener('input', e => { game.soundAmp = +e.target.value; });
+        document.getElementById('dTone').addEventListener('click', () => chime(game.soundHz, 0.32));
+      } else if (game.roomType === 'magnetism') {
+        dock.innerHTML = `
+          <label class="flex items-center gap-1.5 text-xs"><span>Copper Turns:</span><input id="dTurns" type="range" min="0" max="80" step="10" value="${game.magTurns}" class="w-28" /><span id="dTurnsV" class="font-mono font-bold text-amber-300">${game.magTurns}</span></label>
+          <button id="dMagRev" class="px-2.5 py-1.5 rounded-lg bg-cyan-400 text-stone-950 font-bold text-xs">🧲 Polarity: ${game.magRev ? 'S ↔ N' : 'N ↔ S'}</button>
+        `;
+        document.getElementById('dTurns').addEventListener('input', e => { game.magTurns = +e.target.value; document.getElementById('dTurnsV').textContent = game.magTurns; });
+        document.getElementById('dMagRev').addEventListener('click', () => { game.magRev = !game.magRev; chime(520, 0.1); buildRoomDock(); });
+      } else if (game.roomType === 'flight') {
+        dock.innerHTML = `
+          <label class="flex items-center gap-2 text-xs"><span>Wing Angle of Attack:</span><input id="dAoA" type="range" min="0" max="24" step="1" value="${game.wingAoA}" class="w-32" /><span id="dAoAV" class="font-mono font-bold text-cyan-300">${game.wingAoA}°</span></label>
+        `;
+        document.getElementById('dAoA').addEventListener('input', e => { game.wingAoA = +e.target.value; document.getElementById('dAoAV').textContent = game.wingAoA + '°'; });
+      } else if (game.roomType === 'chemistry') {
+        dock.innerHTML = `
+          <label class="flex items-center gap-1.5 text-xs"><span>Probe Density:</span><input id="dDen" type="range" min="0.5" max="1.5" step="0.05" value="${game.chemDensity}" class="w-28" /><span id="dDenV" class="font-mono font-bold text-amber-300">${game.chemDensity.toFixed(2)} g/cm³</span></label>
+          <button id="dFizz" class="px-2.5 py-1.5 rounded-lg ${game.chemFizz ? 'bg-emerald-400 text-stone-950' : 'bg-stone-700 text-amber-100'} font-bold text-xs">🧪 ${game.chemFizz ? 'CO₂ Fizzing!' : 'Add Vinegar'}</button>
+        `;
+        document.getElementById('dDen').addEventListener('input', e => { game.chemDensity = +e.target.value; document.getElementById('dDenV').textContent = game.chemDensity.toFixed(2) + ' g/cm³'; });
+        document.getElementById('dFizz').addEventListener('click', () => { game.chemFizz = !game.chemFizz; chime(640, 0.12); buildRoomDock(); });
+      } else if (game.roomType === 'binary') {
+        const wts = [16, 8, 4, 2, 1];
+        dock.innerHTML = wts.map((w, i) => `<button id="dBit${i}" class="px-2.5 py-1.5 rounded-lg font-mono font-bold text-xs ${game.binBits[i] ? 'bg-cyan-400 text-stone-950' : 'bg-stone-700 text-stone-300'}">${w}: ${game.binBits[i]}</button>`).join('');
+        wts.forEach((_, i) => document.getElementById(`dBit${i}`).addEventListener('click', () => { game.binBits[i] = game.binBits[i] ? 0 : 1; chime(420 + i * 70, 0.08); buildRoomDock(); }));
+      } else if (game.roomType === 'weather') {
+        dock.innerHTML = `
+          <button id="dWxHi" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.wxPressure === 'high' ? 'bg-amber-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">☀️ High Pressure (Cumulus)</button>
+          <button id="dWxLo" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.wxPressure === 'low' ? 'bg-indigo-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">⛈️ Low Pressure (Cumulonimbus)</button>
+        `;
+        document.getElementById('dWxHi').addEventListener('click', () => { game.wxPressure = 'high'; buildRoomDock(); });
+        document.getElementById('dWxLo').addEventListener('click', () => { game.wxPressure = 'low'; chime(180, 0.18); buildRoomDock(); });
+      } else if (game.roomType === 'plants') {
+        dock.innerHTML = `<label class="flex items-center gap-2 text-xs"><span>Sunlight:</span><input id="dSun" type="range" min="0.1" max="1.0" step="0.05" value="${game.plantSun}" class="w-32" /><span id="dSunV" class="font-mono font-bold text-emerald-300">${Math.round(game.plantSun * 100)}%</span></label>`;
+        document.getElementById('dSun').addEventListener('input', e => { game.plantSun = +e.target.value; document.getElementById('dSunV').textContent = Math.round(game.plantSun * 100) + '%'; });
+      } else if (game.roomType === 'circuits') {
+        dock.innerHTML = `
+          <button id="dCircMode" class="px-3 py-1.5 rounded-lg bg-cyan-400 text-stone-950 font-bold text-xs">⚡ Mode: ${game.circMode === 'parallel' ? 'PARALLEL (2 Lanes)' : 'SERIES (1 Loop)'}</button>
+          <button id="dBulb1" class="px-3 py-1.5 rounded-lg ${game.circBulb1Out ? 'bg-rose-500 text-white' : 'bg-amber-400 text-stone-950'} font-bold text-xs">${game.circBulb1Out ? '💡 Screw Bulb 1 In' : '🔧 Unscrew Bulb 1'}</button>
+        `;
+        document.getElementById('dCircMode').addEventListener('click', () => { game.circMode = game.circMode === 'parallel' ? 'series' : 'parallel'; buildRoomDock(); });
+        document.getElementById('dBulb1').addEventListener('click', () => { game.circBulb1Out = !game.circBulb1Out; chime(380, 0.1); buildRoomDock(); });
+      } else if (game.roomType === 'space') {
+        dock.innerHTML = `<label class="flex items-center gap-2 text-xs"><span>Orbital Speed:</span><input id="dOrb" type="range" min="0.2" max="2.5" step="0.1" value="${game.orbitSpeed}" class="w-32" /><span id="dOrbV" class="font-mono font-bold text-cyan-300">${Math.round(game.orbitSpeed * 17500).toLocaleString()} mph</span></label>`;
+        document.getElementById('dOrb').addEventListener('input', e => { game.orbitSpeed = +e.target.value; document.getElementById('dOrbV').textContent = Math.round(game.orbitSpeed * 17500).toLocaleString() + ' mph'; });
+      } else if (game.roomType === 'geology') {
+        dock.innerHTML = `<button id="dErupt" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.volcErupt ? 'bg-orange-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">🌋 ${game.volcErupt ? 'Eruption ACTIVE (Lava!)' : 'Dormant (Magma Only)'}</button>`;
+        document.getElementById('dErupt').addEventListener('click', () => { game.volcErupt = !game.volcErupt; chime(220, 0.15); buildRoomDock(); });
+      } else if (game.roomType === 'bridges') {
+        dock.innerHTML = `
+          <label class="flex items-center gap-1.5 text-xs"><span>Truck Load:</span><input id="dLoad" type="range" min="10" max="100" step="10" value="${game.bridgeLoad}" class="w-24" /><span id="dLoadV" class="font-mono font-bold text-amber-300">${game.bridgeLoad} tons</span></label>
+          <button id="dQuake" class="px-2.5 py-1.5 rounded-lg ${game.bridgeQuake ? 'bg-rose-500 text-white' : 'bg-stone-700 text-amber-100'} font-bold text-xs">🌊 ${game.bridgeQuake ? 'Stop Quake' : 'Earthquake Test'}</button>
+        `;
+        document.getElementById('dLoad').addEventListener('input', e => { game.bridgeLoad = +e.target.value; document.getElementById('dLoadV').textContent = game.bridgeLoad + ' tons'; });
+        document.getElementById('dQuake').addEventListener('click', () => { game.bridgeQuake = !game.bridgeQuake; buildRoomDock(); });
+      } else if (game.roomType === 'biology') {
+        dock.innerHTML = `
+          <button id="dRest" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.heartBpm <= 80 ? 'bg-emerald-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">😌 Resting (72 BPM)</button>
+          <button id="dRun" class="px-3 py-1.5 rounded-lg font-bold text-xs ${game.heartBpm > 80 ? 'bg-rose-400 text-stone-950' : 'bg-stone-700 text-amber-100'}">🏃 Sprinting (145 BPM)</button>
+        `;
+        document.getElementById('dRest').addEventListener('click', () => { game.heartBpm = 72; buildRoomDock(); });
+        document.getElementById('dRun').addEventListener('click', () => { game.heartBpm = 145; buildRoomDock(); });
       } else {
         dock.innerHTML = `<label class="flex items-center gap-2 text-xs"><span>Crank Speed:</span><input id="dRpm" type="range" min="0" max="120" step="5" value="${game.gearRpm}" class="w-36" /><span id="dRpmV" class="font-mono font-bold text-amber-300">${game.gearRpm} RPM</span></label>`;
         document.getElementById('dRpm').addEventListener('input', e => { game.gearRpm = +e.target.value; document.getElementById('dRpmV').textContent = e.target.value + ' RPM'; });
@@ -1643,15 +2120,21 @@
         game.pos.z += Math.cos(moveAng) * speed * dt;
         // Keep inside walkable circular room (radius 6.6m)
         const r = Math.hypot(game.pos.x, game.pos.z);
-        if (r > 6.6) { game.pos.x *= 6.6 / r; game.pos.z *= 6.6 / r; }
+        if (r > 6.15) { game.pos.x *= 6.15 / r; game.pos.z *= 6.15 / r; }
         if (game.playerObj) {
           let diff = moveAng - game.playerObj.root.rotation.y;
           while (diff > Math.PI) diff -= Math.PI*2; while (diff < -Math.PI) diff += Math.PI*2;
           game.playerObj.root.rotation.y += diff * Math.min(1, dt * 10);
           playClip3D(game.playerObj, running ? 'Run' : 'Walk');
         }
-      } else if (game.playerObj && game.pos.y <= 0.01) {
-        playClip3D(game.playerObj, 'Idle');
+      } else if (game.playerObj) {
+        // Rotate player cleanly in-place on their own vertical axis when spinning to look around
+        const standYaw = game.yaw + Math.PI;
+        let sDiff = standYaw - game.playerObj.root.rotation.y;
+        while (sDiff > Math.PI) sDiff -= Math.PI * 2;
+        while (sDiff < -Math.PI) sDiff += Math.PI * 2;
+        game.playerObj.root.rotation.y += sDiff * Math.min(1, dt * 14);
+        if (game.pos.y <= 0.01) playClip3D(game.playerObj, 'Idle');
       }
 
       // Gravity & Jump
@@ -1732,7 +2215,7 @@
             npc.pos.z = appObstacle.z + ((npc.pos.z - appObstacle.z) / nad) * (appRadius + 0.25);
           }
           const nr = Math.hypot(npc.pos.x, npc.pos.z);
-          if (nr > 6.4) { npc.pos.x *= 6.4 / nr; npc.pos.z *= 6.4 / nr; }
+          if (nr > 6.0) { npc.pos.x *= 6.0 / nr; npc.pos.z *= 6.0 / nr; }
           npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
           npc.obj.root.rotation.y = npc.yaw;
           if (npc.ring) { npc.ring.position.set(npc.pos.x, 0.03, npc.pos.z); npc.ring.rotation.z = t * 0.6; }
@@ -1774,13 +2257,13 @@
             npc.pos.z = appObstacle.z + ((npc.pos.z - appObstacle.z) / nad) * (appRadius + 0.35);
           }
           const nr = Math.hypot(npc.pos.x, npc.pos.z);
-          if (nr > 6.35) { npc.pos.x *= 6.35 / nr; npc.pos.z *= 6.35 / nr; }
+          if (nr > 6.0) { npc.pos.x *= 6.0 / nr; npc.pos.z *= 6.0 / nr; }
           npc.obj.root.position.set(npc.pos.x, 0, npc.pos.z);
           if (npc.ring) npc.ring.position.set(npc.pos.x, 0.03, npc.pos.z);
         }
       }
       const finalR = Math.hypot(game.pos.x, game.pos.z);
-      if (finalR > 6.6) { game.pos.x *= 6.6 / finalR; game.pos.z *= 6.6 / finalR; }
+      if (finalR > 6.15) { game.pos.x *= 6.15 / finalR; game.pos.z *= 6.15 / finalR; }
 
       if (game.playerObj) {
         game.playerObj.root.position.copy(game.pos);
@@ -1798,18 +2281,39 @@
         );
         camera.lookAt(look);
       } else {
+        // Tight, zero-lag on-axis 3rd-person pivot + strict stained-glass wall clamp (NEVER clips outside!)
         const lookingUp = Math.max(0, -game.pitch - 0.12);
-        const dist = 3.8 - lookingUp * 1.45;
-        const cx = game.pos.x + Math.sin(game.yaw) * Math.cos(game.pitch) * dist;
-        const cy = Math.max(0.65, game.pos.y + 1.55 + Math.sin(game.pitch) * dist * 0.72);
-        const cz = game.pos.z + Math.cos(game.yaw) * Math.cos(game.pitch) * dist;
-        camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 12));
-        // Tilt look target skyward smoothly as pitch goes negative so 3rd-person gazes right up at Polaris!
+        const desiredDist = Math.max(1.35, 2.55 - lookingUp * 1.05);
+        const cosP = Math.cos(game.pitch);
+        const dirX = Math.sin(game.yaw) * cosP;
+        const dirZ = Math.cos(game.yaw) * cosP;
+        // Analytical ray-circle clamp against inner stained-glass perimeter (R = 6.85m, walls at 7.60m-7.75m)
+        const innerGlassR = 6.85;
+        const aCoef = dirX * dirX + dirZ * dirZ;
+        let safeDist = desiredDist;
+        if (aCoef > 0.0001) {
+          const bCoef = 2 * (game.pos.x * dirX + game.pos.z * dirZ);
+          const cCoef = game.pos.x * game.pos.x + game.pos.z * game.pos.z - innerGlassR * innerGlassR;
+          const disc = bCoef * bCoef - 4 * aCoef * cCoef;
+          if (disc >= 0) {
+            const tHit = (-bCoef + Math.sqrt(disc)) / (2 * aCoef);
+            safeDist = Math.max(0.55, Math.min(desiredDist, tHit));
+          } else {
+            safeDist = 0.55;
+          }
+        }
+        let cx = game.pos.x + dirX * safeDist;
+        let cz = game.pos.z + dirZ * safeDist;
+        const camR = Math.hypot(cx, cz);
+        if (camR > innerGlassR) { cx *= innerGlassR / camR; cz *= innerGlassR / camR; }
+        const cy = Math.max(0.75, game.pos.y + 1.52 + Math.sin(game.pitch) * safeDist * 0.72);
+        camera.position.set(cx, cy, cz);
+        // Look straight along the player's vertical axis (and smoothly skyward toward Polaris when pitching up)
         const skyLift = lookingUp > 0 ? Math.tan(Math.min(1.25, lookingUp)) * 4.2 : 0;
         camera.lookAt(
-          game.pos.x - Math.sin(game.yaw) * lookingUp * 3.0,
-          game.pos.y + 1.28 + skyLift,
-          game.pos.z - Math.cos(game.yaw) * lookingUp * 3.0
+          game.pos.x - Math.sin(game.yaw) * (1.2 + lookingUp * 2.5),
+          game.pos.y + 1.32 + skyLift,
+          game.pos.z - Math.cos(game.yaw) * (1.2 + lookingUp * 2.5)
         );
       }
 
@@ -1959,6 +2463,212 @@
           });
         }
         rd.textContent = `${game.motorOn?'RUNNING':'OFF'} · ${game.motorVolts}V · ${game.motorRev?'REVERSE':'FORWARD'}`;
+
+      } else if (game.roomType === 'acoustics') {
+        ban.classList.add('hidden');
+        const freqScale = game.soundHz / 220;
+        if (game.refs.waveOrbs) {
+          game.refs.waveOrbs.forEach((orb, i) => {
+            orb.position.y = 2.35 + Math.sin(t * 7 * freqScale + i * 0.45 * freqScale) * 0.36 * game.soundAmp;
+          });
+        }
+        if (game.refs.forkProngs) {
+          const vib = Math.sin(t * 40 * freqScale) * 0.025 * game.soundAmp;
+          game.refs.forkProngs[0].position.x = -0.32 - vib;
+          game.refs.forkProngs[1].position.x = 0.32 + vib;
+        }
+        rd.textContent = `Pitch: ${game.soundHz} Hz (${game.soundHz >= 600 ? 'High' : game.soundHz <= 320 ? 'Low' : 'Mid'}) · Amplitude: ${Math.round(game.soundAmp * 100)}%`;
+
+      } else if (game.roomType === 'magnetism') {
+        ban.classList.add('hidden');
+        const strength = game.magTurns / 80;
+        if (game.refs.poleN && game.refs.poleS) {
+          game.refs.poleN.material.color.setHex(game.magRev ? 0x3b82f6 : 0xef4444);
+          game.refs.poleS.material.color.setHex(game.magRev ? 0xef4444 : 0x3b82f6);
+        }
+        if (game.refs.magFieldLoops) {
+          game.refs.magFieldLoops.forEach((lp, i) => {
+            lp.visible = strength > 0.05;
+            lp.rotation.y = t * (game.magRev ? -1.4 : 1.4) * (0.4 + strength);
+            lp.material.opacity = strength * (0.35 + Math.abs(Math.sin(t * 4 + i)) * 0.3);
+          });
+        }
+        if (game.refs.magClips) {
+          game.refs.magClips.forEach((cl, i) => {
+            cl.position.y = 1.1 + strength * (0.68 + Math.sin(t * 3.5 + i) * 0.08);
+            cl.rotation.x = t * strength * 2;
+          });
+        }
+        rd.textContent = `Electromagnet: ${game.magTurns} Turns · Field ${Math.round(strength * 100)}% · ${game.magRev ? 'S↔N' : 'N↔S'}`;
+
+      } else if (game.roomType === 'flight') {
+        ban.classList.add('hidden');
+        const stalled = game.wingAoA > 18;
+        if (game.refs.wingGrp) game.refs.wingGrp.rotation.z = -(game.wingAoA * Math.PI) / 180;
+        const liftScale = stalled ? 0.25 : 0.4 + (game.wingAoA / 18) * 1.05;
+        if (game.refs.liftArrow) {
+          game.refs.liftArrow.scale.y = liftScale;
+          game.refs.liftArrow.material.color.setHex(stalled ? 0xef4444 : 0x10b981);
+          game.refs.liftTip.material.color.setHex(stalled ? 0xef4444 : 0x10b981);
+        }
+        if (game.refs.airPts) {
+          game.refs.airPts.forEach(p => {
+            const u = (p.userData.phase + t * 0.65) % 1;
+            const x = -1.75 + u * 3.5;
+            const turb = stalled && x > 0 ? Math.sin(t * 22 + p.userData.lane * 5) * 0.28 : 0;
+            p.position.set(x, 2.05 + p.userData.lane * 0.34 + turb, (p.userData.lane * 0.15));
+          });
+        }
+        rd.textContent = `AoA: ${game.wingAoA}° · ${stalled ? '⚠️ STALL! Airflow Separated' : '✅ Smooth Lift Generated'}`;
+
+      } else if (game.roomType === 'chemistry') {
+        ban.classList.add('hidden');
+        if (game.refs.chemProbe) {
+          const targetY = Math.max(1.18, Math.min(2.62, 2.65 - (game.chemDensity - 0.5) * 1.45));
+          game.refs.chemProbe.position.y += (targetY + Math.sin(t * 3) * 0.03 - game.refs.chemProbe.position.y) * Math.min(1, dt * 6);
+        }
+        if (game.refs.chemBubbles) {
+          game.refs.chemBubbles.forEach(b => {
+            b.visible = game.chemFizz;
+            if (game.chemFizz) {
+              const u = (b.userData.phase + t * 0.85) % 1;
+              b.position.set(0.95 + b.userData.ox, 1.15 + u * 1.25, b.userData.oz);
+            }
+          });
+        }
+        const layer = game.chemDensity < 0.9 ? 'Floats on Oil' : game.chemDensity < 1.0 ? 'Floats on Water' : game.chemDensity < 1.3 ? 'Sinks to Soap' : 'Sinks into Honey';
+        rd.textContent = `Density: ${game.chemDensity.toFixed(2)} g/cm³ ⇒ ${layer}`;
+
+      } else if (game.roomType === 'binary') {
+        ban.classList.add('hidden');
+        const wts = [16, 8, 4, 2, 1];
+        let dec = 0;
+        if (game.refs.bitPillars) {
+          game.refs.bitPillars.forEach((c, i) => {
+            const on = !!game.binBits[i];
+            if (on) dec += wts[i];
+            c.rotation.y = t * (on ? 2.2 : 0.3);
+            c.position.y = on ? 1.84 + Math.sin(t * 4 + i) * 0.06 : 1.56;
+            c.material.emissiveIntensity = on ? 0.95 : 0.08;
+            c.material.color.setHex(on ? 0x38bdf8 : 0x334155);
+          });
+        }
+        if (game.refs.sumOrb) {
+          game.refs.sumOrb.rotation.y = -t * 1.2;
+          game.refs.sumOrb.scale.setScalar(0.75 + (dec / 31) * 0.6);
+        }
+        rd.textContent = `Binary ${game.binBits.join('')} = Decimal ${dec}`;
+
+      } else if (game.roomType === 'weather') {
+        ban.classList.add('hidden');
+        const storm = game.wxPressure === 'low';
+        if (game.refs.cloudGrp) {
+          game.refs.cloudGrp.scale.set(storm ? 1.28 : 0.92, storm ? 1.55 : 0.82, storm ? 1.25 : 0.92);
+          game.refs.cloudMat.color.setHex(storm ? 0x475569 : 0xf8fafc);
+        }
+        if (game.refs.rainDrops) {
+          game.refs.rainDrops.forEach(d => {
+            d.visible = storm;
+            if (storm) {
+              const u = (d.userData.phase + t * 1.45) % 1;
+              d.position.set(d.userData.ox, 2.55 - u * 1.65, d.userData.oz);
+            }
+          });
+        }
+        if (game.refs.wxBolt) game.refs.wxBolt.visible = storm && Math.sin(t * 11) > 0.88;
+        rd.textContent = storm ? 'LOW Pressure · Towering Cumulonimbus + Rain & Lightning!' : 'HIGH Pressure · Fair-Weather Cumulus Clouds';
+
+      } else if (game.roomType === 'plants') {
+        ban.classList.add('hidden');
+        if (game.refs.plantGrp) game.refs.plantGrp.scale.setScalar(0.65 + game.plantSun * 0.5);
+        if (game.refs.sunLamp) game.refs.sunLamp.scale.setScalar(0.6 + game.plantSun * 0.7);
+        if (game.refs.o2Bubbles) {
+          game.refs.o2Bubbles.forEach(b => {
+            const u = (b.userData.phase + t * (0.2 + game.plantSun * 0.75)) % 1;
+            b.position.set(b.userData.ox, 1.85 + u * 1.45, b.userData.oz);
+            b.material.opacity = game.plantSun * 0.85;
+          });
+        }
+        rd.textContent = `Sunlight: ${Math.round(game.plantSun * 100)}% · O₂ Output: ${game.plantSun > 0.65 ? 'High Photosynthesis!' : 'Slow'}`;
+
+      } else if (game.roomType === 'circuits') {
+        ban.classList.add('hidden');
+        const b1On = !game.circBulb1Out;
+        const b2On = game.circMode === 'parallel' ? true : !game.circBulb1Out;
+        if (game.refs.circB1) {
+          game.refs.circB1.mat.emissiveIntensity = b1On ? 1.25 : 0.02;
+          game.refs.circB1.mat.color.setHex(b1On ? 0xfef08a : 0x475569);
+          game.refs.circB1.g.position.y = game.circBulb1Out ? 1.48 : 1.08;
+        }
+        if (game.refs.circB2) {
+          game.refs.circB2.mat.emissiveIntensity = b2On ? 1.25 : 0.02;
+          game.refs.circB2.mat.color.setHex(b2On ? 0xfef08a : 0x475569);
+        }
+        if (game.refs.electrons) {
+          game.refs.electrons.forEach((e, i) => {
+            e.visible = b1On || b2On;
+            const u = ((i / 16) + t * 0.45) % 1;
+            e.position.set(-1.5 + u * 3.0, 1.12, i % 2 === 0 ? -0.55 : 0.55);
+          });
+        }
+        rd.textContent = `${game.circMode.toUpperCase()} · Bulb 1: ${b1On ? 'ON' : 'OUT'} · Bulb 2: ${b2On ? 'LIT!' : 'DARK!'}`;
+
+      } else if (game.roomType === 'space') {
+        ban.classList.add('hidden');
+        if (game.refs.earth) game.refs.earth.rotation.y = t * 0.45;
+        if (game.refs.iss) {
+          const a = t * 1.15 * game.orbitSpeed;
+          game.refs.iss.position.set(Math.cos(a) * 1.55, 2.15 + Math.sin(a) * 0.34, Math.sin(a) * 1.55);
+          game.refs.iss.rotation.y = -a;
+        }
+        if (game.refs.moon) {
+          const ma = t * 0.32;
+          game.refs.moon.position.set(Math.cos(ma) * 2.45, 2.35, Math.sin(ma) * 2.45);
+        }
+        rd.textContent = `ISS Orbit: ${Math.round(game.orbitSpeed * 17500).toLocaleString()} mph · Continuous Free-Fall Around Earth!`;
+
+      } else if (game.roomType === 'geology') {
+        ban.classList.add('hidden');
+        if (game.refs.magma) game.refs.magma.scale.setScalar(0.95 + Math.sin(t * 4) * 0.08);
+        if (game.refs.lavaDrops) {
+          game.refs.lavaDrops.forEach(d => {
+            d.visible = game.volcErupt;
+            if (game.volcErupt) {
+              const u = (d.userData.phase + t * 0.9) % 1;
+              const r = u * 0.95;
+              const y = 2.75 + Math.sin(u * Math.PI) * 0.95 - u * 0.7;
+              d.position.set(-0.35 + Math.cos(d.userData.ang) * r, y, Math.sin(d.userData.ang) * r);
+            }
+          });
+        }
+        rd.textContent = game.volcErupt ? 'ERUPTING: Underground MAGMA ⇒ Surface LAVA!' : 'Dormant: Molten MAGMA Stored Underground';
+
+      } else if (game.roomType === 'bridges') {
+        ban.classList.add('hidden');
+        if (game.refs.bridgeTruck) {
+          game.refs.bridgeTruck.position.x = Math.sin(t * 0.85) * 1.35;
+        }
+        if (game.refs.bridgeGrp) {
+          const sag = -(game.bridgeLoad / 100) * 0.06;
+          const qx = game.bridgeQuake ? Math.sin(t * 34) * 0.09 : 0;
+          game.refs.bridgeGrp.position.set(qx, 1.22 + sag, 0);
+        }
+        if (game.refs.trussMat) game.refs.trussMat.emissiveIntensity = 0.15 + (game.bridgeLoad / 100) * 0.55;
+        rd.textContent = `Truss Load: ${game.bridgeLoad} tons · Triangles Lock Compression & Tension!`;
+
+      } else if (game.roomType === 'biology') {
+        ban.classList.add('hidden');
+        const beatsPerSec = game.heartBpm / 60;
+        const pulse = 1 + Math.pow(Math.max(0, Math.sin(t * beatsPerSec * Math.PI * 2)), 6) * 0.16;
+        if (game.refs.heartGrp) game.refs.heartGrp.scale.setScalar(pulse);
+        if (game.refs.neurons) {
+          game.refs.neurons.forEach((n, i) => {
+            const fire = Math.sin(t * 9 * beatsPerSec + i * 1.3) > 0.65;
+            n.material.color.setHex(fire ? 0xfef08a : 0x38bdf8);
+            n.scale.setScalar(fire ? 1.55 : 0.85);
+          });
+        }
+        rd.textContent = `Heart Rate: ${game.heartBpm} BPM · Brain Signals Firing at 250 mph!`;
 
       } else {
         ban.classList.add('hidden');
